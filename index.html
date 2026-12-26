@@ -166,15 +166,57 @@
       <section id="tab-escalas" class="tab-content hidden space-y-6">
         <div class="admin-only hidden bg-white p-5 rounded-xl shadow-sm border border-slate-200">
           <h2 class="text-lg font-bold text-[#163C73] mb-4">Nova Escala</h2>
-          <form id="formEscala" class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <input type="date" id="escData" required class="border border-slate-300 rounded-lg p-2.5 text-sm" />
-            <input type="text" id="escCulto" placeholder="Ex: Culto de Celebração - Domingo - 18h" required class="border border-slate-300 rounded-lg p-2.5 text-sm" />
-            <input type="text" id="escObs" placeholder="Observação (opcional)" class="border border-slate-300 rounded-lg p-2.5 text-sm" />
-            <div class="md:col-span-3">
-              <label class="block text-xs font-semibold text-[#5C5D5F] mb-2">Selecione os Voluntários Escalados:</label>
-              <div id="escVoluntariosCheckboxes" class="flex flex-wrap gap-2"></div>
+          <form id="formEscala" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Data *</label>
+              <input type="date" id="escData" required class="w-full border border-slate-300 rounded-lg p-2.5 text-sm" />
             </div>
-            <div class="md:col-span-3 flex justify-end">
+            <div>
+              <div class="flex justify-between items-center mb-1">
+                <label class="block text-xs font-semibold text-[#5C5D5F]">Culto *</label>
+                <button type="button" onclick="abrirModalGerenciar('cultos')" class="text-[11px] font-bold text-[#163C73] hover:underline">
+                  Gerenciar
+                </button>
+              </div>
+              <select id="escCulto" required class="w-full border border-slate-300 rounded-lg p-2.5 text-sm bg-white"></select>
+            </div>
+            <div>
+              <div class="flex justify-between items-center mb-1">
+                <label class="block text-xs font-semibold text-[#5C5D5F]">Coordenação</label>
+                <button type="button" onclick="abrirModalGerenciar('coordenadores')" class="text-[11px] font-bold text-[#163C73] hover:underline">
+                  Gerenciar
+                </button>
+              </div>
+              <select id="escCoordenacao" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm bg-white"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Observação (opcional)</label>
+              <input type="text" id="escObs" placeholder="Observação (opcional)" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm" />
+            </div>
+
+            <div class="md:col-span-4 space-y-2 pt-2 border-t border-slate-200">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <label class="text-xs font-semibold text-[#5C5D5F]">
+                  Selecione os Voluntários Escalados (ordem alfabética):
+                  <span id="contadorVolEscala" class="ml-1 text-[#163C73] font-bold">0 selecionado(s)</span>
+                </label>
+                <div class="flex items-center gap-2">
+                  <input
+                    type="text"
+                    id="buscaVolEscala"
+                    oninput="renderSelecaoVoluntariosEscala()"
+                    placeholder="Buscar voluntário..."
+                    class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm w-full sm:w-64"
+                  />
+                  <button type="button" onclick="limparSelecaoVoluntariosEscala()" class="text-xs text-[#5C5D5F] hover:text-[#163C73] underline shrink-0">
+                    Limpar
+                  </button>
+                </div>
+              </div>
+              <div id="escVoluntariosCheckboxes" class="max-h-72 overflow-y-auto p-2 rounded-lg border border-slate-200 bg-[#F8F9FA] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+            </div>
+
+            <div class="md:col-span-4 flex justify-end">
               <button type="submit" class="btn-navy font-semibold px-5 py-2.5 rounded-lg text-sm">Salvar Escala</button>
             </div>
           </form>
@@ -483,6 +525,23 @@
         </div>
       </div>
     </div>
+
+    <!-- MODAL ESCALA (EDITAR EQUIPE / FREQUÊNCIA) -->
+    <div id="modalEscala" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4 z-50" onclick="fecharModalEscalaBackdrop(event)">
+      <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-[#F8F9FA]">
+          <div>
+            <h3 id="modalEscalaTitulo" class="text-base font-bold text-[#163C73]">Escala</h3>
+            <p id="modalEscalaSub" class="text-xs text-[#5C5D5F]"></p>
+          </div>
+          <button type="button" onclick="fecharModalEscala()" class="text-[#5C5D5F] hover:text-[#26292B] text-xl font-bold leading-none px-2" aria-label="Fechar">×</button>
+        </div>
+
+        <div id="modalEscalaCorpo" class="p-5 overflow-y-auto space-y-4"></div>
+
+        <div id="modalEscalaRodape" class="px-5 py-3 border-t border-slate-200 bg-[#F8F9FA] flex justify-end gap-2"></div>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -552,7 +611,9 @@
     let currentUser = null;
     let isAdmin = false;
     let modalGerenciarTipo = null;
+    let escalaModalId = null;
     let voluntariosSelecionados = new Set();
+    let voluntariosEscalaSelecionados = new Set();
     let coordenadoresSemeadas = false;
     let cultosSemeados = false;
 
@@ -607,6 +668,7 @@
       if (!isAdmin) {
         voluntariosSelecionados.clear();
         fecharModalGerenciar();
+        fecharModalEscala();
       }
       if (user) {
         document.getElementById("loginScreen").classList.add("hidden");
@@ -666,7 +728,7 @@
     }
 
     // ==========================================
-    // 3. NAVEGAÇÃO, MODAL E UTILITÁRIOS
+    // 3. NAVEGAÇÃO, MODAIS E UTILITÁRIOS
     // ==========================================
     function openTab(tabName) {
       document.querySelectorAll(".tab-content").forEach(sec => sec.classList.add("hidden"));
@@ -717,22 +779,45 @@
       if (event.target?.id === "modalGerenciar") fecharModalGerenciar();
     }
 
+    function fecharModalEscala() {
+      escalaModalId = null;
+      document.getElementById("modalEscala")?.classList.add("hidden");
+    }
+
+    function fecharModalEscalaBackdrop(event) {
+      if (event.target?.id === "modalEscala") fecharModalEscala();
+    }
+
     document.addEventListener("keydown", e => {
-      if (e.key === "Escape") fecharModalGerenciar();
+      if (e.key === "Escape") {
+        fecharModalGerenciar();
+        fecharModalEscala();
+      }
     });
 
     function numVal(id) {
       return Number(document.getElementById(id)?.value) || 0;
     }
 
-    function calcularServicos() {
+    // Considera apenas quem NÃO faltou (faltas[nome] !== true)
+    function calcularHistoricoServicos() {
       const contagem = {};
-      Object.values(escalas).forEach(esc => {
+      const ultimoServico = {};
+
+      const ordenadas = Object.values(escalas).sort((a, b) => (a.data || "").localeCompare(b.data || ""));
+      ordenadas.forEach(esc => {
+        const faltas = esc.faltas || {};
         (esc.equipe || []).forEach(nome => {
+          if (faltas[nome]) return;
           contagem[nome] = (contagem[nome] || 0) + 1;
+          ultimoServico[nome] = {
+            data: esc.data || "",
+            culto: esc.culto || "Culto"
+          };
         });
       });
-      return contagem;
+
+      return { contagem, ultimoServico };
     }
 
     function formatarData(dataStr) {
@@ -743,6 +828,10 @@
 
     function escapeAttr(str) {
       return String(str || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+
+    function escapeHtmlAttr(str) {
+      return String(str || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
     }
 
     // ==========================================
@@ -826,6 +915,8 @@
           </span>
         `).join("");
       }
+
+      renderSelectsEscala();
     }
 
     // ==========================================
@@ -929,6 +1020,220 @@
           </span>
         `).join("");
       }
+
+      renderSelectsEscala();
+    }
+
+    // ==========================================
+    // 4C. ESCALAS (SELECTS, BUSCA, EDIÇÃO, FREQUÊNCIA)
+    // ==========================================
+    function renderSelectsEscala() {
+      const selCulto = document.getElementById("escCulto");
+      if (selCulto) {
+        const atual = selCulto.value;
+        const lista = obterListaTiposCulto();
+        selCulto.innerHTML = lista.map(c => `<option value="${c.nome}">${c.nome}</option>`).join("");
+        if (atual && lista.some(c => c.nome === atual)) selCulto.value = atual;
+      }
+
+      const selCoord = document.getElementById("escCoordenacao");
+      if (selCoord) {
+        const atual = selCoord.value || "Rafael e Kelly Cerdeira";
+        const lista = obterListaCoordenadores();
+        selCoord.innerHTML = lista.map(c => `<option value="${c.nome}">${c.nome}</option>`).join("");
+        if (lista.some(c => c.nome === atual)) selCoord.value = atual;
+      }
+    }
+
+    function toggleVolEscala(nome, checked) {
+      if (checked) voluntariosEscalaSelecionados.add(nome);
+      else voluntariosEscalaSelecionados.delete(nome);
+      const cont = document.getElementById("contadorVolEscala");
+      if (cont) cont.textContent = `${voluntariosEscalaSelecionados.size} selecionado(s)`;
+    }
+
+    function limparSelecaoVoluntariosEscala() {
+      voluntariosEscalaSelecionados.clear();
+      renderSelecaoVoluntariosEscala();
+    }
+
+    function renderSelecaoVoluntariosEscala(ultimoServicoMap) {
+      const container = document.getElementById("escVoluntariosCheckboxes");
+      if (!container) return;
+
+      const ultimoServico = ultimoServicoMap || calcularHistoricoServicos().ultimoServico;
+      const termo = (document.getElementById("buscaVolEscala")?.value || "").trim().toLowerCase();
+
+      const nomesOrdenados = Object.values(voluntarios)
+        .map(v => v.nome)
+        .filter(Boolean)
+        .sort((a, b) => a.localeCompare(b, "pt-BR"));
+
+      const setExistentes = new Set(nomesOrdenados);
+      Array.from(voluntariosEscalaSelecionados).forEach(n => {
+        if (!setExistentes.has(n)) voluntariosEscalaSelecionados.delete(n);
+      });
+
+      const filtrados = termo
+        ? nomesOrdenados.filter(n => n.toLowerCase().includes(termo))
+        : nomesOrdenados;
+
+      const cont = document.getElementById("contadorVolEscala");
+      if (cont) cont.textContent = `${voluntariosEscalaSelecionados.size} selecionado(s)`;
+
+      container.innerHTML = filtrados.map(nome => {
+        const checked = voluntariosEscalaSelecionados.has(nome) ? "checked" : "";
+        const ult = ultimoServico[nome];
+        const infoUlt = ult
+          ? `<span class="block text-[10px] text-[#5C5D5F] leading-tight">Último: ${formatarData(ult.data)} • ${ult.culto}</span>`
+          : `<span class="block text-[10px] text-slate-400 leading-tight">Sem histórico anterior</span>`;
+
+        return `
+          <label class="flex items-start gap-2 bg-white px-3 py-2 rounded-lg text-xs cursor-pointer border ${checked ? "border-[#163C73] bg-[#EEF2F7]/50" : "border-slate-200"} hover:border-[#163C73]">
+            <input type="checkbox" class="mt-0.5" ${checked} onchange="toggleVolEscala('${escapeAttr(nome)}', this.checked)" />
+            <span class="min-w-0">
+              <span class="block font-semibold text-[#26292B] truncate">${nome}</span>
+              ${infoUlt}
+            </span>
+          </label>
+        `;
+      }).join("") || `<p class="text-xs text-slate-400 col-span-full p-2">Nenhum voluntário encontrado.</p>`;
+    }
+
+    function abrirModalEditarEscala(id) {
+      if (!isAdmin) return alert("Apenas administradores podem editar escalas.");
+      const esc = escalas[id];
+      if (!esc) return;
+      escalaModalId = id;
+
+      const coords = obterListaCoordenadores();
+      const equipeSet = new Set(esc.equipe || []);
+      const todosNomes = Array.from(new Set([
+        ...(esc.equipe || []),
+        ...Object.values(voluntarios).map(v => v.nome).filter(Boolean)
+      ])).sort((a, b) => a.localeCompare(b, "pt-BR"));
+
+      document.getElementById("modalEscalaTitulo").textContent = "Editar Escala";
+      document.getElementById("modalEscalaSub").textContent = "Altere dados ou remova/inclua pessoas da escala";
+
+      document.getElementById("modalEscalaCorpo").innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Data</label>
+            <input type="date" id="editEscData" value="${esc.data || ""}" class="w-full border border-slate-300 rounded-lg p-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Coordenação</label>
+            <select id="editEscCoord" class="w-full border border-slate-300 rounded-lg p-2 text-sm bg-white">
+              ${coords.map(c => `<option value="${c.nome}" ${c.nome === esc.coordenacao ? "selected" : ""}>${c.nome}</option>`).join("")}
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Culto</label>
+            <input type="text" id="editEscCulto" value="${escapeHtmlAttr(esc.culto)}" class="w-full border border-slate-300 rounded-lg p-2 text-sm" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Observação</label>
+            <input type="text" id="editEscObs" value="${escapeHtmlAttr(esc.obs)}" class="w-full border border-slate-300 rounded-lg p-2 text-sm" />
+          </div>
+        </div>
+
+        <div class="space-y-2 pt-2 border-t border-slate-200">
+          <p class="text-xs font-bold text-[#163C73]">Pessoas na Escala (desmarque para excluir da escala)</p>
+          <div id="editEscEquipeLista" class="max-h-56 overflow-y-auto space-y-1.5">
+            ${todosNomes.map(nome => `
+              <label class="flex items-center justify-between bg-[#F8F9FA] border border-slate-200 rounded-lg px-3 py-2 text-xs cursor-pointer">
+                <span class="flex items-center gap-2 font-medium text-[#26292B]">
+                  <input type="checkbox" class="edit-esc-pessoa" value="${escapeHtmlAttr(nome)}" ${equipeSet.has(nome) ? "checked" : ""} />
+                  ${nome}
+                </span>
+                ${equipeSet.has(nome) ? `<span class="text-[10px] font-bold text-[#163C73]">Escalado</span>` : ""}
+              </label>
+            `).join("")}
+          </div>
+        </div>
+      `;
+
+      document.getElementById("modalEscalaRodape").innerHTML = `
+        <button type="button" onclick="fecharModalEscala()" class="bg-[#E9ECEF] text-[#26292B] text-xs font-bold px-4 py-2 rounded-lg">Cancelar</button>
+        <button type="button" onclick="salvarEdicaoEscala()" class="btn-navy text-xs font-bold px-4 py-2 rounded-lg">Salvar Alterações</button>
+      `;
+
+      document.getElementById("modalEscala").classList.remove("hidden");
+    }
+
+    function salvarEdicaoEscala() {
+      if (!isAdmin || !escalaModalId) return;
+      const esc = escalas[escalaModalId];
+      if (!esc) return;
+
+      const novaEquipe = Array.from(document.querySelectorAll(".edit-esc-pessoa:checked"))
+        .map(cb => cb.value)
+        .sort((a, b) => a.localeCompare(b, "pt-BR"));
+
+      if (novaEquipe.length === 0) return alert("A escala precisa ter pelo menos 1 pessoa.");
+
+      const faltasAtualizadas = {};
+      novaEquipe.forEach(nome => {
+        if (esc.faltas && esc.faltas[nome]) faltasAtualizadas[nome] = true;
+      });
+
+      db.ref(`escalas/${escalaModalId}`).update({
+        data: document.getElementById("editEscData").value,
+        culto: document.getElementById("editEscCulto").value.trim(),
+        coordenacao: document.getElementById("editEscCoord").value,
+        obs: document.getElementById("editEscObs").value.trim(),
+        equipe: novaEquipe,
+        faltas: faltasAtualizadas
+      }).then(() => fecharModalEscala());
+    }
+
+    function abrirModalFrequenciaEscala(id) {
+      if (!isAdmin) return alert("Apenas administradores podem lançar frequência.");
+      const esc = escalas[id];
+      if (!esc) return;
+      escalaModalId = id;
+
+      const faltas = esc.faltas || {};
+      const equipe = [...(esc.equipe || [])].sort((a, b) => a.localeCompare(b, "pt-BR"));
+
+      document.getElementById("modalEscalaTitulo").textContent = "Frequência da Escala";
+      document.getElementById("modalEscalaSub").textContent = `${esc.culto} • ${formatarData(esc.data)} — Quem faltou não conta no histórico`;
+
+      document.getElementById("modalEscalaCorpo").innerHTML = `
+        <div class="space-y-2">
+          ${equipe.map(nome => {
+            const faltou = Boolean(faltas[nome]);
+            return `
+              <label class="flex items-center justify-between p-3 rounded-lg border ${faltou ? "border-red-300 bg-red-50" : "border-slate-200 bg-white"} cursor-pointer">
+                <div>
+                  <p class="text-sm font-semibold text-[#26292B]">${nome}</p>
+                  <p class="text-[11px] ${faltou ? "text-red-700 font-semibold" : "text-[#163C73]"}">
+                    ${faltou ? "Faltou (não entra no histórico deste dia)" : "Presente (conta como serviço)"}
+                  </p>
+                </div>
+                <input type="checkbox" class="freq-falta h-4 w-4 accent-red-700" data-nome="${escapeHtmlAttr(nome)}" ${faltou ? "checked" : ""} title="Marcar falta" />
+              </label>
+            `;
+          }).join("") || `<p class="text-xs text-slate-400">Sem pessoas nesta escala.</p>`}
+        </div>
+      `;
+
+      document.getElementById("modalEscalaRodape").innerHTML = `
+        <button type="button" onclick="fecharModalEscala()" class="bg-[#E9ECEF] text-[#26292B] text-xs font-bold px-4 py-2 rounded-lg">Cancelar</button>
+        <button type="button" onclick="salvarFrequenciaEscala()" class="btn-navy text-xs font-bold px-4 py-2 rounded-lg">Salvar Frequência</button>
+      `;
+
+      document.getElementById("modalEscala").classList.remove("hidden");
+    }
+
+    function salvarFrequenciaEscala() {
+      if (!isAdmin || !escalaModalId) return;
+      const novasFaltas = {};
+      document.querySelectorAll(".freq-falta").forEach(cb => {
+        if (cb.checked) novasFaltas[cb.dataset.nome] = true;
+      });
+      db.ref(`escalas/${escalaModalId}/faltas`).set(novasFaltas).then(() => fecharModalEscala());
     }
 
     // ==========================================
@@ -1021,15 +1326,22 @@
 
     document.getElementById("formEscala").addEventListener("submit", e => {
       e.preventDefault();
-      const equipe = Array.from(document.querySelectorAll("input[name='volEscala']:checked")).map(cb => cb.value);
+      const equipe = Array.from(voluntariosEscalaSelecionados).sort((a, b) => a.localeCompare(b, "pt-BR"));
       if (equipe.length === 0) return alert("Selecione pelo menos um voluntário!");
+
       db.ref("escalas").push({
         data: document.getElementById("escData").value,
-        culto: document.getElementById("escCulto").value.trim(),
+        culto: document.getElementById("escCulto").value,
+        coordenacao: document.getElementById("escCoordenacao").value || "",
         obs: document.getElementById("escObs").value.trim(),
-        equipe
+        equipe,
+        faltas: {}
       });
-      e.target.reset();
+
+      document.getElementById("escObs").value = "";
+      document.getElementById("buscaVolEscala").value = "";
+      voluntariosEscalaSelecionados.clear();
+      renderSelecaoVoluntariosEscala();
     });
 
     function calcularTotaisCultoForm() {
@@ -1059,8 +1371,11 @@
     });
 
     (function definirDataHojeCulto() {
-      const el = document.getElementById("culData");
-      if (el && !el.value) el.value = new Date().toISOString().slice(0, 10);
+      const hoje = new Date().toISOString().slice(0, 10);
+      const elCul = document.getElementById("culData");
+      const elEsc = document.getElementById("escData");
+      if (elCul && !elCul.value) elCul.value = hoje;
+      if (elEsc && !elEsc.value) elEsc.value = hoje;
       renderTiposCulto();
       renderCoordenadores();
       calcularTotaisCultoForm();
@@ -1225,12 +1540,17 @@ ${c.resumo ? `\n*Obs:* ${c.resumo}` : ""}`;
 
     function enviarEscalaWhatsApp(id) {
       const e = escalas[id];
+      const faltas = e.faltas || {};
+      const presentes = (e.equipe || []).filter(n => !faltas[n]);
+      const ausentes = (e.equipe || []).filter(n => faltas[n]);
+
       const texto =
 `*ESCALA - MINISTÉRIO DE DIACONATO*
 📅 *Data:* ${formatarData(e.data)}
 ⛪ *Culto:* ${e.culto}
-👥 *Equipe Escalada:*
-${(e.equipe || []).map(n => `• ${n}`).join("\n")}
+${e.coordenacao ? `🧭 *Coordenação:* ${e.coordenacao}\n` : ""}👥 *Equipe:*
+${presentes.map(n => `• ${n}`).join("\n")}
+${ausentes.length ? `\n❌ *Faltaram:*\n${ausentes.map(n => `• ${n}`).join("\n")}` : ""}
 ${e.obs ? `\nℹ️ *Obs:* ${e.obs}` : ""}`;
       window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, "_blank");
     }
@@ -1246,7 +1566,7 @@ ${e.obs ? `\nℹ️ *Obs:* ${e.obs}` : ""}`;
     // 7. RENDERIZAÇÃO DAS TELAS
     // ==========================================
     function renderAll() {
-      const servicos = calcularServicos();
+      const { contagem: servicos, ultimoServico } = calcularHistoricoServicos();
       const listaVol = Object.entries(voluntarios);
       const listaEsc = Object.entries(escalas).sort((a, b) => (b[1].data || "").localeCompare(a[1].data || ""));
       const listaCul = Object.entries(cultos).sort((a, b) => (b[1].data || "").localeCompare(a[1].data || ""));
@@ -1269,11 +1589,13 @@ ${e.obs ? `\nℹ️ *Obs:* ${e.obs}` : ""}`;
 
       if (listaEsc.length > 0) {
         const [, u] = listaEsc[0];
+        const faltasUlt = u.faltas || {};
+        const presentesUlt = (u.equipe || []).filter(n => !faltasUlt[n]);
         document.getElementById("dashUltimaEscala").innerHTML = `
           <p class="font-bold text-[#26292B]">${u.culto} (${formatarData(u.data)})</p>
           <p class="mt-2 text-xs text-[#5C5D5F]">Serviram:</p>
           <div class="flex flex-wrap gap-1.5 mt-1">
-            ${(u.equipe || []).map(n => `<span class="bg-[#EEF2F7] text-[#163C73] px-2 py-0.5 rounded text-xs font-medium">${n}</span>`).join("")}
+            ${presentesUlt.map(n => `<span class="bg-[#EEF2F7] text-[#163C73] px-2 py-0.5 rounded text-xs font-medium">${n}</span>`).join("") || `<span class="text-xs text-slate-400">Nenhum presente registrado.</span>`}
           </div>`;
       } else {
         document.getElementById("dashUltimaEscala").textContent = "Nenhuma escala registrada ainda.";
@@ -1284,25 +1606,34 @@ ${e.obs ? `\nℹ️ *Obs:* ${e.obs}` : ""}`;
         ? ranking.map(([nome, qtd], i) => `<li class="flex justify-between"><span><b>${i + 1}º</b> ${nome}</span><span class="bg-[#EEF2F7] text-[#163C73] px-2 py-0.5 rounded text-xs font-bold">${qtd}x</span></li>`).join("")
         : `<li class="text-slate-400">Sem registros de escalas ainda.</li>`;
 
-      document.getElementById("escVoluntariosCheckboxes").innerHTML = listaVol.map(([, v]) => `
-        <label class="flex items-center gap-1.5 bg-[#F4F5F7] px-3 py-1.5 rounded-lg text-xs cursor-pointer border border-slate-200">
-          <input type="checkbox" name="volEscala" value="${v.nome}" /> ${v.nome}
-        </label>`).join("");
+      renderSelecaoVoluntariosEscala(ultimoServico);
 
-      document.getElementById("listaEscalas").innerHTML = listaEsc.map(([id, e]) => `
-        <div class="border border-slate-200 rounded-lg p-4 flex flex-col sm:flex-row justify-between gap-3">
-          <div>
-            <p class="font-bold text-[#163C73]">${e.culto} <span class="text-[#5C5D5F] font-normal text-sm">• ${formatarData(e.data)}</span></p>
-            <div class="flex flex-wrap gap-1.5 mt-2">
-              ${(e.equipe || []).map(n => `<span class="bg-[#F4F5F7] px-2 py-0.5 rounded text-xs">${n}</span>`).join("")}
+      document.getElementById("listaEscalas").innerHTML = listaEsc.map(([id, e]) => {
+        const faltas = e.faltas || {};
+        const qtdFaltas = (e.equipe || []).filter(n => faltas[n]).length;
+        return `
+          <div class="border border-slate-200 rounded-lg p-4 flex flex-col sm:flex-row justify-between gap-3">
+            <div>
+              <p class="font-bold text-[#163C73]">${e.culto} <span class="text-[#5C5D5F] font-normal text-sm">• ${formatarData(e.data)}</span></p>
+              ${e.coordenacao ? `<p class="text-xs text-[#5C5D5F] mt-0.5"><b>Coordenação:</b> ${e.coordenacao}${qtdFaltas ? ` • <span class="text-red-700 font-semibold">${qtdFaltas} falta(s)</span>` : ""}</p>` : (qtdFaltas ? `<p class="text-xs text-red-700 font-semibold mt-0.5">${qtdFaltas} falta(s)</p>` : "")}
+              <div class="flex flex-wrap gap-1.5 mt-2">
+                ${(e.equipe || []).map(n => {
+                  const faltou = Boolean(faltas[n]);
+                  return `<span class="px-2 py-0.5 rounded text-xs ${faltou ? "bg-red-100 text-red-700 line-through" : "bg-[#F4F5F7] text-[#26292B]"}">${n}${faltou ? " (Faltou)" : ""}</span>`;
+                }).join("")}
+              </div>
+              ${e.obs ? `<p class="text-xs text-[#5C5D5F] mt-2">Obs: ${e.obs}</p>` : ""}
             </div>
-            ${e.obs ? `<p class="text-xs text-[#5C5D5F] mt-2">Obs: ${e.obs}</p>` : ""}
-          </div>
-          <div class="flex items-start gap-2">
-            <button onclick="enviarEscalaWhatsApp('${id}')" class="bg-[#163C73] hover:bg-[#0F2A52] text-white text-xs font-bold px-3 py-1.5 rounded-lg">WhatsApp</button>
-            ${isAdmin ? `<button onclick="excluirItem('escalas/${id}', 'escala ${escapeAttr(e.culto)}')" class="bg-red-100 text-red-700 text-xs font-bold px-3 py-1.5 rounded-lg">Excluir</button>` : ""}
-          </div>
-        </div>`).join("") || `<p class="text-sm text-slate-400">Nenhuma escala cadastrada.</p>`;
+            <div class="flex flex-wrap items-start gap-2 shrink-0">
+              <button onclick="enviarEscalaWhatsApp('${id}')" class="bg-[#163C73] hover:bg-[#0F2A52] text-white text-xs font-bold px-3 py-1.5 rounded-lg">WhatsApp</button>
+              ${isAdmin ? `
+                <button onclick="abrirModalEditarEscala('${id}')" class="bg-[#EEF2F7] hover:bg-[#DCE4F0] text-[#163C73] text-xs font-bold px-3 py-1.5 rounded-lg">Editar</button>
+                <button onclick="abrirModalFrequenciaEscala('${id}')" class="bg-[#5C5D5F] hover:bg-[#26292B] text-white text-xs font-bold px-3 py-1.5 rounded-lg">Frequência</button>
+                <button onclick="excluirItem('escalas/${id}', 'escala ${escapeAttr(e.culto)}')" class="bg-red-100 text-red-700 text-xs font-bold px-3 py-1.5 rounded-lg">Excluir</button>
+              ` : ""}
+            </div>
+          </div>`;
+      }).join("") || `<p class="text-sm text-slate-400">Nenhuma escala cadastrada.</p>`;
 
       document.getElementById("listaCultos").innerHTML = listaCul.map(([id, c]) => {
         const totalPilares = c.totalPilares ?? ((c.pilarA || 0) + (c.pilarB || 0) + (c.pilarC || 0));
