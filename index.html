@@ -3,32 +3,71 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ministério de Diaconato - Gestão</title>
+  <title>Diaconato Lagoinha - Gestão</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Firebase SDK (Compat) -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <style>
+    :root {
+      --brand-navy: #163C73;
+      --brand-navy-dark: #0F2A52;
+      --brand-slate: #5C5D5F;
+      --brand-ink: #26292B;
+      --brand-bg: #F4F5F7;
+    }
+    body {
+      background-color: var(--brand-bg);
+      color: var(--brand-ink);
+    }
+    .btn-navy {
+      background-color: var(--brand-navy);
+      color: #FFFFFF;
+    }
+    .btn-navy:hover {
+      background-color: var(--brand-navy-dark);
+    }
+    .text-navy {
+      color: var(--brand-navy);
+    }
+    .border-brand-active {
+      border-color: var(--brand-navy);
+      color: var(--brand-navy);
+      background-color: #FFFFFF;
+    }
+  </style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen font-sans">
+<body class="min-h-screen font-sans antialiased">
 
   <!-- TELA DE LOGIN -->
-  <div id="loginScreen" class="fixed inset-0 bg-indigo-950 flex items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6 space-y-5">
-      <div class="text-center">
-        <h1 class="text-2xl font-bold text-indigo-900">Ministério de Diaconato</h1>
-        <p class="text-xs text-slate-500 mt-1">Acesso restrito • Faça login para continuar</p>
+  <div id="loginScreen" class="fixed inset-0 bg-[#E9ECEF] flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl shadow-lg border border-slate-200 w-full max-w-sm p-6 space-y-5">
+      <div class="flex flex-col items-center text-center">
+        <button type="button" onclick="window.location.reload()" title="Atualizar página" class="group focus:outline-none">
+          <img
+            src="logo-diaconato.jpg"
+            alt="Diaconato Lagoinha"
+            class="h-24 w-auto object-contain mx-auto transition-transform group-hover:scale-105"
+            onerror="this.classList.add('hidden'); document.getElementById('loginSvgFallback').classList.remove('hidden');"
+          />
+          <svg id="loginSvgFallback" class="hidden h-24 w-24 mx-auto" viewBox="0 0 120 120" fill="none" aria-label="Diaconato Lagoinha">
+            <path d="M26 20H54C83.823 20 104 40.177 104 70C104 92.5 86.5 106 62 106C37.5 106 26 90.5 26 68V20Z" stroke="#5C5D5F" stroke-width="8" stroke-linejoin="round"/>
+            <path d="M62 39V57L79 65L65 71L62 84L57 72L42 66L57 58L62 39Z" fill="#163C73"/>
+          </svg>
+        </button>
+        <p class="text-xs text-[#5C5D5F] mt-2 font-medium">Acesso restrito • Faça login para continuar</p>
       </div>
       <form id="formLogin" class="space-y-4">
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Usuário (Login)</label>
-          <input type="text" id="loginUser" required placeholder="Ex: admin" class="w-full border rounded-lg p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Usuário (Login)</label>
+          <input type="text" id="loginUser" required placeholder="Ex: admin" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#163C73]" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Senha</label>
-          <input type="password" id="loginPass" required placeholder="Digite sua senha" class="w-full border rounded-lg p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Senha</label>
+          <input type="password" id="loginPass" required placeholder="Digite sua senha" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#163C73]" />
         </div>
         <p id="loginErro" class="text-xs text-red-600 font-semibold hidden text-center">Usuário ou senha inválidos.</p>
-        <button type="submit" class="w-full bg-indigo-900 hover:bg-indigo-800 text-white font-bold py-2.5 rounded-lg text-sm transition">
+        <button type="submit" class="w-full btn-navy font-bold py-2.5 rounded-lg text-sm transition">
           Entrar
         </button>
       </form>
@@ -38,29 +77,51 @@
   <!-- SISTEMA PRINCIPAL (Só aparece após login) -->
   <div id="appContainer" class="hidden">
     <!-- Cabeçalho -->
-    <header class="bg-indigo-900 text-white shadow-md">
-      <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center gap-3">
-        <div>
-          <h1 class="text-2xl font-bold tracking-wide">Ministério de Diaconato</h1>
-          <p class="text-indigo-200 text-xs">Gestão Integrada • Escalas, Cultos, Voluntários e Materiais</p>
-        </div>
+    <header class="bg-white border-b border-slate-200 shadow-sm">
+      <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col sm:flex-row justify-between items-center gap-3">
+        <!-- Logo / Slogan no canto superior esquerdo (recarrega a página ao clicar) -->
+        <button
+          type="button"
+          onclick="window.location.reload()"
+          title="Clique para atualizar a página"
+          class="flex items-center gap-3 text-left group focus:outline-none"
+        >
+          <div class="h-14 w-14 rounded-xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0 group-hover:border-[#163C73] transition">
+            <img
+              src="logo-diaconato.jpg"
+              alt="Diaconato Lagoinha"
+              class="h-full w-full object-contain p-0.5"
+              onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+            />
+            <svg class="hidden h-11 w-11" viewBox="0 0 120 120" fill="none">
+              <path d="M26 20H54C83.823 20 104 40.177 104 70C104 92.5 86.5 106 62 106C37.5 106 26 90.5 26 68V20Z" stroke="#5C5D5F" stroke-width="9" stroke-linejoin="round"/>
+              <path d="M62 39V57L79 65L65 71L62 84L57 72L42 66L57 58L62 39Z" fill="#163C73"/>
+            </svg>
+          </div>
+          <div class="leading-tight">
+            <span class="block text-lg font-bold text-[#163C73] tracking-tight group-hover:text-[#0F2A52]">Diaconato</span>
+            <span class="block text-sm font-light text-[#26292B] -mt-0.5">Lagoinha</span>
+            <span class="block text-[11px] text-[#5C5D5F]">Gestão • Clique para atualizar</span>
+          </div>
+        </button>
+
         <div class="flex items-center gap-2">
-          <span id="userBadge" class="text-xs bg-indigo-700 px-3 py-1.5 rounded-full font-semibold"></span>
-          <button onclick="fazerLogout()" class="text-xs bg-red-500 hover:bg-red-600 text-white font-bold px-3 py-1.5 rounded-lg transition">
+          <span id="userBadge" class="text-xs bg-[#EEF2F7] text-[#163C73] border border-[#CBD5E1] px-3 py-1.5 rounded-full font-semibold"></span>
+          <button onclick="fazerLogout()" class="text-xs bg-[#5C5D5F] hover:bg-[#26292B] text-white font-bold px-3 py-1.5 rounded-lg transition">
             Sair
           </button>
         </div>
       </div>
 
       <!-- Menu de Abas -->
-      <nav class="bg-indigo-800 overflow-x-auto">
+      <nav class="bg-[#F8F9FA] border-t border-slate-200 overflow-x-auto">
         <div class="max-w-6xl mx-auto px-4 flex space-x-1 text-sm font-medium whitespace-nowrap">
-          <button onclick="openTab('dashboard')" class="tab-btn px-4 py-3 border-b-2 border-amber-400 text-white" data-tab="dashboard">Dashboard</button>
-          <button onclick="openTab('escalas')" class="tab-btn px-4 py-3 border-b-2 border-transparent text-indigo-200 hover:text-white" data-tab="escalas">Escalas</button>
-          <button onclick="openTab('cultos')" class="tab-btn px-4 py-3 border-b-2 border-transparent text-indigo-200 hover:text-white" data-tab="cultos">Contagem & Resumo</button>
-          <button onclick="openTab('voluntarios')" class="tab-btn px-4 py-3 border-b-2 border-transparent text-indigo-200 hover:text-white" data-tab="voluntarios">Voluntários</button>
-          <button onclick="openTab('materiais')" class="tab-btn px-4 py-3 border-b-2 border-transparent text-indigo-200 hover:text-white" data-tab="materiais">Materiais</button>
-          <button onclick="openTab('usuarios')" class="tab-btn admin-only hidden px-4 py-3 border-b-2 border-transparent text-indigo-200 hover:text-white" data-tab="usuarios">Usuários (Acessos)</button>
+          <button onclick="openTab('dashboard')" class="tab-btn px-4 py-3 border-b-2 border-brand-active" data-tab="dashboard">Dashboard</button>
+          <button onclick="openTab('escalas')" class="tab-btn px-4 py-3 border-b-2 border-transparent text-[#5C5D5F] hover:text-[#163C73]" data-tab="escalas">Escalas</button>
+          <button onclick="openTab('cultos')" class="tab-btn px-4 py-3 border-b-2 border-transparent text-[#5C5D5F] hover:text-[#163C73]" data-tab="cultos">Contagem & Resumo</button>
+          <button onclick="openTab('voluntarios')" class="tab-btn px-4 py-3 border-b-2 border-transparent text-[#5C5D5F] hover:text-[#163C73]" data-tab="voluntarios">Voluntários</button>
+          <button onclick="openTab('materiais')" class="tab-btn px-4 py-3 border-b-2 border-transparent text-[#5C5D5F] hover:text-[#163C73]" data-tab="materiais">Materiais</button>
+          <button onclick="openTab('usuarios')" class="tab-btn admin-only hidden px-4 py-3 border-b-2 border-transparent text-[#5C5D5F] hover:text-[#163C73]" data-tab="usuarios">Usuários (Acessos)</button>
         </div>
       </nav>
     </header>
@@ -70,35 +131,35 @@
       <!-- ABA 1: DASHBOARD -->
       <section id="tab-dashboard" class="tab-content space-y-6">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-            <p class="text-xs font-semibold text-slate-500 uppercase">Total de Voluntários</p>
-            <p id="kpiVoluntarios" class="text-3xl font-bold text-indigo-900 mt-1">0</p>
+          <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 border-t-4 border-t-[#163C73]">
+            <p class="text-xs font-semibold text-[#5C5D5F] uppercase">Total de Voluntários</p>
+            <p id="kpiVoluntarios" class="text-3xl font-bold text-[#163C73] mt-1">0</p>
           </div>
-          <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-            <p class="text-xs font-semibold text-slate-500 uppercase">Cultos Registrados</p>
-            <p id="kpiCultos" class="text-3xl font-bold text-emerald-700 mt-1">0</p>
+          <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 border-t-4 border-t-[#5C5D5F]">
+            <p class="text-xs font-semibold text-[#5C5D5F] uppercase">Cultos Registrados</p>
+            <p id="kpiCultos" class="text-3xl font-bold text-[#26292B] mt-1">0</p>
           </div>
-          <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-            <p class="text-xs font-semibold text-slate-500 uppercase">Aniversariantes do Mês</p>
-            <p id="kpiAniv" class="text-3xl font-bold text-amber-600 mt-1">0</p>
+          <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 border-t-4 border-t-[#2B5B9E]">
+            <p class="text-xs font-semibold text-[#5C5D5F] uppercase">Aniversariantes do Mês</p>
+            <p id="kpiAniv" class="text-3xl font-bold text-[#2B5B9E] mt-1">0</p>
           </div>
-          <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-            <p class="text-xs font-semibold text-slate-500 uppercase">Itens de Material</p>
-            <p id="kpiMateriais" class="text-3xl font-bold text-slate-800 mt-1">0</p>
+          <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 border-t-4 border-t-[#26292B]">
+            <p class="text-xs font-semibold text-[#5C5D5F] uppercase">Itens de Material</p>
+            <p id="kpiMateriais" class="text-3xl font-bold text-[#26292B] mt-1">0</p>
           </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-            <h2 class="text-base font-bold text-indigo-900 mb-3 border-b pb-2">Última Escala Realizada</h2>
-            <div id="dashUltimaEscala" class="text-sm text-slate-600">Nenhuma escala registrada ainda.</div>
+            <h2 class="text-base font-bold text-[#163C73] mb-3 border-b border-slate-200 pb-2">Última Escala Realizada</h2>
+            <div id="dashUltimaEscala" class="text-sm text-[#5C5D5F]">Nenhuma escala registrada ainda.</div>
           </div>
           <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-            <h2 class="text-base font-bold text-indigo-900 mb-3 border-b pb-2">Ranking: Quem Mais Serviu</h2>
+            <h2 class="text-base font-bold text-[#163C73] mb-3 border-b border-slate-200 pb-2">Ranking: Quem Mais Serviu</h2>
             <ul id="dashRanking" class="space-y-2 text-sm"></ul>
           </div>
           <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-            <h2 class="text-base font-bold text-indigo-900 mb-3 border-b pb-2">Aniversariantes do Mês</h2>
+            <h2 class="text-base font-bold text-[#163C73] mb-3 border-b border-slate-200 pb-2">Aniversariantes do Mês</h2>
             <ul id="dashAniversariantes" class="space-y-2 text-sm"></ul>
           </div>
         </div>
@@ -107,23 +168,23 @@
       <!-- ABA 2: ESCALAS -->
       <section id="tab-escalas" class="tab-content hidden space-y-6">
         <div class="admin-only hidden bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-          <h2 class="text-lg font-bold text-indigo-900 mb-4">Nova Escala</h2>
+          <h2 class="text-lg font-bold text-[#163C73] mb-4">Nova Escala</h2>
           <form id="formEscala" class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <input type="date" id="escData" required class="border rounded-lg p-2.5 text-sm" />
-            <input type="text" id="escCulto" placeholder="Ex: Culto de Domingo (Noite)" required class="border rounded-lg p-2.5 text-sm" />
-            <input type="text" id="escObs" placeholder="Observação (opcional)" class="border rounded-lg p-2.5 text-sm" />
+            <input type="date" id="escData" required class="border border-slate-300 rounded-lg p-2.5 text-sm" />
+            <input type="text" id="escCulto" placeholder="Ex: Culto de Domingo (Noite)" required class="border border-slate-300 rounded-lg p-2.5 text-sm" />
+            <input type="text" id="escObs" placeholder="Observação (opcional)" class="border border-slate-300 rounded-lg p-2.5 text-sm" />
             <div class="md:col-span-3">
-              <label class="block text-xs font-semibold text-slate-600 mb-2">Selecione os Voluntários Escalados:</label>
+              <label class="block text-xs font-semibold text-[#5C5D5F] mb-2">Selecione os Voluntários Escalados:</label>
               <div id="escVoluntariosCheckboxes" class="flex flex-wrap gap-2"></div>
             </div>
             <div class="md:col-span-3 flex justify-end">
-              <button type="submit" class="bg-indigo-700 hover:bg-indigo-800 text-white font-semibold px-5 py-2.5 rounded-lg text-sm">Salvar Escala</button>
+              <button type="submit" class="btn-navy font-semibold px-5 py-2.5 rounded-lg text-sm">Salvar Escala</button>
             </div>
           </form>
         </div>
 
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-          <h2 class="text-lg font-bold text-indigo-900 mb-4">Histórico de Escalas</h2>
+          <h2 class="text-lg font-bold text-[#163C73] mb-4">Histórico de Escalas</h2>
           <div id="listaEscalas" class="space-y-3"></div>
         </div>
       </section>
@@ -131,23 +192,23 @@
       <!-- ABA 3: CONTAGEM DE CULTO & RESUMO WHATSAPP -->
       <section id="tab-cultos" class="tab-content hidden space-y-6">
         <div class="admin-only hidden bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-          <h2 class="text-lg font-bold text-indigo-900 mb-4">Registrar Contagem & Resumo do Culto</h2>
+          <h2 class="text-lg font-bold text-[#163C73] mb-4">Registrar Contagem & Resumo do Culto</h2>
           <form id="formCulto" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-            <input type="date" id="culData" required class="border rounded-lg p-2.5 text-sm" />
-            <input type="text" id="culNome" placeholder="Nome do Culto (Ex: Domingo 18h)" required class="border rounded-lg p-2.5 text-sm" />
-            <input type="number" id="culAdultos" placeholder="Adultos" min="0" required class="border rounded-lg p-2.5 text-sm" />
-            <input type="number" id="culCriancas" placeholder="Crianças" min="0" value="0" class="border rounded-lg p-2.5 text-sm" />
-            <input type="number" id="culVisitantes" placeholder="Visitantes" min="0" value="0" class="border rounded-lg p-2.5 text-sm" />
-            <input type="text" id="culPregador" placeholder="Pregador(a) / Tema" class="border rounded-lg p-2.5 text-sm sm:col-span-3" />
-            <textarea id="culResumo" placeholder="Resumo do culto, ocorrências, recados do diaconato..." rows="3" class="border rounded-lg p-2.5 text-sm sm:col-span-2 md:col-span-4"></textarea>
+            <input type="date" id="culData" required class="border border-slate-300 rounded-lg p-2.5 text-sm" />
+            <input type="text" id="culNome" placeholder="Nome do Culto (Ex: Domingo 18h)" required class="border border-slate-300 rounded-lg p-2.5 text-sm" />
+            <input type="number" id="culAdultos" placeholder="Adultos" min="0" required class="border border-slate-300 rounded-lg p-2.5 text-sm" />
+            <input type="number" id="culCriancas" placeholder="Crianças" min="0" value="0" class="border border-slate-300 rounded-lg p-2.5 text-sm" />
+            <input type="number" id="culVisitantes" placeholder="Visitantes" min="0" value="0" class="border border-slate-300 rounded-lg p-2.5 text-sm" />
+            <input type="text" id="culPregador" placeholder="Pregador(a) / Tema" class="border border-slate-300 rounded-lg p-2.5 text-sm sm:col-span-3" />
+            <textarea id="culResumo" placeholder="Resumo do culto, ocorrências, recados do diaconato..." rows="3" class="border border-slate-300 rounded-lg p-2.5 text-sm sm:col-span-2 md:col-span-4"></textarea>
             <div class="sm:col-span-2 md:col-span-4 flex justify-end">
-              <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-5 py-2.5 rounded-lg text-sm">Salvar Contagem & Resumo</button>
+              <button type="submit" class="btn-navy font-semibold px-5 py-2.5 rounded-lg text-sm">Salvar Contagem & Resumo</button>
             </div>
           </form>
         </div>
 
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-          <h2 class="text-lg font-bold text-indigo-900 mb-4">Cultos Registrados</h2>
+          <h2 class="text-lg font-bold text-[#163C73] mb-4">Cultos Registrados</h2>
           <div id="listaCultos" class="space-y-4"></div>
         </div>
       </section>
@@ -155,24 +216,24 @@
       <!-- ABA 4: VOLUNTÁRIOS -->
       <section id="tab-voluntarios" class="tab-content hidden space-y-6">
         <div class="admin-only hidden bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-          <h2 class="text-lg font-bold text-indigo-900 mb-4">Cadastrar Voluntário</h2>
+          <h2 class="text-lg font-bold text-[#163C73] mb-4">Cadastrar Voluntário</h2>
           <form id="formVoluntario" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-            <input type="text" id="volNome" placeholder="Nome completo" required class="border rounded-lg p-2.5 text-sm" />
-            <input type="text" id="volTel" placeholder="WhatsApp (Ex: 92999999999)" class="border rounded-lg p-2.5 text-sm" />
-            <input type="date" id="volNasc" title="Data de Nascimento" class="border rounded-lg p-2.5 text-sm" />
-            <input type="text" id="volFuncao" placeholder="Função / Disponibilidade" class="border rounded-lg p-2.5 text-sm" />
+            <input type="text" id="volNome" placeholder="Nome completo" required class="border border-slate-300 rounded-lg p-2.5 text-sm" />
+            <input type="text" id="volTel" placeholder="WhatsApp (Ex: 92999999999)" class="border border-slate-300 rounded-lg p-2.5 text-sm" />
+            <input type="date" id="volNasc" title="Data de Nascimento" class="border border-slate-300 rounded-lg p-2.5 text-sm" />
+            <input type="text" id="volFuncao" placeholder="Função / Disponibilidade" class="border border-slate-300 rounded-lg p-2.5 text-sm" />
             <div class="sm:col-span-2 md:col-span-4 flex justify-end">
-              <button type="submit" class="bg-indigo-700 hover:bg-indigo-800 text-white font-semibold px-5 py-2.5 rounded-lg text-sm">Adicionar Voluntário</button>
+              <button type="submit" class="btn-navy font-semibold px-5 py-2.5 rounded-lg text-sm">Adicionar Voluntário</button>
             </div>
           </form>
 
           <!-- Importação em massa -->
-          <div class="mt-6 pt-5 border-t">
-            <h3 class="text-sm font-bold text-indigo-900 mb-2">Importação em Massa (Cole direto do Excel/Sheets ou CSV com Data do Cadastro)</h3>
-            <textarea id="importVolCsv" rows="5" placeholder="Cole as linhas do recadastramento (Data do Cadastro, Nome Completo, Data de Nascimento, Mês, WhatsApp, E-mail, Estado Civil, Membro SEDE, Carisma Start, Seminário, GC, Disponibilidade, Outro Ministério, Obs, Confirma Interesse)..." class="w-full border rounded-lg p-2.5 text-xs font-mono"></textarea>
+          <div class="mt-6 pt-5 border-t border-slate-200">
+            <h3 class="text-sm font-bold text-[#163C73] mb-2">Importação em Massa (Cole direto do Excel/Sheets ou CSV com Data do Cadastro)</h3>
+            <textarea id="importVolCsv" rows="5" placeholder="Cole as linhas do recadastramento (Data do Cadastro, Nome Completo, Data de Nascimento, Mês, WhatsApp, E-mail, Estado Civil, Membro SEDE, Carisma Start, Seminário, GC, Disponibilidade, Outro Ministério, Obs, Confirma Interesse)..." class="w-full border border-slate-300 rounded-lg p-2.5 text-xs font-mono"></textarea>
             <div class="flex flex-wrap justify-between items-center gap-2 mt-2">
-              <span id="importVolStatus" class="text-xs text-slate-500"></span>
-              <button type="button" onclick="importarVoluntariosMassa()" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold px-4 py-2 rounded-lg text-xs">
+              <span id="importVolStatus" class="text-xs text-[#5C5D5F]"></span>
+              <button type="button" onclick="importarVoluntariosMassa()" class="bg-[#5C5D5F] hover:bg-[#26292B] text-white font-bold px-4 py-2 rounded-lg text-xs">
                 Importar Lista
               </button>
             </div>
@@ -181,22 +242,22 @@
 
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
           <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
-            <h2 class="text-lg font-bold text-indigo-900">Lista de Voluntários</h2>
+            <h2 class="text-lg font-bold text-[#163C73]">Lista de Voluntários</h2>
             <div id="barraAcoesVoluntarios" class="admin-only hidden flex flex-wrap items-center gap-2">
-              <span id="contadorSelecionadosVol" class="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-lg">
+              <span id="contadorSelecionadosVol" class="text-xs font-semibold text-[#5C5D5F] bg-[#F4F5F7] border border-slate-200 px-3 py-1.5 rounded-lg">
                 0 selecionado(s)
               </span>
-              <button type="button" onclick="alternarSelecionarTodosVoluntarios()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold px-3 py-1.5 rounded-lg">
+              <button type="button" onclick="alternarSelecionarTodosVoluntarios()" class="bg-[#E9ECEF] hover:bg-[#DEE2E6] text-[#26292B] text-xs font-bold px-3 py-1.5 rounded-lg">
                 Selecionar todos
               </button>
-              <button type="button" id="btnExcluirSelecionadosVol" onclick="excluirVoluntariosSelecionados()" disabled class="bg-red-600 hover:bg-red-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold px-3 py-1.5 rounded-lg">
+              <button type="button" id="btnExcluirSelecionadosVol" onclick="excluirVoluntariosSelecionados()" disabled class="bg-red-700 hover:bg-red-800 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold px-3 py-1.5 rounded-lg">
                 Excluir selecionados
               </button>
             </div>
           </div>
           <table class="w-full text-sm text-left border-collapse">
             <thead>
-              <tr class="bg-slate-100 text-slate-600 uppercase text-xs">
+              <tr class="bg-[#F4F5F7] text-[#5C5D5F] uppercase text-xs">
                 <th class="p-3 border-b admin-only hidden w-10 text-center">
                   <input type="checkbox" id="checkTodosVoluntarios" onclick="alternarSelecionarTodosVoluntarios(this.checked)" title="Selecionar todos" />
                 </th>
@@ -217,21 +278,21 @@
       <!-- ABA 5: MATERIAIS -->
       <section id="tab-materiais" class="tab-content hidden space-y-6">
         <div class="admin-only hidden bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-          <h2 class="text-lg font-bold text-indigo-900 mb-4">Cadastrar / Atualizar Material</h2>
+          <h2 class="text-lg font-bold text-[#163C73] mb-4">Cadastrar / Atualizar Material</h2>
           <form id="formMaterial" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <input type="text" id="matNome" placeholder="Ex: Copo descartável 200ml" required class="border rounded-lg p-2.5 text-sm" />
-            <input type="number" id="matQtd" placeholder="Quantidade atual" min="0" required class="border rounded-lg p-2.5 text-sm" />
-            <input type="text" id="matStatus" placeholder="Ex: OK / Comprar em breve" class="border rounded-lg p-2.5 text-sm" />
+            <input type="text" id="matNome" placeholder="Ex: Copo descartável 200ml" required class="border border-slate-300 rounded-lg p-2.5 text-sm" />
+            <input type="number" id="matQtd" placeholder="Quantidade atual" min="0" required class="border border-slate-300 rounded-lg p-2.5 text-sm" />
+            <input type="text" id="matStatus" placeholder="Ex: OK / Comprar em breve" class="border border-slate-300 rounded-lg p-2.5 text-sm" />
             <div class="sm:col-span-3 flex justify-end">
-              <button type="submit" class="bg-indigo-700 hover:bg-indigo-800 text-white font-semibold px-5 py-2.5 rounded-lg text-sm">Salvar Material</button>
+              <button type="submit" class="btn-navy font-semibold px-5 py-2.5 rounded-lg text-sm">Salvar Material</button>
             </div>
           </form>
         </div>
 
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
           <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
-            <h2 class="text-lg font-bold text-indigo-900">Resumo de Materiais do Diaconato</h2>
-            <button onclick="enviarMateriaisWhatsApp()" class="bg-green-600 hover:bg-green-700 text-white text-xs font-bold px-4 py-2 rounded-lg">
+            <h2 class="text-lg font-bold text-[#163C73]">Resumo de Materiais do Diaconato</h2>
+            <button onclick="enviarMateriaisWhatsApp()" class="bg-[#163C73] hover:bg-[#0F2A52] text-white text-xs font-bold px-4 py-2 rounded-lg">
               Enviar Estoque no WhatsApp
             </button>
           </div>
@@ -242,26 +303,26 @@
       <!-- ABA 6: USUÁRIOS (SOMENTE ADMIN) -->
       <section id="tab-usuarios" class="tab-content hidden space-y-6">
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-          <h2 class="text-lg font-bold text-indigo-900 mb-4">Liberar Acesso para Pessoa</h2>
+          <h2 class="text-lg font-bold text-[#163C73] mb-4">Liberar Acesso para Pessoa</h2>
           <form id="formUsuario" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-            <input type="text" id="usrNome" placeholder="Nome da pessoa" required class="border rounded-lg p-2.5 text-sm" />
-            <input type="text" id="usrLogin" placeholder="Usuário (sem espaços)" required class="border rounded-lg p-2.5 text-sm" />
-            <input type="text" id="usrSenha" placeholder="Senha inicial" required class="border rounded-lg p-2.5 text-sm" />
-            <select id="usrRole" class="border rounded-lg p-2.5 text-sm bg-white">
+            <input type="text" id="usrNome" placeholder="Nome da pessoa" required class="border border-slate-300 rounded-lg p-2.5 text-sm" />
+            <input type="text" id="usrLogin" placeholder="Usuário (sem espaços)" required class="border border-slate-300 rounded-lg p-2.5 text-sm" />
+            <input type="text" id="usrSenha" placeholder="Senha inicial" required class="border border-slate-300 rounded-lg p-2.5 text-sm" />
+            <select id="usrRole" class="border border-slate-300 rounded-lg p-2.5 text-sm bg-white">
               <option value="operador">Operador (Visualização)</option>
               <option value="admin">Admin (Pode editar tudo)</option>
             </select>
             <div class="sm:col-span-2 md:col-span-4 flex justify-end">
-              <button type="submit" class="bg-indigo-700 hover:bg-indigo-800 text-white font-semibold px-5 py-2.5 rounded-lg text-sm">Cadastrar Usuário</button>
+              <button type="submit" class="btn-navy font-semibold px-5 py-2.5 rounded-lg text-sm">Cadastrar Usuário</button>
             </div>
           </form>
         </div>
 
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
-          <h2 class="text-lg font-bold text-indigo-900 mb-4">Usuários com Acesso ao Site</h2>
+          <h2 class="text-lg font-bold text-[#163C73] mb-4">Usuários com Acesso ao Site</h2>
           <table class="w-full text-sm text-left border-collapse">
             <thead>
-              <tr class="bg-slate-100 text-slate-600 uppercase text-xs">
+              <tr class="bg-[#F4F5F7] text-[#5C5D5F] uppercase text-xs">
                 <th class="p-3 border-b">Nome</th>
                 <th class="p-3 border-b">Login</th>
                 <th class="p-3 border-b">Senha</th>
@@ -385,10 +446,9 @@
       document.getElementById("tab-" + tabName).classList.remove("hidden");
       document.querySelectorAll(".tab-btn").forEach(btn => {
         const active = btn.dataset.tab === tabName;
-        btn.classList.toggle("border-amber-400", active);
-        btn.classList.toggle("text-white", active);
+        btn.classList.toggle("border-brand-active", active);
         btn.classList.toggle("border-transparent", !active);
-        btn.classList.toggle("text-indigo-200", !active);
+        btn.classList.toggle("text-[#5C5D5F]", !active);
       });
     }
 
@@ -655,16 +715,16 @@ ${e.obs ? `\nℹ️ *Obs:* ${e.obs}` : ""}`;
         .sort((a, b) => a.nasc.split("-")[2].localeCompare(b.nasc.split("-")[2]));
       document.getElementById("kpiAniv").textContent = anivs.length;
       document.getElementById("dashAniversariantes").innerHTML = anivs.length
-        ? anivs.map(v => `<li class="flex justify-between"><span>${v.nome}</span><span class="font-bold text-amber-600">Dia ${v.nasc.split("-")[2]}</span></li>`).join("")
+        ? anivs.map(v => `<li class="flex justify-between"><span>${v.nome}</span><span class="font-bold text-[#163C73]">Dia ${v.nasc.split("-")[2]}</span></li>`).join("")
         : `<li class="text-slate-400">Nenhum aniversariante neste mês.</li>`;
 
       if (listaEsc.length > 0) {
         const [, u] = listaEsc[0];
         document.getElementById("dashUltimaEscala").innerHTML = `
-          <p class="font-bold text-slate-800">${u.culto} (${formatarData(u.data)})</p>
-          <p class="mt-2 text-xs text-slate-500">Serviram:</p>
+          <p class="font-bold text-[#26292B]">${u.culto} (${formatarData(u.data)})</p>
+          <p class="mt-2 text-xs text-[#5C5D5F]">Serviram:</p>
           <div class="flex flex-wrap gap-1.5 mt-1">
-            ${(u.equipe || []).map(n => `<span class="bg-indigo-50 text-indigo-800 px-2 py-0.5 rounded text-xs font-medium">${n}</span>`).join("")}
+            ${(u.equipe || []).map(n => `<span class="bg-[#EEF2F7] text-[#163C73] px-2 py-0.5 rounded text-xs font-medium">${n}</span>`).join("")}
           </div>`;
       } else {
         document.getElementById("dashUltimaEscala").textContent = "Nenhuma escala registrada ainda.";
@@ -672,77 +732,77 @@ ${e.obs ? `\nℹ️ *Obs:* ${e.obs}` : ""}`;
 
       const ranking = Object.entries(servicos).sort((a, b) => b[1] - a[1]).slice(0, 10);
       document.getElementById("dashRanking").innerHTML = ranking.length
-        ? ranking.map(([nome, qtd], i) => `<li class="flex justify-between"><span><b>${i + 1}º</b> ${nome}</span><span class="bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded text-xs font-bold">${qtd}x</span></li>`).join("")
+        ? ranking.map(([nome, qtd], i) => `<li class="flex justify-between"><span><b>${i + 1}º</b> ${nome}</span><span class="bg-[#EEF2F7] text-[#163C73] px-2 py-0.5 rounded text-xs font-bold">${qtd}x</span></li>`).join("")
         : `<li class="text-slate-400">Sem registros de escalas ainda.</li>`;
 
       document.getElementById("escVoluntariosCheckboxes").innerHTML = listaVol.map(([, v]) => `
-        <label class="flex items-center gap-1.5 bg-slate-100 px-3 py-1.5 rounded-lg text-xs cursor-pointer border">
+        <label class="flex items-center gap-1.5 bg-[#F4F5F7] px-3 py-1.5 rounded-lg text-xs cursor-pointer border border-slate-200">
           <input type="checkbox" name="volEscala" value="${v.nome}" /> ${v.nome}
         </label>`).join("");
 
       document.getElementById("listaEscalas").innerHTML = listaEsc.map(([id, e]) => `
-        <div class="border rounded-lg p-4 flex flex-col sm:flex-row justify-between gap-3">
+        <div class="border border-slate-200 rounded-lg p-4 flex flex-col sm:flex-row justify-between gap-3">
           <div>
-            <p class="font-bold text-indigo-900">${e.culto} <span class="text-slate-500 font-normal text-sm">• ${formatarData(e.data)}</span></p>
+            <p class="font-bold text-[#163C73]">${e.culto} <span class="text-[#5C5D5F] font-normal text-sm">• ${formatarData(e.data)}</span></p>
             <div class="flex flex-wrap gap-1.5 mt-2">
-              ${(e.equipe || []).map(n => `<span class="bg-slate-100 px-2 py-0.5 rounded text-xs">${n}</span>`).join("")}
+              ${(e.equipe || []).map(n => `<span class="bg-[#F4F5F7] px-2 py-0.5 rounded text-xs">${n}</span>`).join("")}
             </div>
-            ${e.obs ? `<p class="text-xs text-slate-500 mt-2">Obs: ${e.obs}</p>` : ""}
+            ${e.obs ? `<p class="text-xs text-[#5C5D5F] mt-2">Obs: ${e.obs}</p>` : ""}
           </div>
           <div class="flex items-start gap-2">
-            <button onclick="enviarEscalaWhatsApp('${id}')" class="bg-green-600 hover:bg-green-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">WhatsApp</button>
+            <button onclick="enviarEscalaWhatsApp('${id}')" class="bg-[#163C73] hover:bg-[#0F2A52] text-white text-xs font-bold px-3 py-1.5 rounded-lg">WhatsApp</button>
             ${isAdmin ? `<button onclick="excluirItem('escalas/${id}', 'escala ${e.culto}')" class="bg-red-100 text-red-700 text-xs font-bold px-3 py-1.5 rounded-lg">Excluir</button>` : ""}
           </div>
         </div>`).join("") || `<p class="text-sm text-slate-400">Nenhuma escala cadastrada.</p>`;
 
       document.getElementById("listaCultos").innerHTML = listaCul.map(([id, c]) => `
-        <div class="border rounded-lg p-4 space-y-2">
+        <div class="border border-slate-200 rounded-lg p-4 space-y-2">
           <div class="flex flex-wrap justify-between items-start gap-2">
             <div>
-              <p class="font-bold text-indigo-900">${c.nome} <span class="text-slate-500 font-normal text-sm">• ${formatarData(c.data)}</span></p>
-              <p class="text-xs text-slate-600 mt-1">
+              <p class="font-bold text-[#163C73]">${c.nome} <span class="text-[#5C5D5F] font-normal text-sm">• ${formatarData(c.data)}</span></p>
+              <p class="text-xs text-[#5C5D5F] mt-1">
                 <b>Total:</b> ${c.adultos + c.criancas} | <b>Adultos:</b> ${c.adultos} | <b>Crianças:</b> ${c.criancas} | <b>Visitantes:</b> ${c.visitantes}
               </p>
             </div>
             <div class="flex gap-2">
-              <button onclick="enviarResumoCultoWhatsApp('${id}')" class="bg-green-600 hover:bg-green-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Enviar WhatsApp</button>
+              <button onclick="enviarResumoCultoWhatsApp('${id}')" class="bg-[#163C73] hover:bg-[#0F2A52] text-white text-xs font-bold px-3 py-1.5 rounded-lg">Enviar WhatsApp</button>
               ${isAdmin ? `<button onclick="excluirItem('cultos/${id}', 'culto ${c.nome}')" class="bg-red-100 text-red-700 text-xs font-bold px-3 py-1.5 rounded-lg">Excluir</button>` : ""}
             </div>
           </div>
-          ${c.pregador ? `<p class="text-xs text-slate-700"><b>Pregador/Tema:</b> ${c.pregador}</p>` : ""}
-          ${c.resumo ? `<p class="text-sm bg-slate-50 p-2.5 rounded border text-slate-700">${c.resumo}</p>` : ""}
+          ${c.pregador ? `<p class="text-xs text-[#26292B]"><b>Pregador/Tema:</b> ${c.pregador}</p>` : ""}
+          ${c.resumo ? `<p class="text-sm bg-[#F8F9FA] p-2.5 rounded border border-slate-200 text-[#26292B]">${c.resumo}</p>` : ""}
         </div>`).join("") || `<p class="text-sm text-slate-400">Nenhum culto registrado.</p>`;
 
       document.getElementById("tabelaVoluntarios").innerHTML = listaVol.map(([id, v]) => {
         const marcado = voluntariosSelecionados.has(id) ? "checked" : "";
         return `
-          <tr class="border-b hover:bg-slate-50 ${marcado ? "bg-red-50/50" : ""}">
+          <tr class="border-b border-slate-200 hover:bg-[#F8F9FA] ${marcado ? "bg-red-50/50" : ""}">
             ${isAdmin ? `<td class="p-3 text-center"><input type="checkbox" class="check-voluntario" ${marcado} onchange="toggleSelecaoVoluntario('${id}', this.checked)" /></td>` : ""}
             <td class="p-3 font-medium">${v.nome}</td>
             <td class="p-3">${v.disponibilidade || v.funcao || "-"}</td>
             <td class="p-3">${v.nasc ? formatarData(v.nasc) : (v.mes || "-")}</td>
-            <td class="p-3">${v.tel ? `<a href="https://wa.me/55${v.tel.replace(/\D/g, '')}" target="_blank" class="text-green-700 font-semibold hover:underline">${v.tel}</a>` : "-"}</td>
-            <td class="p-3 text-xs text-slate-600">${[v.gc, v.confirmaInteresse].filter(Boolean).join(" • ") || "-"}</td>
-            <td class="p-3 text-center font-bold text-indigo-800">${servicos[v.nome] || 0}</td>
+            <td class="p-3">${v.tel ? `<a href="https://wa.me/55${v.tel.replace(/\D/g, '')}" target="_blank" class="text-[#163C73] font-semibold hover:underline">${v.tel}</a>` : "-"}</td>
+            <td class="p-3 text-xs text-[#5C5D5F]">${[v.gc, v.confirmaInteresse].filter(Boolean).join(" • ") || "-"}</td>
+            <td class="p-3 text-center font-bold text-[#163C73]">${servicos[v.nome] || 0}</td>
             ${isAdmin ? `<td class="p-3 text-right"><button onclick="excluirItem('voluntarios/${id}', '${v.nome}')" class="text-red-600 text-xs font-bold hover:underline">Excluir</button></td>` : ""}
           </tr>`;
       }).join("") || `<tr><td colspan="${isAdmin ? 8 : 6}" class="p-4 text-center text-slate-400">Nenhum voluntário cadastrado.</td></tr>`;
 
       document.getElementById("listaMateriais").innerHTML = listaMat.map(([id, m]) => `
-        <div class="border rounded-lg p-3.5 flex justify-between items-center">
+        <div class="border border-slate-200 rounded-lg p-3.5 flex justify-between items-center">
           <div>
-            <p class="font-bold text-slate-800 text-sm">${m.nome}</p>
-            <p class="text-xs text-slate-500">Qtd: <b>${m.qtd}</b> • Status: <span class="font-semibold">${m.status}</span></p>
+            <p class="font-bold text-[#26292B] text-sm">${m.nome}</p>
+            <p class="text-xs text-[#5C5D5F]">Qtd: <b>${m.qtd}</b> • Status: <span class="font-semibold">${m.status}</span></p>
           </div>
           ${isAdmin ? `<button onclick="excluirItem('materiais/${id}', '${m.nome}')" class="text-red-600 text-xs font-bold">Excluir</button>` : ""}
         </div>`).join("") || `<p class="text-sm text-slate-400">Nenhum material cadastrado.</p>`;
 
       document.getElementById("tabelaUsuarios").innerHTML = listaUsr.map(([id, u]) => `
-        <tr class="border-b hover:bg-slate-50">
+        <tr class="border-b border-slate-200 hover:bg-[#F8F9FA]">
           <td class="p-3 font-medium">${u.nome}</td>
           <td class="p-3 font-mono text-xs">${u.login}</td>
           <td class="p-3 font-mono text-xs">${u.senha}</td>
-          <td class="p-3"><span class="px-2 py-0.5 rounded text-xs font-bold ${u.role === 'admin' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700'}">${u.role === 'admin' ? 'Admin' : 'Operador'}</span></td>
+          <td class="p-3"><span class="px-2 py-0.5 rounded text-xs font-bold ${u.role === 'admin' ? 'bg-[#EEF2F7] text-[#163C73]' : 'bg-[#F4F5F7] text-[#5C5D5F]'}">${u.role === 'admin' ? 'Admin' : 'Operador'}</span></td>
           <td class="p-3 text-right"><button onclick="excluirItem('usuarios/${id}', 'usuário ${u.login}')" class="text-red-600 text-xs font-bold hover:underline">Excluir</button></td>
         </tr>`).join("") || `<tr><td colspan="5" class="p-4 text-center text-slate-400">Apenas o Admin Mestre está ativo. Cadastre outros usuários acima.</td></tr>`;
 
