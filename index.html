@@ -344,9 +344,9 @@
           <div class="mt-6 pt-5 border-t border-slate-200">
             <h3 class="text-sm font-bold text-[#163C73] mb-1">Importar Base de Resumos (Excel / Sheets / CSV)</h3>
             <p class="text-xs text-[#5C5D5F] mb-2">
-              Ordem esperada das colunas: Data, Tipo de Culto, Horário, Líderes, Coordenação, Visitantes, Ficha Decisão, Ficha Diaconato, Vol. Receptivo, Vol. Kids, Vol. Diaconato, Vol. Louvor, Vol. Mídia, Vol. Link, Vol. Consolidação, Pilar A, Pilar B, Pilar C, Hall/Fundo, Berçário, Kids 2-3, Kids 4-6, Kids 7-9, Kids 10-13, Carros, Motos, Observações.
+              Sequência: Data, Tipo de Culto, Horário, Líderes, Coordenação, Visitantes, Ficha Decisão, Ficha Diaconato, Vol. Receptivo, Vol. Kids, Vol. Diaconato, Vol. Louvor, Vol. Mídia, Vol. Link, Vol. Consolidação, Total Voluntários, Pilar A, Pilar B, Pilar C, Total Pilares, Hall / Fundo, Berçário, Kids 2-3, Kids 4-6, Kids 7-9, Kids 10-13, Total Kids, Carros, Motos, Público Total.
             </p>
-            <textarea id="importCulCsv" rows="5" placeholder="2026-12-20	Culto de Celebração - Domingo - 10h	10h	Rafael e Kelly Cerdeira	Gino e Suzy Veras	12	2	1	4	3	5	2	2	1	1	80	70	60	15	5	8	12	10	4	35	12	Culto tranquilo" class="w-full border border-slate-300 rounded-lg p-2.5 text-xs font-mono"></textarea>
+            <textarea id="importCulCsv" rows="5" placeholder="2026-12-20	Culto de Celebração - Domingo - 10h	10h	Rafael e Kelly Cerdeira	Gino e Suzy Veras	12	2	1	4	3	5	2	2	1	1	24	80	70	60	210	15	5	8	12	10	4	39	35	12	288" class="w-full border border-slate-300 rounded-lg p-2.5 text-xs font-mono"></textarea>
             <div class="flex flex-wrap justify-between items-center gap-2 mt-2">
               <span id="importCulStatus" class="text-xs text-[#5C5D5F]"></span>
               <button type="button" onclick="importarCultosMassa()" class="bg-[#5C5D5F] hover:bg-[#26292B] text-white font-bold px-4 py-2 rounded-lg text-xs">
@@ -1427,9 +1427,10 @@
         const cols = linha.split(sep).map(p => p.trim());
 
         const primeira = (cols[0] || "").toLowerCase();
-        if (idx === 0 && (primeira.includes("data") && (cols[1] || "").toLowerCase().includes("culto"))) return;
+        const segunda = (cols[1] || "").toLowerCase();
+        if (idx === 0 && (primeira.includes("data") || segunda.includes("tipo de culto"))) return;
 
-        const n = i => Number(String(cols[i] || "0").replace(/\D/g, "")) || 0;
+        const n = i => Number(String(cols[i] || "0").replace(/[^\d-]/g, "")) || 0;
         const data = parseDataImportacao(cols[0]);
         const tipoCulto = cols[1] || "Culto de Celebração - Domingo - 10h";
         const horario = cols[2] || extrairHorarioDoNome(tipoCulto) || "10h";
@@ -1447,24 +1448,29 @@
         const volMidia = n(12);
         const volLink = n(13);
         const volConsolidacao = n(14);
-        const totalVoluntarios = volReceptivo + volKids + volDiaconato + volLouvor + volMidia + volLink + volConsolidacao;
+        // cols[15] = Total Voluntários (recalculado)
+        const totalVoluntarios =
+          volReceptivo + volKids + volDiaconato + volLouvor + volMidia + volLink + volConsolidacao;
 
-        const pilarA = n(15);
-        const pilarB = n(16);
-        const pilarC = n(17);
+        const pilarA = n(16);
+        const pilarB = n(17);
+        const pilarC = n(18);
+        // cols[19] = Total Pilares (recalculado)
         const totalPilares = pilarA + pilarB + pilarC;
-        const hallFundo = n(18);
+        const hallFundo = n(20);
 
-        const kidsBercario = n(19);
-        const kids2a3 = n(20);
-        const kids4a6 = n(21);
-        const kids7a9 = n(22);
-        const kids10a13 = n(23);
+        const kidsBercario = n(21);
+        const kids2a3 = n(22);
+        const kids4a6 = n(23);
+        const kids7a9 = n(24);
+        const kids10a13 = n(25);
+        // cols[26] = Total Kids (recalculado)
         const totalKids = kidsBercario + kids2a3 + kids4a6 + kids7a9 + kids10a13;
 
-        const carros = n(24);
-        const motos = n(25);
-        const resumo = cols.slice(26).join(" ").trim();
+        const carros = n(27);
+        const motos = n(28);
+        // cols[29] = Público Total (recalculado)
+        const resumo = cols.slice(30).join(" ").trim();
 
         const publicoTotal = totalVoluntarios + totalPilares + hallFundo + totalKids;
 
