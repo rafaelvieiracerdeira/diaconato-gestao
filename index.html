@@ -27,9 +27,6 @@
     .btn-navy:hover {
       background-color: var(--brand-navy-dark);
     }
-    .text-navy {
-      color: var(--brand-navy);
-    }
     .border-brand-active {
       border-color: var(--brand-navy);
       color: var(--brand-navy);
@@ -118,7 +115,7 @@
         <div class="max-w-6xl mx-auto px-4 flex space-x-1 text-sm font-medium whitespace-nowrap">
           <button onclick="openTab('dashboard')" class="tab-btn px-4 py-3 border-b-2 border-brand-active" data-tab="dashboard">Dashboard</button>
           <button onclick="openTab('escalas')" class="tab-btn px-4 py-3 border-b-2 border-transparent text-[#5C5D5F] hover:text-[#163C73]" data-tab="escalas">Escalas</button>
-          <button onclick="openTab('cultos')" class="tab-btn px-4 py-3 border-b-2 border-transparent text-[#5C5D5F] hover:text-[#163C73]" data-tab="cultos">Contagem & Resumo</button>
+          <button onclick="openTab('cultos')" class="tab-btn px-4 py-3 border-b-2 border-transparent text-[#5C5D5F] hover:text-[#163C73]" data-tab="cultos">Resumo do Culto</button>
           <button onclick="openTab('voluntarios')" class="tab-btn px-4 py-3 border-b-2 border-transparent text-[#5C5D5F] hover:text-[#163C73]" data-tab="voluntarios">Voluntários</button>
           <button onclick="openTab('materiais')" class="tab-btn px-4 py-3 border-b-2 border-transparent text-[#5C5D5F] hover:text-[#163C73]" data-tab="materiais">Materiais</button>
           <button onclick="openTab('usuarios')" class="tab-btn admin-only hidden px-4 py-3 border-b-2 border-transparent text-[#5C5D5F] hover:text-[#163C73]" data-tab="usuarios">Usuários (Acessos)</button>
@@ -189,26 +186,137 @@
         </div>
       </section>
 
-      <!-- ABA 3: CONTAGEM DE CULTO & RESUMO WHATSAPP -->
+      <!-- ABA 3: RESUMO DO CULTO (PADRÃO APPSHEET) -->
       <section id="tab-cultos" class="tab-content hidden space-y-6">
         <div class="admin-only hidden bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-          <h2 class="text-lg font-bold text-[#163C73] mb-4">Registrar Contagem & Resumo do Culto</h2>
-          <form id="formCulto" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-            <input type="date" id="culData" required class="border border-slate-300 rounded-lg p-2.5 text-sm" />
-            <input type="text" id="culNome" placeholder="Nome do Culto (Ex: Domingo 18h)" required class="border border-slate-300 rounded-lg p-2.5 text-sm" />
-            <input type="number" id="culAdultos" placeholder="Adultos" min="0" required class="border border-slate-300 rounded-lg p-2.5 text-sm" />
-            <input type="number" id="culCriancas" placeholder="Crianças" min="0" value="0" class="border border-slate-300 rounded-lg p-2.5 text-sm" />
-            <input type="number" id="culVisitantes" placeholder="Visitantes" min="0" value="0" class="border border-slate-300 rounded-lg p-2.5 text-sm" />
-            <input type="text" id="culPregador" placeholder="Pregador(a) / Tema" class="border border-slate-300 rounded-lg p-2.5 text-sm sm:col-span-3" />
-            <textarea id="culResumo" placeholder="Resumo do culto, ocorrências, recados do diaconato..." rows="3" class="border border-slate-300 rounded-lg p-2.5 text-sm sm:col-span-2 md:col-span-4"></textarea>
-            <div class="sm:col-span-2 md:col-span-4 flex justify-end">
-              <button type="submit" class="btn-navy font-semibold px-5 py-2.5 rounded-lg text-sm">Salvar Contagem & Resumo</button>
+          <h2 class="text-lg font-bold text-[#163C73] mb-4">Resumo do Culto</h2>
+          <form id="formCulto" class="space-y-5">
+            <!-- Identificação -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Data *</label>
+                <input type="date" id="culData" required class="w-full border border-slate-300 rounded-lg p-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Tipo de Culto *</label>
+                <select id="culTipo" onchange="atualizarHorarioCulto()" class="w-full border border-slate-300 rounded-lg p-2 text-sm bg-white">
+                  <option value="Culto Legacy - Sábado - 19:30h" data-hora="19:30h">Culto Legacy - Sábado - 19:30h</option>
+                  <option value="Culto Manhã - Domingo - 09:00h" data-hora="09:00h">Culto Manhã - Domingo - 09:00h</option>
+                  <option value="Culto Noite - Domingo - 18:00h" data-hora="18:00h">Culto Noite - Domingo - 18:00h</option>
+                  <option value="Culto Noite - Domingo - 20:00h" data-hora="20:00h">Culto Noite - Domingo - 20:00h</option>
+                  <option value="Quarta de Fé - 19:30h" data-hora="19:30h">Quarta de Fé - 19:30h</option>
+                  <option value="Outro" data-hora="">Outro</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Horário</label>
+                <input type="text" id="culHorario" value="19:30h" class="w-full border border-slate-300 rounded-lg p-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Líderes</label>
+                <input type="text" id="culLideres" value="Rafael e Kelly Cerdeira" class="w-full border border-slate-300 rounded-lg p-2 text-sm" />
+              </div>
+              <div>
+                <div class="flex justify-between items-center mb-1">
+                  <label class="block text-xs font-semibold text-[#5C5D5F]">Coordenação</label>
+                  <button type="button" onclick="toggleGerenciarCoordenadores()" class="text-[11px] font-bold text-[#163C73] hover:underline">
+                    Gerenciar
+                  </button>
+                </div>
+                <select id="culCoordenacao" class="w-full border border-slate-300 rounded-lg p-2 text-sm bg-white"></select>
+              </div>
+            </div>
+
+            <!-- Visitantes e Fichas -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-slate-200">
+              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Visitantes</label><input type="number" id="culVisitantes" min="0" value="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Ficha Decisão</label><input type="number" id="culFichaDecisao" min="0" value="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Ficha Diaconato</label><input type="number" id="culFichaDiaconato" min="0" value="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+            </div>
+
+            <!-- Voluntários -->
+            <div class="pt-3 border-t border-slate-200">
+              <div class="flex justify-between items-center mb-2">
+                <h3 class="text-xs font-bold uppercase text-[#163C73]">Voluntários por Área</h3>
+                <span class="text-xs font-bold bg-[#EEF2F7] text-[#163C73] px-2.5 py-1 rounded">Total Voluntários: <span id="calcTotalVol">0</span></span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+                <div><label class="block text-[11px] text-[#5C5D5F]">Vol. Receptivo</label><input type="number" id="volReceptivo" min="0" value="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+                <div><label class="block text-[11px] text-[#5C5D5F]">Vol. Kids</label><input type="number" id="volKids" min="0" value="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+                <div><label class="block text-[11px] text-[#5C5D5F]">Vol. Diaconato</label><input type="number" id="volDiaconato" min="0" value="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+                <div><label class="block text-[11px] text-[#5C5D5F]">Vol. Louvor</label><input type="number" id="volLouvor" min="0" value="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+                <div><label class="block text-[11px] text-[#5C5D5F]">Vol. Mídia</label><input type="number" id="volMidia" min="0" value="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+                <div><label class="block text-[11px] text-[#5C5D5F]">Vol. Link</label><input type="number" id="volLink" min="0" value="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+                <div><label class="block text-[11px] text-[#5C5D5F]">Vol. Consolidação</label><input type="number" id="volConsolidacao" min="0" value="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+              </div>
+            </div>
+
+            <!-- Pilares -->
+            <div class="pt-3 border-t border-slate-200">
+              <div class="flex justify-between items-center mb-2">
+                <h3 class="text-xs font-bold uppercase text-[#163C73]">Pilares e Salão</h3>
+                <span class="text-xs font-bold bg-[#EEF2F7] text-[#163C73] px-2.5 py-1 rounded">Total Pilares: <span id="calcTotalPilares">0</span></span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div><label class="block text-[11px] text-[#5C5D5F]">Pilar A</label><input type="number" id="pilarA" min="0" value="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+                <div><label class="block text-[11px] text-[#5C5D5F]">Pilar B</label><input type="number" id="pilarB" min="0" value="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+                <div><label class="block text-[11px] text-[#5C5D5F]">Pilar C</label><input type="number" id="pilarC" min="0" value="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+                <div><label class="block text-[11px] text-[#5C5D5F]">Hall / Fundo</label><input type="number" id="hallFundo" min="0" value="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+              </div>
+            </div>
+
+            <!-- Kids -->
+            <div class="pt-3 border-t border-slate-200">
+              <div class="flex justify-between items-center mb-2">
+                <h3 class="text-xs font-bold uppercase text-[#163C73]">Kids</h3>
+                <span class="text-xs font-bold bg-[#EEF2F7] text-[#163C73] px-2.5 py-1 rounded">Total Kids: <span id="calcTotalKids">0</span></span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                <div><label class="block text-[11px] text-[#5C5D5F]">Berçário</label><input type="number" id="kidsBercario" min="0" value="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+                <div><label class="block text-[11px] text-[#5C5D5F]">Kids 2-3</label><input type="number" id="kids2a3" min="0" value="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+                <div><label class="block text-[11px] text-[#5C5D5F]">Kids 4-6</label><input type="number" id="kids4a6" min="0" value="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+                <div><label class="block text-[11px] text-[#5C5D5F]">Kids 7-9</label><input type="number" id="kids7a9" min="0" value="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+                <div><label class="block text-[11px] text-[#5C5D5F]">Kids 10-13</label><input type="number" id="kids10a13" min="0" value="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+              </div>
+            </div>
+
+            <!-- Estacionamento e Público Total -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-slate-200 items-end">
+              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Carros</label><input type="number" id="culCarros" min="0" value="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Motos</label><input type="number" id="culMotos" min="0" value="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+              <div class="bg-[#163C73] text-white rounded-lg p-3 flex justify-between items-center">
+                <span class="text-xs uppercase font-semibold">Público Total</span>
+                <span id="calcPublicoTotal" class="text-2xl font-bold">0</span>
+              </div>
+            </div>
+
+            <textarea id="culResumo" placeholder="Observações / ocorrências do culto (opcional)..." rows="2" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm"></textarea>
+
+            <div class="flex justify-end">
+              <button type="submit" class="btn-navy font-semibold px-5 py-2.5 rounded-lg text-sm">Salvar Resumo do Culto</button>
             </div>
           </form>
+
+          <!-- Gerenciador de Coordenação -->
+          <div id="painelCoordenadores" class="hidden mt-5 pt-4 border-t border-slate-200 space-y-3">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <h3 class="text-sm font-bold text-[#163C73]">Gerenciar Coordenação (Incluir / Excluir)</h3>
+              <button type="button" onclick="restaurarCoordenadoresPadrao()" class="text-xs text-[#5C5D5F] hover:text-[#163C73] underline">
+                Restaurar lista padrão
+              </button>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="text" id="novoCoordenadorNome" placeholder="Ex: Lucas e Ana" class="flex-1 border border-slate-300 rounded-lg p-2 text-sm" />
+              <button type="button" onclick="adicionarCoordenador()" class="btn-navy font-bold px-4 py-2 rounded-lg text-sm">
+                Incluir
+              </button>
+            </div>
+            <div id="listaCoordenadoresChips" class="flex flex-wrap gap-2"></div>
+          </div>
         </div>
 
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-          <h2 class="text-lg font-bold text-[#163C73] mb-4">Cultos Registrados</h2>
+          <h2 class="text-lg font-bold text-[#163C73] mb-4">Resumos de Culto Registrados</h2>
           <div id="listaCultos" class="space-y-4"></div>
         </div>
       </section>
@@ -358,21 +466,69 @@
     const MASTER_ADMIN = { nome: "Rafael (Admin Mestre)", login: "admin", senha: "diaconato2026", role: "admin" };
     const SESSION_KEY = "diaconato_sessao_usuario";
 
+    const COORDENADORES_PADRAO = [
+      "Rafael e Kelly Cerdeira",
+      "Raphael e Jessica Teles",
+      "Rafael e Kerolen Pires",
+      "Joice Mustafa e Anemeires",
+      "Gino e Suzy Veras",
+      "Jô e Manu",
+      "Edvaldo e Ceiça",
+      "Rangel e Marcela",
+      "Frank e Larissa",
+      "Anna Clara",
+      "Lahane",
+      "Rafael Teles",
+      "Rafael Pires",
+      "Rafael Cerdeira",
+      "Gino Veras",
+      "Frank",
+      "Edvaldo",
+      "Kelly Cerdeira",
+      "Jessica Teles",
+      "Kerolen Pires",
+      "Joice Mustafa",
+      "Anemeires",
+      "Suzy Veras",
+      "Jô",
+      "Manu",
+      "Ceiça",
+      "Larissa",
+      "Marcela",
+      "Rangel"
+    ];
+
     let currentUser = null;
     let isAdmin = false;
     let voluntariosSelecionados = new Set();
+    let coordenadoresSemeadas = false;
 
     let usuarios = {};
     let voluntarios = {};
     let escalas = {};
     let cultos = {};
     let materiais = {};
+    let coordenadores = {};
 
     db.ref("usuarios").on("value", snap => { usuarios = snap.val() || {}; renderAll(); });
     db.ref("voluntarios").on("value", snap => { voluntarios = snap.val() || {}; renderAll(); });
     db.ref("escalas").on("value", snap => { escalas = snap.val() || {}; renderAll(); });
     db.ref("cultos").on("value", snap => { cultos = snap.val() || {}; renderAll(); });
     db.ref("materiais").on("value", snap => { materiais = snap.val() || {}; renderAll(); });
+    db.ref("coordenadores").on("value", snap => {
+      const val = snap.val();
+      if (!val && isAdmin && !coordenadoresSemeadas) {
+        coordenadoresSemeadas = true;
+        const updates = {};
+        COORDENADORES_PADRAO.forEach((nome, i) => {
+          updates[`coord_${String(i + 1).padStart(2, "0")}`] = nome;
+        });
+        db.ref("coordenadores").set(updates);
+        return;
+      }
+      coordenadores = val || {};
+      renderCoordenadores();
+    });
 
     // ==========================================
     // 2. SISTEMA DE LOGIN COM SESSÃO PERSISTENTE
@@ -380,7 +536,10 @@
     function aplicarSessao(user) {
       currentUser = user;
       isAdmin = Boolean(user && user.role === "admin");
-      if (!isAdmin) voluntariosSelecionados.clear();
+      if (!isAdmin) {
+        voluntariosSelecionados.clear();
+        document.getElementById("painelCoordenadores")?.classList.add("hidden");
+      }
       if (user) {
         document.getElementById("loginScreen").classList.add("hidden");
         document.getElementById("appContainer").classList.remove("hidden");
@@ -439,7 +598,7 @@
     }
 
     // ==========================================
-    // 3. NAVEGAÇÃO DE ABAS
+    // 3. NAVEGAÇÃO E UTILITÁRIOS
     // ==========================================
     function openTab(tabName) {
       document.querySelectorAll(".tab-content").forEach(sec => sec.classList.add("hidden"));
@@ -450,6 +609,10 @@
         btn.classList.toggle("border-transparent", !active);
         btn.classList.toggle("text-[#5C5D5F]", !active);
       });
+    }
+
+    function numVal(id) {
+      return Number(document.getElementById(id)?.value) || 0;
     }
 
     function calcularServicos() {
@@ -468,8 +631,101 @@
       return `${dia}/${mes}/${ano}`;
     }
 
+    function escapeAttr(str) {
+      return String(str || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+
     // ==========================================
-    // 4. SALVAR DADOS (FORMS + IMPORTAÇÃO + LOTE)
+    // 4. COORDENAÇÃO (INCLUIR / EXCLUIR / SEED)
+    // ==========================================
+    function obterListaCoordenadores() {
+      const entries = Object.entries(coordenadores || {});
+      if (entries.length > 0) {
+        return entries
+          .map(([id, nome]) => ({ id, nome }))
+          .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+      }
+      return COORDENADORES_PADRAO.map((nome, i) => ({ id: `padrao_${i}`, nome }));
+    }
+
+    function toggleGerenciarCoordenadores() {
+      if (!isAdmin) return alert("Apenas administradores podem incluir ou excluir coordenadores.");
+      document.getElementById("painelCoordenadores")?.classList.toggle("hidden");
+      renderCoordenadores();
+    }
+
+    function adicionarCoordenador() {
+      if (!isAdmin) return alert("Apenas administradores podem incluir coordenadores.");
+      const input = document.getElementById("novoCoordenadorNome");
+      const nome = (input?.value || "").trim();
+      if (!nome) return;
+
+      const existe = obterListaCoordenadores().some(c => c.nome.toLowerCase() === nome.toLowerCase());
+      if (existe) return alert("Essa coordenação já está na lista.");
+
+      if (Object.keys(coordenadores).length === 0) {
+        const updates = {};
+        COORDENADORES_PADRAO.forEach((n, i) => {
+          updates[`coord_${String(i + 1).padStart(2, "0")}`] = n;
+        });
+        db.ref("coordenadores").set(updates).then(() => db.ref("coordenadores").push(nome));
+      } else {
+        db.ref("coordenadores").push(nome);
+      }
+
+      input.value = "";
+      setTimeout(() => {
+        const sel = document.getElementById("culCoordenacao");
+        if (sel) sel.value = nome;
+      }, 150);
+    }
+
+    function excluirCoordenador(id, nome) {
+      if (!isAdmin) return alert("Apenas administradores podem excluir coordenadores.");
+      if (id.startsWith("padrao_")) return alert("Clique em 'Restaurar lista padrão' para salvar no Firebase primeiro.");
+      if (!confirm(`Excluir "${nome}" da Coordenação?`)) return;
+      db.ref(`coordenadores/${id}`).remove();
+    }
+
+    function restaurarCoordenadoresPadrao() {
+      if (!isAdmin) return alert("Apenas administradores podem restaurar.");
+      if (!confirm("Restaurar toda a lista padrão de Coordenação no Firebase?")) return;
+      const updates = {};
+      COORDENADORES_PADRAO.forEach((nome, i) => {
+        updates[`coord_${String(i + 1).padStart(2, "0")}`] = nome;
+      });
+      db.ref("coordenadores").set(updates);
+    }
+
+    function renderCoordenadores() {
+      const select = document.getElementById("culCoordenacao");
+      const lista = obterListaCoordenadores();
+      const valorAtual = select?.value || "Rafael e Kelly Cerdeira";
+
+      if (select) {
+        select.innerHTML = lista.map(c => `<option value="${c.nome}">${c.nome}</option>`).join("");
+        if (lista.some(c => c.nome === valorAtual)) {
+          select.value = valorAtual;
+        } else if (lista.some(c => c.nome === "Rafael e Kelly Cerdeira")) {
+          select.value = "Rafael e Kelly Cerdeira";
+        }
+      }
+
+      const chips = document.getElementById("listaCoordenadoresChips");
+      if (chips) {
+        chips.innerHTML = lista.map(c => `
+          <span class="inline-flex items-center gap-1.5 bg-[#F4F5F7] border border-slate-200 text-[#26292B] text-xs px-2.5 py-1 rounded-full">
+            ${c.nome}
+            ${isAdmin && !c.id.startsWith("padrao_") ? `
+              <button type="button" onclick="excluirCoordenador('${c.id}', '${escapeAttr(c.nome)}')" class="text-red-600 font-bold hover:text-red-800" title="Excluir">×</button>
+            ` : ""}
+          </span>
+        `).join("");
+      }
+    }
+
+    // ==========================================
+    // 5. SALVAR DADOS (FORMS + IMPORTAÇÃO + LOTE)
     // ==========================================
     document.getElementById("formUsuario").addEventListener("submit", e => {
       e.preventDefault();
@@ -569,18 +825,92 @@
       e.target.reset();
     });
 
+    function atualizarHorarioCulto() {
+      const sel = document.getElementById("culTipo");
+      const hora = sel?.selectedOptions?.[0]?.dataset?.hora;
+      if (hora) document.getElementById("culHorario").value = hora;
+    }
+
+    function calcularTotaisCultoForm() {
+      const totalVol =
+        numVal("volReceptivo") + numVal("volKids") + numVal("volDiaconato") +
+        numVal("volLouvor") + numVal("volMidia") + numVal("volLink") + numVal("volConsolidacao");
+      const totalPilares = numVal("pilarA") + numVal("pilarB") + numVal("pilarC");
+      const totalKids =
+        numVal("kidsBercario") + numVal("kids2a3") + numVal("kids4a6") +
+        numVal("kids7a9") + numVal("kids10a13");
+      const publicoTotal = totalPilares + totalKids;
+
+      const elVol = document.getElementById("calcTotalVol");
+      const elPil = document.getElementById("calcTotalPilares");
+      const elKids = document.getElementById("calcTotalKids");
+      const elPub = document.getElementById("calcPublicoTotal");
+      if (elVol) elVol.textContent = totalVol;
+      if (elPil) elPil.textContent = totalPilares;
+      if (elKids) elKids.textContent = totalKids;
+      if (elPub) elPub.textContent = publicoTotal;
+
+      return { totalVol, totalPilares, totalKids, publicoTotal };
+    }
+
+    document.querySelectorAll(".cul-calc").forEach(inp => {
+      inp.addEventListener("input", calcularTotaisCultoForm);
+    });
+
+    (function definirDataHojeCulto() {
+      const el = document.getElementById("culData");
+      if (el && !el.value) el.value = new Date().toISOString().slice(0, 10);
+      renderCoordenadores();
+      calcularTotaisCultoForm();
+    })();
+
     document.getElementById("formCulto").addEventListener("submit", e => {
       e.preventDefault();
+      const t = calcularTotaisCultoForm();
+      const tipo = document.getElementById("culTipo").value;
+      const horario = document.getElementById("culHorario").value.trim();
+
       db.ref("cultos").push({
         data: document.getElementById("culData").value,
-        nome: document.getElementById("culNome").value.trim(),
-        adultos: Number(document.getElementById("culAdultos").value) || 0,
-        criancas: Number(document.getElementById("culCriancas").value) || 0,
-        visitantes: Number(document.getElementById("culVisitantes").value) || 0,
-        pregador: document.getElementById("culPregador").value.trim(),
+        tipoCulto: tipo,
+        nome: `${tipo}${horario ? ` (${horario})` : ""}`,
+        horario,
+        lideres: document.getElementById("culLideres").value.trim(),
+        coordenacao: document.getElementById("culCoordenacao").value,
+        visitantes: numVal("culVisitantes"),
+        fichaDecisao: numVal("culFichaDecisao"),
+        fichaDiaconato: numVal("culFichaDiaconato"),
+        volReceptivo: numVal("volReceptivo"),
+        volKids: numVal("volKids"),
+        volDiaconato: numVal("volDiaconato"),
+        volLouvor: numVal("volLouvor"),
+        volMidia: numVal("volMidia"),
+        volLink: numVal("volLink"),
+        volConsolidacao: numVal("volConsolidacao"),
+        totalVoluntarios: t.totalVol,
+        pilarA: numVal("pilarA"),
+        pilarB: numVal("pilarB"),
+        pilarC: numVal("pilarC"),
+        totalPilares: t.totalPilares,
+        hallFundo: numVal("hallFundo"),
+        kidsBercario: numVal("kidsBercario"),
+        kids2a3: numVal("kids2a3"),
+        kids4a6: numVal("kids4a6"),
+        kids7a9: numVal("kids7a9"),
+        kids10a13: numVal("kids10a13"),
+        totalKids: t.totalKids,
+        carros: numVal("culCarros"),
+        motos: numVal("culMotos"),
+        publicoTotal: t.publicoTotal,
         resumo: document.getElementById("culResumo").value.trim()
       });
+
       e.target.reset();
+      document.getElementById("culData").value = new Date().toISOString().slice(0, 10);
+      document.getElementById("culLideres").value = "Rafael e Kelly Cerdeira";
+      atualizarHorarioCulto();
+      renderCoordenadores();
+      calcularTotaisCultoForm();
     });
 
     document.getElementById("formMaterial").addEventListener("submit", e => {
@@ -659,18 +989,35 @@
     }
 
     // ==========================================
-    // 5. ENVIO PARA WHATSAPP
+    // 6. ENVIO PARA WHATSAPP
     // ==========================================
     function enviarResumoCultoWhatsApp(id) {
       const c = cultos[id];
-      const total = c.adultos + c.criancas;
+      if (!c) return;
+      const totalPilares = c.totalPilares ?? ((c.pilarA || 0) + (c.pilarB || 0) + (c.pilarC || 0));
+      const totalKids = c.totalKids ?? ((c.kidsBercario || 0) + (c.kids2a3 || 0) + (c.kids4a6 || 0) + (c.kids7a9 || 0) + (c.kids10a13 || 0));
+      const publicoTotal = c.publicoTotal ?? (totalPilares + totalKids + (c.adultos || 0) + (c.criancas || 0));
+      const totalVol = c.totalVoluntarios ?? (
+        (c.volReceptivo || 0) + (c.volKids || 0) + (c.volDiaconato || 0) +
+        (c.volLouvor || 0) + (c.volMidia || 0) + (c.volLink || 0) + (c.volConsolidacao || 0)
+      );
+
       const texto =
-`*RESUMO DO CULTO - DIACONATO*
-📅 *Data:* ${formatarData(c.data)}
-⛪ *Culto:* ${c.nome}
-👥 *Total Presente:* ${total} (${c.adultos} adultos | ${c.criancas} crianças)
-🌟 *Visitantes:* ${c.visitantes}
-${c.pregador ? `📖 *Palavra/Tema:* ${c.pregador}\n` : ""}${c.resumo ? `\n📝 *Resumo/Recados:*\n${c.resumo}` : ""}`;
+`*RESUMO DO CULTO - DIACONATO LAGOINHA*
+Data: ${formatarData(c.data)}
+Culto: ${c.tipoCulto || c.nome || "-"} (${c.horario || "-"})
+Líderes: ${c.lideres || "-"} | Coord.: ${c.coordenacao || "-"}
+
+*Público Total:* ${publicoTotal}
+- Pilares: ${totalPilares} (A: ${c.pilarA || 0} | B: ${c.pilarB || 0} | C: ${c.pilarC || 0}) | Hall/Fundo: ${c.hallFundo || 0}
+- Kids: ${totalKids} (Berçário: ${c.kidsBercario || 0} | 2-3: ${c.kids2a3 || 0} | 4-6: ${c.kids4a6 || 0} | 7-9: ${c.kids7a9 || 0} | 10-13: ${c.kids10a13 || 0})
+- Visitantes: ${c.visitantes || 0} | Fichas Decisão: ${c.fichaDecisao || 0} | Fichas Diaconato: ${c.fichaDiaconato || 0}
+
+*Voluntários:* ${totalVol}
+- Rec: ${c.volReceptivo || 0} | Kids: ${c.volKids || 0} | Diac: ${c.volDiaconato || 0} | Louvor: ${c.volLouvor || 0} | Mídia: ${c.volMidia || 0} | Link: ${c.volLink || 0} | Consol: ${c.volConsolidacao || 0}
+
+*Estacionamento:* Carros ${c.carros || 0} | Motos ${c.motos || 0}
+${c.resumo ? `\n*Obs:* ${c.resumo}` : ""}`;
       window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, "_blank");
     }
 
@@ -694,7 +1041,7 @@ ${e.obs ? `\nℹ️ *Obs:* ${e.obs}` : ""}`;
     }
 
     // ==========================================
-    // 6. RENDERIZAÇÃO DAS TELAS
+    // 7. RENDERIZAÇÃO DAS TELAS
     // ==========================================
     function renderAll() {
       const servicos = calcularServicos();
@@ -751,27 +1098,35 @@ ${e.obs ? `\nℹ️ *Obs:* ${e.obs}` : ""}`;
           </div>
           <div class="flex items-start gap-2">
             <button onclick="enviarEscalaWhatsApp('${id}')" class="bg-[#163C73] hover:bg-[#0F2A52] text-white text-xs font-bold px-3 py-1.5 rounded-lg">WhatsApp</button>
-            ${isAdmin ? `<button onclick="excluirItem('escalas/${id}', 'escala ${e.culto}')" class="bg-red-100 text-red-700 text-xs font-bold px-3 py-1.5 rounded-lg">Excluir</button>` : ""}
+            ${isAdmin ? `<button onclick="excluirItem('escalas/${id}', 'escala ${escapeAttr(e.culto)}')" class="bg-red-100 text-red-700 text-xs font-bold px-3 py-1.5 rounded-lg">Excluir</button>` : ""}
           </div>
         </div>`).join("") || `<p class="text-sm text-slate-400">Nenhuma escala cadastrada.</p>`;
 
-      document.getElementById("listaCultos").innerHTML = listaCul.map(([id, c]) => `
-        <div class="border border-slate-200 rounded-lg p-4 space-y-2">
-          <div class="flex flex-wrap justify-between items-start gap-2">
-            <div>
-              <p class="font-bold text-[#163C73]">${c.nome} <span class="text-[#5C5D5F] font-normal text-sm">• ${formatarData(c.data)}</span></p>
-              <p class="text-xs text-[#5C5D5F] mt-1">
-                <b>Total:</b> ${c.adultos + c.criancas} | <b>Adultos:</b> ${c.adultos} | <b>Crianças:</b> ${c.criancas} | <b>Visitantes:</b> ${c.visitantes}
-              </p>
+      document.getElementById("listaCultos").innerHTML = listaCul.map(([id, c]) => {
+        const totalPilares = c.totalPilares ?? ((c.pilarA || 0) + (c.pilarB || 0) + (c.pilarC || 0));
+        const totalKids = c.totalKids ?? ((c.kidsBercario || 0) + (c.kids2a3 || 0) + (c.kids4a6 || 0) + (c.kids7a9 || 0) + (c.kids10a13 || 0));
+        const publicoTotal = c.publicoTotal ?? (totalPilares + totalKids + (c.adultos || 0) + (c.criancas || 0));
+        const totalVol = c.totalVoluntarios ?? ((c.volReceptivo || 0) + (c.volKids || 0) + (c.volDiaconato || 0) + (c.volLouvor || 0) + (c.volMidia || 0) + (c.volLink || 0) + (c.volConsolidacao || 0));
+        return `
+          <div class="border border-slate-200 rounded-lg p-4 space-y-2">
+            <div class="flex flex-wrap justify-between items-start gap-2">
+              <div>
+                <p class="font-bold text-[#163C73]">${c.tipoCulto || c.nome || "Culto"} <span class="text-[#5C5D5F] font-normal text-sm">• ${formatarData(c.data)} ${c.horario ? `(${c.horario})` : ""}</span></p>
+                <p class="text-xs text-[#5C5D5F] mt-1">
+                  <b>Público Total:</b> ${publicoTotal} | <b>Pilares:</b> ${totalPilares} | <b>Kids:</b> ${totalKids} | <b>Voluntários:</b> ${totalVol} | <b>Visitantes:</b> ${c.visitantes || 0}
+                </p>
+                <p class="text-xs text-[#5C5D5F]">
+                  <b>Coord.:</b> ${c.coordenacao || "-"} | <b>Fichas:</b> Decisão ${c.fichaDecisao || 0} / Diaconato ${c.fichaDiaconato || 0} | <b>Estacionamento:</b> ${c.carros || 0} carros, ${c.motos || 0} motos
+                </p>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="enviarResumoCultoWhatsApp('${id}')" class="bg-[#163C73] hover:bg-[#0F2A52] text-white text-xs font-bold px-3 py-1.5 rounded-lg">Compartilhar WhatsApp</button>
+                ${isAdmin ? `<button onclick="excluirItem('cultos/${id}', 'culto ${escapeAttr(c.nome || c.tipoCulto || id)}')" class="bg-red-100 text-red-700 text-xs font-bold px-3 py-1.5 rounded-lg">Excluir</button>` : ""}
+              </div>
             </div>
-            <div class="flex gap-2">
-              <button onclick="enviarResumoCultoWhatsApp('${id}')" class="bg-[#163C73] hover:bg-[#0F2A52] text-white text-xs font-bold px-3 py-1.5 rounded-lg">Enviar WhatsApp</button>
-              ${isAdmin ? `<button onclick="excluirItem('cultos/${id}', 'culto ${c.nome}')" class="bg-red-100 text-red-700 text-xs font-bold px-3 py-1.5 rounded-lg">Excluir</button>` : ""}
-            </div>
-          </div>
-          ${c.pregador ? `<p class="text-xs text-[#26292B]"><b>Pregador/Tema:</b> ${c.pregador}</p>` : ""}
-          ${c.resumo ? `<p class="text-sm bg-[#F8F9FA] p-2.5 rounded border border-slate-200 text-[#26292B]">${c.resumo}</p>` : ""}
-        </div>`).join("") || `<p class="text-sm text-slate-400">Nenhum culto registrado.</p>`;
+            ${c.resumo ? `<p class="text-sm bg-[#F8F9FA] p-2.5 rounded border border-slate-200 text-[#26292B]">${c.resumo}</p>` : ""}
+          </div>`;
+      }).join("") || `<p class="text-sm text-slate-400">Nenhum culto registrado.</p>`;
 
       document.getElementById("tabelaVoluntarios").innerHTML = listaVol.map(([id, v]) => {
         const marcado = voluntariosSelecionados.has(id) ? "checked" : "";
@@ -784,7 +1139,7 @@ ${e.obs ? `\nℹ️ *Obs:* ${e.obs}` : ""}`;
             <td class="p-3">${v.tel ? `<a href="https://wa.me/55${v.tel.replace(/\D/g, '')}" target="_blank" class="text-[#163C73] font-semibold hover:underline">${v.tel}</a>` : "-"}</td>
             <td class="p-3 text-xs text-[#5C5D5F]">${[v.gc, v.confirmaInteresse].filter(Boolean).join(" • ") || "-"}</td>
             <td class="p-3 text-center font-bold text-[#163C73]">${servicos[v.nome] || 0}</td>
-            ${isAdmin ? `<td class="p-3 text-right"><button onclick="excluirItem('voluntarios/${id}', '${v.nome}')" class="text-red-600 text-xs font-bold hover:underline">Excluir</button></td>` : ""}
+            ${isAdmin ? `<td class="p-3 text-right"><button onclick="excluirItem('voluntarios/${id}', '${escapeAttr(v.nome)}')" class="text-red-600 text-xs font-bold hover:underline">Excluir</button></td>` : ""}
           </tr>`;
       }).join("") || `<tr><td colspan="${isAdmin ? 8 : 6}" class="p-4 text-center text-slate-400">Nenhum voluntário cadastrado.</td></tr>`;
 
@@ -794,7 +1149,7 @@ ${e.obs ? `\nℹ️ *Obs:* ${e.obs}` : ""}`;
             <p class="font-bold text-[#26292B] text-sm">${m.nome}</p>
             <p class="text-xs text-[#5C5D5F]">Qtd: <b>${m.qtd}</b> • Status: <span class="font-semibold">${m.status}</span></p>
           </div>
-          ${isAdmin ? `<button onclick="excluirItem('materiais/${id}', '${m.nome}')" class="text-red-600 text-xs font-bold">Excluir</button>` : ""}
+          ${isAdmin ? `<button onclick="excluirItem('materiais/${id}', '${escapeAttr(m.nome)}')" class="text-red-600 text-xs font-bold">Excluir</button>` : ""}
         </div>`).join("") || `<p class="text-sm text-slate-400">Nenhum material cadastrado.</p>`;
 
       document.getElementById("tabelaUsuarios").innerHTML = listaUsr.map(([id, u]) => `
@@ -803,9 +1158,10 @@ ${e.obs ? `\nℹ️ *Obs:* ${e.obs}` : ""}`;
           <td class="p-3 font-mono text-xs">${u.login}</td>
           <td class="p-3 font-mono text-xs">${u.senha}</td>
           <td class="p-3"><span class="px-2 py-0.5 rounded text-xs font-bold ${u.role === 'admin' ? 'bg-[#EEF2F7] text-[#163C73]' : 'bg-[#F4F5F7] text-[#5C5D5F]'}">${u.role === 'admin' ? 'Admin' : 'Operador'}</span></td>
-          <td class="p-3 text-right"><button onclick="excluirItem('usuarios/${id}', 'usuário ${u.login}')" class="text-red-600 text-xs font-bold hover:underline">Excluir</button></td>
+          <td class="p-3 text-right"><button onclick="excluirItem('usuarios/${id}', 'usuário ${escapeAttr(u.login)}')" class="text-red-600 text-xs font-bold hover:underline">Excluir</button></td>
         </tr>`).join("") || `<tr><td colspan="5" class="p-4 text-center text-slate-400">Apenas o Admin Mestre está ativo. Cadastre outros usuários acima.</td></tr>`;
 
+      renderCoordenadores();
       atualizarBarraSelecaoVoluntarios();
     }
   </script>
