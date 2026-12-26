@@ -324,9 +324,12 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-slate-200 items-end">
               <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Carros</label><input type="number" id="culCarros" min="0" value="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
               <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Motos</label><input type="number" id="culMotos" min="0" value="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-              <div class="bg-[#163C73] text-white rounded-lg p-3 flex justify-between items-center">
-                <span class="text-xs uppercase font-semibold">Público Total</span>
-                <span id="calcPublicoTotal" class="text-2xl font-bold">0</span>
+              <div class="bg-[#163C73] text-white rounded-lg p-3 flex flex-col justify-center">
+                <div class="flex justify-between items-center">
+                  <span class="text-xs uppercase font-semibold">Público Total</span>
+                  <span id="calcPublicoTotal" class="text-2xl font-bold">0</span>
+                </div>
+                <span class="text-[10px] text-slate-200 mt-0.5">Voluntários + Pilares + Hall/Fundo + Kids</span>
               </div>
             </div>
 
@@ -801,7 +804,6 @@
       return Number(document.getElementById(id)?.value) || 0;
     }
 
-    // Considera apenas quem NÃO faltou (faltas[nome] !== true)
     function calcularHistoricoServicos() {
       const contagem = {};
       const ultimoServico = {};
@@ -820,6 +822,22 @@
       });
 
       return { contagem, ultimoServico };
+    }
+
+    function calcularTotaisCultoRegistro(c) {
+      const totalVol = c.totalVoluntarios ?? (
+        (c.volReceptivo || 0) + (c.volKids || 0) + (c.volDiaconato || 0) +
+        (c.volLouvor || 0) + (c.volMidia || 0) + (c.volLink || 0) + (c.volConsolidacao || 0)
+      );
+      const totalPilares = c.totalPilares ?? ((c.pilarA || 0) + (c.pilarB || 0) + (c.pilarC || 0));
+      const hallFundo = c.hallFundo || 0;
+      const totalKids = c.totalKids ?? (
+        (c.kidsBercario || 0) + (c.kids2a3 || 0) + (c.kids4a6 || 0) +
+        (c.kids7a9 || 0) + (c.kids10a13 || 0)
+      );
+      const publicoTotal = totalVol + totalPilares + hallFundo + totalKids;
+
+      return { totalVol, totalPilares, hallFundo, totalKids, publicoTotal };
     }
 
     function formatarData(dataStr) {
@@ -1396,10 +1414,11 @@
         numVal("volReceptivo") + numVal("volKids") + numVal("volDiaconato") +
         numVal("volLouvor") + numVal("volMidia") + numVal("volLink") + numVal("volConsolidacao");
       const totalPilares = numVal("pilarA") + numVal("pilarB") + numVal("pilarC");
+      const hallFundo = numVal("hallFundo");
       const totalKids =
         numVal("kidsBercario") + numVal("kids2a3") + numVal("kids4a6") +
         numVal("kids7a9") + numVal("kids10a13");
-      const publicoTotal = totalPilares + totalKids;
+      const publicoTotal = totalVol + totalPilares + hallFundo + totalKids;
 
       const elVol = document.getElementById("calcTotalVol");
       const elPil = document.getElementById("calcTotalPilares");
@@ -1410,7 +1429,7 @@
       if (elKids) elKids.textContent = totalKids;
       if (elPub) elPub.textContent = publicoTotal;
 
-      return { totalVol, totalPilares, totalKids, publicoTotal };
+      return { totalVol, totalPilares, hallFundo, totalKids, publicoTotal };
     }
 
     document.querySelectorAll(".cul-calc").forEach(inp => {
@@ -1456,7 +1475,7 @@
         pilarB: numVal("pilarB"),
         pilarC: numVal("pilarC"),
         totalPilares: t.totalPilares,
-        hallFundo: numVal("hallFundo"),
+        hallFundo: t.hallFundo,
         kidsBercario: numVal("kidsBercario"),
         kids2a3: numVal("kids2a3"),
         kids4a6: numVal("kids4a6"),
@@ -1558,13 +1577,7 @@
     function enviarResumoCultoWhatsApp(id) {
       const c = cultos[id];
       if (!c) return;
-      const totalPilares = c.totalPilares ?? ((c.pilarA || 0) + (c.pilarB || 0) + (c.pilarC || 0));
-      const totalKids = c.totalKids ?? ((c.kidsBercario || 0) + (c.kids2a3 || 0) + (c.kids4a6 || 0) + (c.kids7a9 || 0) + (c.kids10a13 || 0));
-      const publicoTotal = c.publicoTotal ?? (totalPilares + totalKids + (c.adultos || 0) + (c.criancas || 0));
-      const totalVol = c.totalVoluntarios ?? (
-        (c.volReceptivo || 0) + (c.volKids || 0) + (c.volDiaconato || 0) +
-        (c.volLouvor || 0) + (c.volMidia || 0) + (c.volLink || 0) + (c.volConsolidacao || 0)
-      );
+      const { totalVol, totalPilares, hallFundo, totalKids, publicoTotal } = calcularTotaisCultoRegistro(c);
 
       const texto =
 `*RESUMO DO CULTO - DIACONATO LAGOINHA*
@@ -1573,7 +1586,7 @@ Culto: ${c.tipoCulto || c.nome || "-"} (${c.horario || "-"})
 Líderes: ${c.lideres || "-"} | Coord.: ${c.coordenacao || "-"}
 
 *Público Total:* ${publicoTotal}
-- Pilares: ${totalPilares} (A: ${c.pilarA || 0} | B: ${c.pilarB || 0} | C: ${c.pilarC || 0}) | Hall/Fundo: ${c.hallFundo || 0}
+- Pilares: ${totalPilares} (A: ${c.pilarA || 0} | B: ${c.pilarB || 0} | C: ${c.pilarC || 0}) | Hall/Fundo: ${hallFundo}
 - Kids: ${totalKids} (Berçário: ${c.kidsBercario || 0} | 2-3: ${c.kids2a3 || 0} | 4-6: ${c.kids4a6 || 0} | 7-9: ${c.kids7a9 || 0} | 10-13: ${c.kids10a13 || 0})
 - Visitantes: ${c.visitantes || 0} | Fichas Decisão: ${c.fichaDecisao || 0} | Fichas Diaconato: ${c.fichaDiaconato || 0}
 
@@ -1683,17 +1696,14 @@ ${e.obs ? `\nℹ️ *Obs:* ${e.obs}` : ""}`;
       }).join("") || `<p class="text-sm text-slate-400">Nenhuma escala cadastrada.</p>`;
 
       document.getElementById("listaCultos").innerHTML = listaCul.map(([id, c]) => {
-        const totalPilares = c.totalPilares ?? ((c.pilarA || 0) + (c.pilarB || 0) + (c.pilarC || 0));
-        const totalKids = c.totalKids ?? ((c.kidsBercario || 0) + (c.kids2a3 || 0) + (c.kids4a6 || 0) + (c.kids7a9 || 0) + (c.kids10a13 || 0));
-        const publicoTotal = c.publicoTotal ?? (totalPilares + totalKids + (c.adultos || 0) + (c.criancas || 0));
-        const totalVol = c.totalVoluntarios ?? ((c.volReceptivo || 0) + (c.volKids || 0) + (c.volDiaconato || 0) + (c.volLouvor || 0) + (c.volMidia || 0) + (c.volLink || 0) + (c.volConsolidacao || 0));
+        const { totalVol, totalPilares, hallFundo, totalKids, publicoTotal } = calcularTotaisCultoRegistro(c);
         return `
           <div class="border border-slate-200 rounded-lg p-4 space-y-2">
             <div class="flex flex-wrap justify-between items-start gap-2">
               <div>
                 <p class="font-bold text-[#163C73]">${c.tipoCulto || c.nome || "Culto"} <span class="text-[#5C5D5F] font-normal text-sm">• ${formatarData(c.data)} ${c.horario ? `(${c.horario})` : ""}</span></p>
                 <p class="text-xs text-[#5C5D5F] mt-1">
-                  <b>Público Total:</b> ${publicoTotal} | <b>Pilares:</b> ${totalPilares} | <b>Kids:</b> ${totalKids} | <b>Voluntários:</b> ${totalVol} | <b>Visitantes:</b> ${c.visitantes || 0}
+                  <b>Público Total:</b> ${publicoTotal} | <b>Voluntários:</b> ${totalVol} | <b>Pilares:</b> ${totalPilares} | <b>Hall/Fundo:</b> ${hallFundo} | <b>Kids:</b> ${totalKids} | <b>Visitantes:</b> ${c.visitantes || 0}
                 </p>
                 <p class="text-xs text-[#5C5D5F]">
                   <b>Coord.:</b> ${c.coordenacao || "-"} | <b>Fichas:</b> Decisão ${c.fichaDecisao || 0} / Diaconato ${c.fichaDiaconato || 0} | <b>Estacionamento:</b> ${c.carros || 0} carros, ${c.motos || 0} motos
