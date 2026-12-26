@@ -200,7 +200,7 @@
               <div>
                 <div class="flex justify-between items-center mb-1">
                   <label class="block text-xs font-semibold text-[#5C5D5F]">Tipo de Culto *</label>
-                  <button type="button" onclick="toggleGerenciarCultos()" class="text-[11px] font-bold text-[#163C73] hover:underline">
+                  <button type="button" onclick="abrirModalGerenciar('cultos')" class="text-[11px] font-bold text-[#163C73] hover:underline">
                     Gerenciar
                   </button>
                 </div>
@@ -217,7 +217,7 @@
               <div>
                 <div class="flex justify-between items-center mb-1">
                   <label class="block text-xs font-semibold text-[#5C5D5F]">Coordenação</label>
-                  <button type="button" onclick="toggleGerenciarCoordenadores()" class="text-[11px] font-bold text-[#163C73] hover:underline">
+                  <button type="button" onclick="abrirModalGerenciar('coordenadores')" class="text-[11px] font-bold text-[#163C73] hover:underline">
                     Gerenciar
                   </button>
                 </div>
@@ -294,43 +294,6 @@
               <button type="submit" class="btn-navy font-semibold px-5 py-2.5 rounded-lg text-sm">Salvar Resumo do Culto</button>
             </div>
           </form>
-
-          <!-- Gerenciador de Coordenação -->
-          <div id="painelCoordenadores" class="hidden mt-5 pt-4 border-t border-slate-200 space-y-3">
-            <div class="flex flex-wrap justify-between items-center gap-2">
-              <h3 class="text-sm font-bold text-[#163C73]">Gerenciar Coordenação (Incluir / Excluir)</h3>
-              <button type="button" onclick="restaurarCoordenadoresPadrao()" class="text-xs text-[#5C5D5F] hover:text-[#163C73] underline">
-                Restaurar lista padrão
-              </button>
-            </div>
-            <div class="flex flex-col sm:flex-row gap-2">
-              <input type="text" id="novoCoordenadorNome" placeholder="Ex: Lucas e Ana" class="flex-1 border border-slate-300 rounded-lg p-2 text-sm" />
-              <button type="button" onclick="adicionarCoordenador()" class="btn-navy font-bold px-4 py-2 rounded-lg text-sm">
-                Incluir
-              </button>
-            </div>
-            <div id="listaCoordenadoresChips" class="flex flex-wrap gap-2"></div>
-          </div>
-
-          <!-- Gerenciador de Tipos de Culto -->
-          <div id="painelCultos" class="hidden mt-5 pt-4 border-t border-slate-200 space-y-3">
-            <div class="flex flex-wrap justify-between items-center gap-2">
-              <h3 class="text-sm font-bold text-[#163C73]">Gerenciar Cultos (Incluir / Excluir)</h3>
-              <button type="button" onclick="restaurarCultosPadrao()" class="text-xs text-[#5C5D5F] hover:text-[#163C73] underline">
-                Restaurar lista padrão
-              </button>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <input type="text" id="novoCultoNome" placeholder="Ex: Culto Especial - Domingo - 19h" class="sm:col-span-2 border border-slate-300 rounded-lg p-2 text-sm" />
-              <div class="flex gap-2">
-                <input type="text" id="novoCultoHorario" placeholder="Horário (ex: 19h)" class="w-full border border-slate-300 rounded-lg p-2 text-sm" />
-                <button type="button" onclick="adicionarTipoCulto()" class="btn-navy font-bold px-4 py-2 rounded-lg text-sm shrink-0">
-                  Incluir
-                </button>
-              </div>
-            </div>
-            <div id="listaCultosChips" class="flex flex-wrap gap-2"></div>
-          </div>
         </div>
 
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
@@ -462,6 +425,64 @@
       </section>
 
     </main>
+
+    <!-- MODAL DE GERENCIAMENTO (CULTOS / COORDENAÇÃO) -->
+    <div id="modalGerenciar" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4 z-50" onclick="fecharModalGerenciarBackdrop(event)">
+      <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-xl max-h-[85vh] flex flex-col overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-[#F8F9FA]">
+          <div>
+            <h3 id="modalGerenciarTitulo" class="text-base font-bold text-[#163C73]">Gerenciar</h3>
+            <p id="modalGerenciarSub" class="text-xs text-[#5C5D5F]">Incluir, excluir ou restaurar lista padrão</p>
+          </div>
+          <button type="button" onclick="fecharModalGerenciar()" class="text-[#5C5D5F] hover:text-[#26292B] text-xl font-bold leading-none px-2" aria-label="Fechar">
+            ×
+          </button>
+        </div>
+
+        <div class="p-5 overflow-y-auto space-y-4">
+          <!-- Conteúdo: Cultos -->
+          <div id="modalConteudoCultos" class="hidden space-y-3">
+            <div class="flex justify-end">
+              <button type="button" onclick="restaurarCultosPadrao()" class="text-xs text-[#5C5D5F] hover:text-[#163C73] underline">
+                Restaurar lista padrão
+              </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input type="text" id="novoCultoNome" placeholder="Ex: Culto Especial - Domingo - 19h" class="sm:col-span-2 border border-slate-300 rounded-lg p-2 text-sm" />
+              <div class="flex gap-2">
+                <input type="text" id="novoCultoHorario" placeholder="Horário (ex: 19h)" class="w-full border border-slate-300 rounded-lg p-2 text-sm" />
+                <button type="button" onclick="adicionarTipoCulto()" class="btn-navy font-bold px-4 py-2 rounded-lg text-sm shrink-0">
+                  Incluir
+                </button>
+              </div>
+            </div>
+            <div id="listaCultosChips" class="flex flex-wrap gap-2 pt-1"></div>
+          </div>
+
+          <!-- Conteúdo: Coordenação -->
+          <div id="modalConteudoCoordenadores" class="hidden space-y-3">
+            <div class="flex justify-end">
+              <button type="button" onclick="restaurarCoordenadoresPadrao()" class="text-xs text-[#5C5D5F] hover:text-[#163C73] underline">
+                Restaurar lista padrão
+              </button>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="text" id="novoCoordenadorNome" placeholder="Ex: Lucas e Ana" class="flex-1 border border-slate-300 rounded-lg p-2 text-sm" />
+              <button type="button" onclick="adicionarCoordenador()" class="btn-navy font-bold px-4 py-2 rounded-lg text-sm">
+                Incluir
+              </button>
+            </div>
+            <div id="listaCoordenadoresChips" class="flex flex-wrap gap-2 pt-1"></div>
+          </div>
+        </div>
+
+        <div class="px-5 py-3 border-t border-slate-200 bg-[#F8F9FA] flex justify-end">
+          <button type="button" onclick="fecharModalGerenciar()" class="bg-[#163C73] hover:bg-[#0F2A52] text-white text-xs font-bold px-4 py-2 rounded-lg">
+            Concluir
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -530,6 +551,7 @@
 
     let currentUser = null;
     let isAdmin = false;
+    let modalGerenciarTipo = null;
     let voluntariosSelecionados = new Set();
     let coordenadoresSemeadas = false;
     let cultosSemeados = false;
@@ -584,8 +606,7 @@
       isAdmin = Boolean(user && user.role === "admin");
       if (!isAdmin) {
         voluntariosSelecionados.clear();
-        document.getElementById("painelCoordenadores")?.classList.add("hidden");
-        document.getElementById("painelCultos")?.classList.add("hidden");
+        fecharModalGerenciar();
       }
       if (user) {
         document.getElementById("loginScreen").classList.add("hidden");
@@ -645,7 +666,7 @@
     }
 
     // ==========================================
-    // 3. NAVEGAÇÃO E UTILITÁRIOS
+    // 3. NAVEGAÇÃO, MODAL E UTILITÁRIOS
     // ==========================================
     function openTab(tabName) {
       document.querySelectorAll(".tab-content").forEach(sec => sec.classList.add("hidden"));
@@ -657,6 +678,48 @@
         btn.classList.toggle("text-[#5C5D5F]", !active);
       });
     }
+
+    function abrirModalGerenciar(tipo) {
+      if (!isAdmin) return alert("Apenas administradores podem incluir ou excluir itens.");
+      modalGerenciarTipo = tipo;
+
+      const modal = document.getElementById("modalGerenciar");
+      const titulo = document.getElementById("modalGerenciarTitulo");
+      const sub = document.getElementById("modalGerenciarSub");
+      const boxCultos = document.getElementById("modalConteudoCultos");
+      const boxCoord = document.getElementById("modalConteudoCoordenadores");
+
+      const isCulto = tipo === "cultos";
+      titulo.textContent = isCulto ? "Gerenciar Cultos" : "Gerenciar Coordenação";
+      sub.textContent = isCulto
+        ? "Inclua novos cultos com horário ou remova itens da lista."
+        : "Inclua duplas/nomes ou remova coordenações da lista.";
+
+      boxCultos.classList.toggle("hidden", !isCulto);
+      boxCoord.classList.toggle("hidden", isCulto);
+      modal.classList.remove("hidden");
+
+      if (isCulto) {
+        renderTiposCulto();
+        document.getElementById("novoCultoNome")?.focus();
+      } else {
+        renderCoordenadores();
+        document.getElementById("novoCoordenadorNome")?.focus();
+      }
+    }
+
+    function fecharModalGerenciar() {
+      modalGerenciarTipo = null;
+      document.getElementById("modalGerenciar")?.classList.add("hidden");
+    }
+
+    function fecharModalGerenciarBackdrop(event) {
+      if (event.target?.id === "modalGerenciar") fecharModalGerenciar();
+    }
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") fecharModalGerenciar();
+    });
 
     function numVal(id) {
       return Number(document.getElementById(id)?.value) || 0;
@@ -693,12 +756,6 @@
           .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
       }
       return COORDENADORES_PADRAO.map((nome, i) => ({ id: `padrao_${i}`, nome }));
-    }
-
-    function toggleGerenciarCoordenadores() {
-      if (!isAdmin) return alert("Apenas administradores podem incluir ou excluir coordenadores.");
-      document.getElementById("painelCoordenadores")?.classList.toggle("hidden");
-      renderCoordenadores();
     }
 
     function adicionarCoordenador() {
@@ -790,12 +847,6 @@
         });
       }
       return CULTOS_PADRAO.map((item, i) => ({ id: `padrao_${i}`, ...item }));
-    }
-
-    function toggleGerenciarCultos() {
-      if (!isAdmin) return alert("Apenas administradores podem incluir ou excluir cultos.");
-      document.getElementById("painelCultos")?.classList.toggle("hidden");
-      renderTiposCulto();
     }
 
     function adicionarTipoCulto() {
