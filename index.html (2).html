@@ -192,16 +192,16 @@
 
   <script>
     // ==========================================
-    // 1. COLE SEU FIREBASE CONFIG AQUI
+    // 1. FIREBASE CONFIG (PREENCHA API KEY, SENDER ID E APP ID)
     // ==========================================
     const firebaseConfig = {
-      apiKey: "SUA_API_KEY",
-      authDomain: "SEU_PROJETO.firebaseapp.com",
-      databaseURL: "https://SEU_PROJETO-default-rtdb.firebaseio.com",
-      projectId: "SEU_PROJETO",
-      storageBucket: "SEU_PROJETO.appspot.com",
-      messagingSenderId: "000000000000",
-      appId: "1:000000000000:web:xxxxxxxxxxxxxx"
+      apiKey: "COLE_AQUI_A_SUA_API_KEY",
+      authDomain: "diaconato-igreja.firebaseapp.com",
+      databaseURL: "https://diaconato-igreja-default-rtdb.firebaseio.com",
+      projectId: "diaconato-igreja",
+      storageBucket: "diaconato-igreja.firebasestorage.app",
+      messagingSenderId: "COLE_AQUI_O_SENDER_ID",
+      appId: "COLE_AQUI_O_APP_ID"
     };
 
     firebase.initializeApp(firebaseConfig);
@@ -210,7 +210,7 @@
     // ==========================================
     // 2. CONTROLE DE ADMIN (SENHA SIMPLES)
     // ==========================================
-    const SENHA_ADMIN = "diaconato2026"; // Troque para sua senha
+    const SENHA_ADMIN = "diaconato2026";
     let isAdmin = false;
 
     function toggleAdmin() {
