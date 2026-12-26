@@ -612,6 +612,7 @@
     let isAdmin = false;
     let modalGerenciarTipo = null;
     let escalaModalId = null;
+    let rascunhoFaltasEscala = {};
     let voluntariosSelecionados = new Set();
     let voluntariosEscalaSelecionados = new Set();
     let coordenadoresSemeadas = false;
@@ -781,6 +782,7 @@
 
     function fecharModalEscala() {
       escalaModalId = null;
+      rascunhoFaltasEscala = {};
       document.getElementById("modalEscala")?.classList.add("hidden");
     }
 
@@ -1194,28 +1196,20 @@
       if (!esc) return;
       escalaModalId = id;
 
-      const faltas = esc.faltas || {};
+      rascunhoFaltasEscala = {};
+      const faltasAtuais = esc.faltas || {};
+      (esc.equipe || []).forEach(nome => {
+        if (faltasAtuais[nome]) rascunhoFaltasEscala[nome] = true;
+      });
+
       const equipe = [...(esc.equipe || [])].sort((a, b) => a.localeCompare(b, "pt-BR"));
 
       document.getElementById("modalEscalaTitulo").textContent = "Frequência da Escala";
       document.getElementById("modalEscalaSub").textContent = `${esc.culto} • ${formatarData(esc.data)} — Quem faltou não conta no histórico`;
 
       document.getElementById("modalEscalaCorpo").innerHTML = `
-        <div class="space-y-2">
-          ${equipe.map(nome => {
-            const faltou = Boolean(faltas[nome]);
-            return `
-              <label class="flex items-center justify-between p-3 rounded-lg border ${faltou ? "border-red-300 bg-red-50" : "border-slate-200 bg-white"} cursor-pointer">
-                <div>
-                  <p class="text-sm font-semibold text-[#26292B]">${nome}</p>
-                  <p class="text-[11px] ${faltou ? "text-red-700 font-semibold" : "text-[#163C73]"}">
-                    ${faltou ? "Faltou (não entra no histórico deste dia)" : "Presente (conta como serviço)"}
-                  </p>
-                </div>
-                <input type="checkbox" class="freq-falta h-4 w-4 accent-red-700" data-nome="${escapeHtmlAttr(nome)}" ${faltou ? "checked" : ""} title="Marcar falta" />
-              </label>
-            `;
-          }).join("") || `<p class="text-xs text-slate-400">Sem pessoas nesta escala.</p>`}
+        <div id="listaFrequenciaBotoes" class="space-y-2">
+          ${equipe.map(nome => renderLinhaFrequenciaEscala(nome)).join("") || `<p class="text-xs text-slate-400">Sem pessoas nesta escala.</p>`}
         </div>
       `;
 
@@ -1227,12 +1221,65 @@
       document.getElementById("modalEscala").classList.remove("hidden");
     }
 
+    function renderLinhaFrequenciaEscala(nome) {
+      const faltou = Boolean(rascunhoFaltasEscala[nome]);
+      const chaveAttr = encodeURIComponent(nome);
+
+      return `
+        <div id="freq-row-${chaveAttr}" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-lg border ${faltou ? "border-red-300 bg-red-50/70" : "border-slate-200 bg-white"}">
+          <div class="min-w-0">
+            <p class="text-sm font-semibold text-[#26292B] truncate">${nome}</p>
+            <p class="text-[11px] ${faltou ? "text-red-700 font-semibold" : "text-[#163C73] font-medium"}">
+              ${faltou ? "Faltou (não entra no histórico deste dia)" : "Presente (conta como serviço)"}
+            </p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onclick="definirStatusFrequencia('${chaveAttr}', false)"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold border transition ${
+                !faltou
+                  ? "bg-[#163C73] text-white border-[#163C73]"
+                  : "bg-white text-[#163C73] border-slate-300 hover:bg-[#EEF2F7]"
+              }"
+            >
+              Presente
+            </button>
+            <button
+              type="button"
+              onclick="definirStatusFrequencia('${chaveAttr}', true)"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold border transition ${
+                faltou
+                  ? "bg-red-700 text-white border-red-700"
+                  : "bg-white text-red-700 border-slate-300 hover:bg-red-50"
+              }"
+            >
+              Faltou
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function definirStatusFrequencia(chaveEncoded, faltou) {
+      const nome = decodeURIComponent(chaveEncoded);
+      if (faltou) rascunhoFaltasEscala[nome] = true;
+      else delete rascunhoFaltasEscala[nome];
+
+      const row = document.getElementById(`freq-row-${chaveEncoded}`);
+      if (row) row.outerHTML = renderLinhaFrequenciaEscala(nome);
+    }
+
     function salvarFrequenciaEscala() {
       if (!isAdmin || !escalaModalId) return;
+      const esc = escalas[escalaModalId];
+      if (!esc) return;
+
       const novasFaltas = {};
-      document.querySelectorAll(".freq-falta").forEach(cb => {
-        if (cb.checked) novasFaltas[cb.dataset.nome] = true;
+      (esc.equipe || []).forEach(nome => {
+        if (rascunhoFaltasEscala[nome]) novasFaltas[nome] = true;
       });
+
       db.ref(`escalas/${escalaModalId}/faltas`).set(novasFaltas).then(() => fecharModalEscala());
     }
 
