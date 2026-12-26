@@ -339,6 +339,21 @@
               <button type="submit" class="btn-navy font-semibold px-5 py-2.5 rounded-lg text-sm">Salvar Resumo do Culto</button>
             </div>
           </form>
+
+          <!-- Importação em massa de Resumos de Culto -->
+          <div class="mt-6 pt-5 border-t border-slate-200">
+            <h3 class="text-sm font-bold text-[#163C73] mb-1">Importar Base de Resumos (Excel / Sheets / CSV)</h3>
+            <p class="text-xs text-[#5C5D5F] mb-2">
+              Ordem esperada das colunas: Data, Tipo de Culto, Horário, Líderes, Coordenação, Visitantes, Ficha Decisão, Ficha Diaconato, Vol. Receptivo, Vol. Kids, Vol. Diaconato, Vol. Louvor, Vol. Mídia, Vol. Link, Vol. Consolidação, Pilar A, Pilar B, Pilar C, Hall/Fundo, Berçário, Kids 2-3, Kids 4-6, Kids 7-9, Kids 10-13, Carros, Motos, Observações.
+            </p>
+            <textarea id="importCulCsv" rows="5" placeholder="2026-12-20	Culto de Celebração - Domingo - 10h	10h	Rafael e Kelly Cerdeira	Gino e Suzy Veras	12	2	1	4	3	5	2	2	1	1	80	70	60	15	5	8	12	10	4	35	12	Culto tranquilo" class="w-full border border-slate-300 rounded-lg p-2.5 text-xs font-mono"></textarea>
+            <div class="flex flex-wrap justify-between items-center gap-2 mt-2">
+              <span id="importCulStatus" class="text-xs text-[#5C5D5F]"></span>
+              <button type="button" onclick="importarCultosMassa()" class="bg-[#5C5D5F] hover:bg-[#26292B] text-white font-bold px-4 py-2 rounded-lg text-xs">
+                Importar Resumos
+              </button>
+            </div>
+          </div>
         </div>
 
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
@@ -838,6 +853,16 @@
       const publicoTotal = totalVol + totalPilares + hallFundo + totalKids;
 
       return { totalVol, totalPilares, hallFundo, totalKids, publicoTotal };
+    }
+
+    function parseDataImportacao(valor) {
+      const limpo = String(valor || "").trim().split(" ")[0];
+      if (/^\d{4}-\d{2}-\d{2}$/.test(limpo)) return limpo;
+      if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(limpo)) {
+        const [d, m, a] = limpo.split("/");
+        return `${a}-${m.padStart(2, "0")}-${d.padStart(2, "0")}`;
+      }
+      return new Date().toISOString().slice(0, 10);
     }
 
     function formatarData(dataStr) {
@@ -1387,6 +1412,102 @@
 
       document.getElementById("importVolStatus").textContent = `${enviados} voluntário(s) enviado(s) para o Firebase.`;
       if (enviados > 0) document.getElementById("importVolCsv").value = "";
+    }
+
+    function importarCultosMassa() {
+      if (!isAdmin) return alert("Apenas administradores podem importar resumos.");
+      const bruto = document.getElementById("importCulCsv")?.value.trim();
+      if (!bruto) return alert("Cole pelo menos uma linha de resumo.");
+
+      const linhas = bruto.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      let enviados = 0;
+
+      linhas.forEach((linha, idx) => {
+        const sep = linha.includes("\t") ? "\t" : linha.includes(";") ? ";" : ",";
+        const cols = linha.split(sep).map(p => p.trim());
+
+        const primeira = (cols[0] || "").toLowerCase();
+        if (idx === 0 && (primeira.includes("data") && (cols[1] || "").toLowerCase().includes("culto"))) return;
+
+        const n = i => Number(String(cols[i] || "0").replace(/\D/g, "")) || 0;
+        const data = parseDataImportacao(cols[0]);
+        const tipoCulto = cols[1] || "Culto de Celebração - Domingo - 10h";
+        const horario = cols[2] || extrairHorarioDoNome(tipoCulto) || "10h";
+        const lideres = cols[3] || "Rafael e Kelly Cerdeira";
+        const coordenacao = cols[4] || "";
+
+        const visitantes = n(5);
+        const fichaDecisao = n(6);
+        const fichaDiaconato = n(7);
+
+        const volReceptivo = n(8);
+        const volKids = n(9);
+        const volDiaconato = n(10);
+        const volLouvor = n(11);
+        const volMidia = n(12);
+        const volLink = n(13);
+        const volConsolidacao = n(14);
+        const totalVoluntarios = volReceptivo + volKids + volDiaconato + volLouvor + volMidia + volLink + volConsolidacao;
+
+        const pilarA = n(15);
+        const pilarB = n(16);
+        const pilarC = n(17);
+        const totalPilares = pilarA + pilarB + pilarC;
+        const hallFundo = n(18);
+
+        const kidsBercario = n(19);
+        const kids2a3 = n(20);
+        const kids4a6 = n(21);
+        const kids7a9 = n(22);
+        const kids10a13 = n(23);
+        const totalKids = kidsBercario + kids2a3 + kids4a6 + kids7a9 + kids10a13;
+
+        const carros = n(24);
+        const motos = n(25);
+        const resumo = cols.slice(26).join(" ").trim();
+
+        const publicoTotal = totalVoluntarios + totalPilares + hallFundo + totalKids;
+
+        db.ref("cultos").push({
+          data,
+          tipoCulto,
+          nome: `${tipoCulto}${horario ? ` (${horario})` : ""}`,
+          horario,
+          lideres,
+          coordenacao,
+          visitantes,
+          fichaDecisao,
+          fichaDiaconato,
+          volReceptivo,
+          volKids,
+          volDiaconato,
+          volLouvor,
+          volMidia,
+          volLink,
+          volConsolidacao,
+          totalVoluntarios,
+          pilarA,
+          pilarB,
+          pilarC,
+          totalPilares,
+          hallFundo,
+          kidsBercario,
+          kids2a3,
+          kids4a6,
+          kids7a9,
+          kids10a13,
+          totalKids,
+          carros,
+          motos,
+          publicoTotal,
+          resumo
+        });
+        enviados++;
+      });
+
+      const statusEl = document.getElementById("importCulStatus");
+      if (statusEl) statusEl.textContent = `${enviados} resumo(s) enviado(s) para o Firebase.`;
+      if (enviados > 0) document.getElementById("importCulCsv").value = "";
     }
 
     document.getElementById("formEscala").addEventListener("submit", e => {
