@@ -393,25 +393,42 @@
               <button type="submit" class="btn-navy font-semibold px-5 py-2.5 rounded-lg text-sm">Salvar Resumo do Culto</button>
             </div>
           </form>
+        </div>
 
-          <div class="mt-6 pt-5 border-t border-slate-200">
-            <h3 class="text-sm font-bold text-[#163C73] mb-1">Importar Base de Resumos (Excel / Sheets / CSV)</h3>
-            <p class="text-xs text-[#5C5D5F] mb-2">
-              Sequência: Data, Tipo de Culto, Horário, Líderes, Coordenação, Visitantes, Ficha Decisão, Ficha Diaconato, Vol. Receptivo, Vol. Kids, Vol. Diaconato, Vol. Louvor, Vol. Mídia, Vol. Link, Vol. Consolidação, Total Voluntários, Pilar A, Pilar B, Pilar C, Total Pilares, Hall / Fundo, Berçário, Kids 2-3, Kids 4-6, Kids 7-9, Kids 10-13, Total Kids, Carros, Motos, Público Total.
-            </p>
-            <textarea id="importCulCsv" rows="5" placeholder="2026-12-20	Culto de Celebração - Domingo - 10h	10h	Rafael e Kelly Cerdeira	Gino e Suzy Veras	12	2	1	4	3	5	2	2	1	1	24	80	70	60	210	15	5	8	12	10	4	39	35	12	288" class="w-full border border-slate-300 rounded-lg p-2.5 text-xs font-mono"></textarea>
-            <div class="flex flex-wrap justify-between items-center gap-2 mt-2">
-              <span id="importCulStatus" class="text-xs text-[#5C5D5F]"></span>
-              <button type="button" onclick="importarCultosMassa()" class="bg-[#5C5D5F] hover:bg-[#26292B] text-white font-bold px-4 py-2 rounded-lg text-xs">
-                Importar Resumos
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h2 class="text-lg font-bold text-[#163C73]">Resumos de Culto Registrados</h2>
+            <span id="contadorCultosVisiveis" class="text-xs text-[#5C5D5F]"></span>
+          </div>
+          <div id="listaCultos" class="space-y-4"></div>
+          <div id="paginacaoCultos" class="mt-4 pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 hidden">
+            <span id="infoPaginacaoCultos" class="text-xs text-[#5C5D5F]"></span>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="btnVerMaisCultos" onclick="verMaisCultos()" class="bg-[#EEF2F7] hover:bg-[#DCE4F0] text-[#163C73] text-xs font-bold px-3.5 py-1.5 rounded-lg">
+                Ver mais (+10)
+              </button>
+              <button type="button" id="btnTodosCultos" onclick="mostrarTodosCultos()" class="bg-[#F4F5F7] hover:bg-[#E9ECEF] text-[#26292B] text-xs font-bold px-3.5 py-1.5 rounded-lg">
+                Mostrar todos
+              </button>
+              <button type="button" id="btnRecolherCultos" onclick="recolherCultos()" class="hidden bg-[#F4F5F7] hover:bg-[#E9ECEF] text-[#5C5D5F] text-xs font-bold px-3.5 py-1.5 rounded-lg">
+                Mostrar só os 10 últimos
               </button>
             </div>
           </div>
         </div>
 
-        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-          <h2 class="text-lg font-bold text-[#163C73] mb-4">Resumos de Culto Registrados</h2>
-          <div id="listaCultos" class="space-y-4"></div>
+        <div class="editor-only hidden bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+          <h3 class="text-sm font-bold text-[#163C73] mb-1">Importar Base de Resumos (Excel / Sheets / CSV)</h3>
+          <p class="text-xs text-[#5C5D5F] mb-2">
+            Sequência: Data, Tipo de Culto, Horário, Líderes, Coordenação, Visitantes, Ficha Decisão, Ficha Diaconato, Vol. Receptivo, Vol. Kids, Vol. Diaconato, Vol. Louvor, Vol. Mídia, Vol. Link, Vol. Consolidação, Total Voluntários, Pilar A, Pilar B, Pilar C, Total Pilares, Hall / Fundo, Berçário, Kids 2-3, Kids 4-6, Kids 7-9, Kids 10-13, Total Kids, Carros, Motos, Público Total.
+          </p>
+          <textarea id="importCulCsv" rows="5" placeholder="2026-12-20	Culto de Celebração - Domingo - 10h	10h	Rafael e Kelly Cerdeira	Gino e Suzy Veras	12	2	1	4	3	5	2	2	1	1	24	80	70	60	210	15	5	8	12	10	4	39	35	12	288" class="w-full border border-slate-300 rounded-lg p-2.5 text-xs font-mono"></textarea>
+          <div class="flex flex-wrap justify-between items-center gap-2 mt-2">
+            <span id="importCulStatus" class="text-xs text-[#5C5D5F]"></span>
+            <button type="button" onclick="importarCultosMassa()" class="bg-[#5C5D5F] hover:bg-[#26292B] text-white font-bold px-4 py-2 rounded-lg text-xs">
+              Importar Resumos
+            </button>
+          </div>
         </div>
       </section>
 
@@ -897,6 +914,7 @@
     let voluntariosEscalaSelecionados = new Set();
     let coordenadoresSemeadas = false;
     let cultosSemeados = false;
+    let limiteCultosVisiveis = 10;
 
     let usuarios = {};
     let voluntarios = {};
@@ -1052,6 +1070,22 @@
         btn.classList.toggle("text-[#5C5D5F]", !active);
       });
       if (tabName === "dashboard") renderDashboardCultos();
+    }
+
+    function verMaisCultos() {
+      limiteCultosVisiveis += 10;
+      renderAll();
+    }
+
+    function mostrarTodosCultos() {
+      limiteCultosVisiveis = Infinity;
+      renderAll();
+    }
+
+    function recolherCultos() {
+      limiteCultosVisiveis = 10;
+      renderAll();
+      document.getElementById("listaCultos")?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
     function abrirModalGerenciar(tipo, origem = null) {
@@ -2068,7 +2102,15 @@
           </div>`;
       }).join("") || `<p class="text-sm text-slate-400">Nenhuma escala cadastrada.</p>`;
 
-      document.getElementById("listaCultos").innerHTML = listaCul.map(([id, c]) => {
+      const totalCultos = listaCul.length;
+      const cultosVisiveis = listaCul.slice(0, limiteCultosVisiveis);
+
+      const contadorCultosEl = document.getElementById("contadorCultosVisiveis");
+      if (contadorCultosEl) {
+        contadorCultosEl.textContent = totalCultos ? `Exibindo ${cultosVisiveis.length} de ${totalCultos}` : "";
+      }
+
+      document.getElementById("listaCultos").innerHTML = cultosVisiveis.map(([id, c]) => {
         const { totalVol, totalPilares, hallFundo, totalKids, publicoTotal } = calcularTotaisCultoRegistro(c);
         return `
           <div class="border border-slate-200 rounded-lg p-4 space-y-2">
@@ -2089,6 +2131,17 @@
             ${c.resumo ? `<p class="text-sm bg-[#F8F9FA] p-2.5 rounded border border-slate-200 text-[#26292B]">${c.resumo}</p>` : ""}
           </div>`;
       }).join("") || `<p class="text-sm text-slate-400">Nenhum culto registrado.</p>`;
+
+      const pagEl = document.getElementById("paginacaoCultos");
+      if (pagEl) {
+        const temMais = cultosVisiveis.length < totalCultos;
+        const estaExpandido = limiteCultosVisiveis > 10 && totalCultos > 10;
+        pagEl.classList.toggle("hidden", totalCultos <= 10);
+        document.getElementById("infoPaginacaoCultos").textContent = `Mostrando ${cultosVisiveis.length} de ${totalCultos} cultos registrados`;
+        document.getElementById("btnVerMaisCultos").classList.toggle("hidden", !temMais);
+        document.getElementById("btnTodosCultos").classList.toggle("hidden", !temMais);
+        document.getElementById("btnRecolherCultos").classList.toggle("hidden", !estaExpandido);
+      }
 
       const termoVol = (document.getElementById("buscaVoluntarioLista")?.value || "").trim().toLowerCase();
       const listaVolFiltrada = listaVol
