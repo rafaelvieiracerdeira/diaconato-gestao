@@ -115,9 +115,9 @@
         <div class="max-w-6xl mx-auto px-4 flex space-x-1 text-sm font-medium whitespace-nowrap">
           <button onclick="openTab('dashboard')" class="tab-btn px-4 py-3 border-b-2 border-brand-active" data-tab="dashboard">Dashboard</button>
           <button onclick="openTab('escalas')" class="tab-btn px-4 py-3 border-b-2 border-transparent text-[#5C5D5F] hover:text-[#163C73]" data-tab="escalas">Escalas</button>
-          <button onclick="openTab('cultos')" class="tab-btn px-4 py-3 border-b-2 border-transparent text-[#5C5D5F] hover:text-[#163C73]" data-tab="cultos">Resumo do Culto</button>
-          <button onclick="openTab('voluntarios')" class="tab-btn px-4 py-3 border-b-2 border-transparent text-[#5C5D5F] hover:text-[#163C73]" data-tab="voluntarios">Voluntários</button>
-          <button onclick="openTab('materiais')" class="tab-btn px-4 py-3 border-b-2 border-transparent text-[#5C5D5F] hover:text-[#163C73]" data-tab="materiais">Materiais</button>
+          <button onclick="openTab('cultos')" class="tab-btn hide-voluntario px-4 py-3 border-b-2 border-transparent text-[#5C5D5F] hover:text-[#163C73]" data-tab="cultos">Resumo do Culto</button>
+          <button onclick="openTab('voluntarios')" class="tab-btn hide-voluntario px-4 py-3 border-b-2 border-transparent text-[#5C5D5F] hover:text-[#163C73]" data-tab="voluntarios">Voluntários</button>
+          <button onclick="openTab('materiais')" class="tab-btn hide-voluntario px-4 py-3 border-b-2 border-transparent text-[#5C5D5F] hover:text-[#163C73]" data-tab="materiais">Materiais</button>
           <button onclick="openTab('usuarios')" class="tab-btn admin-only hidden px-4 py-3 border-b-2 border-transparent text-[#5C5D5F] hover:text-[#163C73]" data-tab="usuarios">Usuários (Acessos)</button>
         </div>
       </nav>
@@ -192,7 +192,6 @@
             </div>
           </div>
 
-          <!-- KPIs Filtrados dos Cultos -->
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <div class="bg-[#F4F5F7] rounded-lg p-3.5 border border-slate-200">
               <p class="text-[11px] font-semibold text-[#5C5D5F] uppercase">Público Total (Período)</p>
@@ -216,7 +215,6 @@
             </div>
           </div>
 
-          <!-- Gráficos -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2">
             <div class="border border-slate-200 rounded-xl p-4 bg-white">
               <h3 class="text-xs font-bold uppercase text-[#163C73] mb-3">Evolução por Culto (Público, Voluntários e Visitantes)</h3>
@@ -236,7 +234,7 @@
 
       <!-- ABA 2: ESCALAS -->
       <section id="tab-escalas" class="tab-content hidden space-y-6">
-        <div class="admin-only hidden bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+        <div class="editor-only hidden bg-white p-5 rounded-xl shadow-sm border border-slate-200">
           <h2 class="text-lg font-bold text-[#163C73] mb-4">Nova Escala</h2>
           <form id="formEscala" class="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div>
@@ -302,10 +300,9 @@
 
       <!-- ABA 3: RESUMO DO CULTO (PADRÃO APPSHEET) -->
       <section id="tab-cultos" class="tab-content hidden space-y-6">
-        <div class="admin-only hidden bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+        <div class="editor-only hidden bg-white p-5 rounded-xl shadow-sm border border-slate-200">
           <h2 class="text-lg font-bold text-[#163C73] mb-4">Resumo do Culto</h2>
           <form id="formCulto" class="space-y-5">
-            <!-- Identificação -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
               <div>
                 <label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Data *</label>
@@ -339,14 +336,12 @@
               </div>
             </div>
 
-            <!-- Visitantes e Fichas -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-slate-200">
               <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Visitantes</label><input type="number" id="culVisitantes" min="0" value="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
               <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Ficha Decisão</label><input type="number" id="culFichaDecisao" min="0" value="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
               <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Ficha Diaconato</label><input type="number" id="culFichaDiaconato" min="0" value="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
             </div>
 
-            <!-- Voluntários -->
             <div class="pt-3 border-t border-slate-200">
               <div class="flex justify-between items-center mb-2">
                 <h3 class="text-xs font-bold uppercase text-[#163C73]">Voluntários por Área</h3>
@@ -363,7 +358,6 @@
               </div>
             </div>
 
-            <!-- Pilares -->
             <div class="pt-3 border-t border-slate-200">
               <div class="flex justify-between items-center mb-2">
                 <h3 class="text-xs font-bold uppercase text-[#163C73]">Pilares e Salão</h3>
@@ -377,7 +371,6 @@
               </div>
             </div>
 
-            <!-- Kids -->
             <div class="pt-3 border-t border-slate-200">
               <div class="flex justify-between items-center mb-2">
                 <h3 class="text-xs font-bold uppercase text-[#163C73]">Kids</h3>
@@ -392,7 +385,6 @@
               </div>
             </div>
 
-            <!-- Estacionamento e Público Total -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-slate-200 items-end">
               <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Carros</label><input type="number" id="culCarros" min="0" value="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
               <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Motos</label><input type="number" id="culMotos" min="0" value="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
@@ -412,7 +404,6 @@
             </div>
           </form>
 
-          <!-- Importação em massa de Resumos de Culto -->
           <div class="mt-6 pt-5 border-t border-slate-200">
             <h3 class="text-sm font-bold text-[#163C73] mb-1">Importar Base de Resumos (Excel / Sheets / CSV)</h3>
             <p class="text-xs text-[#5C5D5F] mb-2">
@@ -436,7 +427,7 @@
 
       <!-- ABA 4: VOLUNTÁRIOS -->
       <section id="tab-voluntarios" class="tab-content hidden space-y-6">
-        <div class="admin-only hidden bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+        <div class="editor-only hidden bg-white p-5 rounded-xl shadow-sm border border-slate-200">
           <h2 class="text-lg font-bold text-[#163C73] mb-4">Cadastrar Voluntário</h2>
           <form id="formVoluntario" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
             <input type="text" id="volNome" placeholder="Nome completo" required class="border border-slate-300 rounded-lg p-2.5 text-sm" />
@@ -448,10 +439,9 @@
             </div>
           </form>
 
-          <!-- Importação em massa -->
           <div class="mt-6 pt-5 border-t border-slate-200">
             <h3 class="text-sm font-bold text-[#163C73] mb-2">Importação em Massa (Cole direto do Excel/Sheets ou CSV com Data do Cadastro)</h3>
-            <textarea id="importVolCsv" rows="5" placeholder="Cole as linhas do recadastramento (Data do Cadastro, Nome Completo, Data de Nascimento, Mês, WhatsApp, E-mail, Estado Civil, Membro SEDE, Carisma Start, Seminário, GC, Disponibilidade, Outro Ministério, Obs, Confirma Interesse)..." class="w-full border border-slate-300 rounded-lg p-2.5 text-xs font-mono"></textarea>
+            <textarea id="importVolCsv" rows="5" placeholder="Cole as linhas do recadastramento..." class="w-full border border-slate-300 rounded-lg p-2.5 text-xs font-mono"></textarea>
             <div class="flex flex-wrap justify-between items-center gap-2 mt-2">
               <span id="importVolStatus" class="text-xs text-[#5C5D5F]"></span>
               <button type="button" onclick="importarVoluntariosMassa()" class="bg-[#5C5D5F] hover:bg-[#26292B] text-white font-bold px-4 py-2 rounded-lg text-xs">
@@ -498,7 +488,7 @@
 
       <!-- ABA 5: MATERIAIS -->
       <section id="tab-materiais" class="tab-content hidden space-y-6">
-        <div class="admin-only hidden bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+        <div class="editor-only hidden bg-white p-5 rounded-xl shadow-sm border border-slate-200">
           <h2 class="text-lg font-bold text-[#163C73] mb-4">Cadastrar / Atualizar Material</h2>
           <form id="formMaterial" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <input type="text" id="matNome" placeholder="Ex: Copo descartável 200ml" required class="border border-slate-300 rounded-lg p-2.5 text-sm" />
@@ -530,8 +520,10 @@
             <input type="text" id="usrLogin" placeholder="Usuário (sem espaços)" required class="border border-slate-300 rounded-lg p-2.5 text-sm" />
             <input type="text" id="usrSenha" placeholder="Senha inicial" required class="border border-slate-300 rounded-lg p-2.5 text-sm" />
             <select id="usrRole" class="border border-slate-300 rounded-lg p-2.5 text-sm bg-white">
+              <option value="voluntario">Voluntário (Somente leitura • Dashboard e Escalas)</option>
               <option value="operador">Operador (Visualização)</option>
-              <option value="admin">Admin (Pode editar tudo)</option>
+              <option value="coordenador">Coordenador (Edita sem excluir • Sem Usuários)</option>
+              <option value="admin">Admin (Acesso total • Pode excluir)</option>
             </select>
             <div class="sm:col-span-2 md:col-span-4 flex justify-end">
               <button type="submit" class="btn-navy font-semibold px-5 py-2.5 rounded-lg text-sm">Cadastrar Usuário</button>
@@ -558,7 +550,7 @@
 
     </main>
 
-    <!-- MODAL DE GERENCIAMENTO (CULTOS / COORDENAÇÃO) -->
+    <!-- MODAIS (mantidos iguais) -->
     <div id="modalGerenciar" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4 z-50" onclick="fecharModalGerenciarBackdrop(event)">
       <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-xl max-h-[85vh] flex flex-col overflow-hidden">
         <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-[#F8F9FA]">
@@ -566,55 +558,39 @@
             <h3 id="modalGerenciarTitulo" class="text-base font-bold text-[#163C73]">Gerenciar</h3>
             <p id="modalGerenciarSub" class="text-xs text-[#5C5D5F]">Incluir, excluir ou restaurar lista padrão</p>
           </div>
-          <button type="button" onclick="fecharModalGerenciar()" class="text-[#5C5D5F] hover:text-[#26292B] text-xl font-bold leading-none px-2" aria-label="Fechar">
-            ×
-          </button>
+          <button type="button" onclick="fecharModalGerenciar()" class="text-[#5C5D5F] hover:text-[#26292B] text-xl font-bold leading-none px-2" aria-label="Fechar">×</button>
         </div>
-
         <div class="p-5 overflow-y-auto space-y-4">
           <div id="modalConteudoCultos" class="hidden space-y-3">
             <div class="flex justify-end">
-              <button type="button" onclick="restaurarCultosPadrao()" class="text-xs text-[#5C5D5F] hover:text-[#163C73] underline">
-                Restaurar lista padrão
-              </button>
+              <button type="button" onclick="restaurarCultosPadrao()" class="text-xs text-[#5C5D5F] hover:text-[#163C73] underline">Restaurar lista padrão</button>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <input type="text" id="novoCultoNome" placeholder="Ex: Culto Especial - Domingo - 19h" class="sm:col-span-2 border border-slate-300 rounded-lg p-2 text-sm" />
               <div class="flex gap-2">
                 <input type="text" id="novoCultoHorario" placeholder="Horário (ex: 19h)" class="w-full border border-slate-300 rounded-lg p-2 text-sm" />
-                <button type="button" onclick="adicionarTipoCulto()" class="btn-navy font-bold px-4 py-2 rounded-lg text-sm shrink-0">
-                  Incluir
-                </button>
+                <button type="button" onclick="adicionarTipoCulto()" class="btn-navy font-bold px-4 py-2 rounded-lg text-sm shrink-0">Incluir</button>
               </div>
             </div>
             <div id="listaCultosChips" class="flex flex-wrap gap-2 pt-1"></div>
           </div>
-
           <div id="modalConteudoCoordenadores" class="hidden space-y-3">
             <div class="flex justify-end">
-              <button type="button" onclick="restaurarCoordenadoresPadrao()" class="text-xs text-[#5C5D5F] hover:text-[#163C73] underline">
-                Restaurar lista padrão
-              </button>
+              <button type="button" onclick="restaurarCoordenadoresPadrao()" class="text-xs text-[#5C5D5F] hover:text-[#163C73] underline">Restaurar lista padrão</button>
             </div>
             <div class="flex flex-col sm:flex-row gap-2">
               <input type="text" id="novoCoordenadorNome" placeholder="Ex: Lucas e Ana" class="flex-1 border border-slate-300 rounded-lg p-2 text-sm" />
-              <button type="button" onclick="adicionarCoordenador()" class="btn-navy font-bold px-4 py-2 rounded-lg text-sm">
-                Incluir
-              </button>
+              <button type="button" onclick="adicionarCoordenador()" class="btn-navy font-bold px-4 py-2 rounded-lg text-sm">Incluir</button>
             </div>
             <div id="listaCoordenadoresChips" class="flex flex-wrap gap-2 pt-1"></div>
           </div>
         </div>
-
         <div class="px-5 py-3 border-t border-slate-200 bg-[#F8F9FA] flex justify-end">
-          <button type="button" onclick="fecharModalGerenciar()" class="bg-[#163C73] hover:bg-[#0F2A52] text-white text-xs font-bold px-4 py-2 rounded-lg">
-            Concluir
-          </button>
+          <button type="button" onclick="fecharModalGerenciar()" class="bg-[#163C73] hover:bg-[#0F2A52] text-white text-xs font-bold px-4 py-2 rounded-lg">Concluir</button>
         </div>
       </div>
     </div>
 
-    <!-- MODAL ESCALA (EDITAR EQUIPE / FREQUÊNCIA) -->
     <div id="modalEscala" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4 z-50" onclick="fecharModalEscalaBackdrop(event)">
       <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden">
         <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-[#F8F9FA]">
@@ -624,14 +600,11 @@
           </div>
           <button type="button" onclick="fecharModalEscala()" class="text-[#5C5D5F] hover:text-[#26292B] text-xl font-bold leading-none px-2" aria-label="Fechar">×</button>
         </div>
-
         <div id="modalEscalaCorpo" class="p-5 overflow-y-auto space-y-4"></div>
-
         <div id="modalEscalaRodape" class="px-5 py-3 border-t border-slate-200 bg-[#F8F9FA] flex justify-end gap-2"></div>
       </div>
     </div>
 
-    <!-- MODAL EDITAR RESUMO DO CULTO -->
     <div id="modalCulto" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4 z-50" onclick="fecharModalCultoBackdrop(event)">
       <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
         <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-[#F8F9FA]">
@@ -641,16 +614,13 @@
           </div>
           <button type="button" onclick="fecharModalCulto()" class="text-[#5C5D5F] hover:text-[#26292B] text-xl font-bold leading-none px-2" aria-label="Fechar">×</button>
         </div>
-
         <div class="p-5 overflow-y-auto space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Data</label><input type="date" id="editCulData" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
             <div>
               <div class="flex justify-between items-center mb-1">
                 <label class="block text-xs font-semibold text-[#5C5D5F]">Tipo de Culto</label>
-                <button type="button" onclick="abrirModalGerenciar('cultos', 'culto')" class="text-[11px] font-bold text-[#163C73] hover:underline">
-                  Gerenciar
-                </button>
+                <button type="button" onclick="abrirModalGerenciar('cultos', 'culto')" class="text-[11px] font-bold text-[#163C73] hover:underline">Gerenciar</button>
               </div>
               <select id="editCulTipo" onchange="atualizarHorarioEdicaoCulto()" class="w-full border border-slate-300 rounded-lg p-2 text-sm bg-white"></select>
             </div>
@@ -659,20 +629,16 @@
             <div class="sm:col-span-2">
               <div class="flex justify-between items-center mb-1">
                 <label class="block text-xs font-semibold text-[#5C5D5F]">Coordenação</label>
-                <button type="button" onclick="abrirModalGerenciar('coordenadores', 'culto')" class="text-[11px] font-bold text-[#163C73] hover:underline">
-                  Gerenciar
-                </button>
+                <button type="button" onclick="abrirModalGerenciar('coordenadores', 'culto')" class="text-[11px] font-bold text-[#163C73] hover:underline">Gerenciar</button>
               </div>
               <select id="editCulCoordenacao" class="w-full border border-slate-300 rounded-lg p-2 text-sm bg-white"></select>
             </div>
           </div>
-
           <div class="grid grid-cols-3 gap-3 pt-3 border-t border-slate-200">
             <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Visitantes</label><input type="number" id="editCulVisitantes" min="0" class="edit-cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
             <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Ficha Decisão</label><input type="number" id="editCulFichaDecisao" min="0" class="edit-cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
             <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Ficha Diaconato</label><input type="number" id="editCulFichaDiaconato" min="0" class="edit-cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
           </div>
-
           <div class="pt-3 border-t border-slate-200">
             <div class="flex justify-between items-center mb-2">
               <span class="text-xs font-bold uppercase text-[#163C73]">Voluntários</span>
@@ -688,7 +654,6 @@
               <div><label class="block text-[11px] text-[#5C5D5F]">Consolidação</label><input type="number" id="editVolConsolidacao" min="0" class="edit-cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
             </div>
           </div>
-
           <div class="pt-3 border-t border-slate-200">
             <div class="flex justify-between items-center mb-2">
               <span class="text-xs font-bold uppercase text-[#163C73]">Pilares e Salão</span>
@@ -701,7 +666,6 @@
               <div><label class="block text-[11px] text-[#5C5D5F]">Hall / Fundo</label><input type="number" id="editHallFundo" min="0" class="edit-cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
             </div>
           </div>
-
           <div class="pt-3 border-t border-slate-200">
             <div class="flex justify-between items-center mb-2">
               <span class="text-xs font-bold uppercase text-[#163C73]">Kids</span>
@@ -715,7 +679,6 @@
               <div><label class="block text-[11px] text-[#5C5D5F]">Kids 10-13</label><input type="number" id="editKids10a13" min="0" class="edit-cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
             </div>
           </div>
-
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-slate-200 items-end">
             <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Carros</label><input type="number" id="editCulCarros" min="0" class="edit-cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
             <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Motos</label><input type="number" id="editCulMotos" min="0" class="edit-cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
@@ -724,13 +687,11 @@
               <span id="editCalcPublicoTotal" class="text-2xl font-bold">0</span>
             </div>
           </div>
-
           <div>
             <label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Observações</label>
             <textarea id="editCulResumo" rows="2" class="w-full border border-slate-300 rounded-lg p-2 text-sm"></textarea>
           </div>
         </div>
-
         <div class="px-5 py-3 border-t border-slate-200 bg-[#F8F9FA] flex justify-end gap-2">
           <button type="button" onclick="fecharModalCulto()" class="bg-[#E9ECEF] text-[#26292B] text-xs font-bold px-4 py-2 rounded-lg">Cancelar</button>
           <button type="button" onclick="salvarEdicaoCulto()" class="btn-navy text-xs font-bold px-4 py-2 rounded-lg">Salvar Alterações</button>
@@ -741,7 +702,7 @@
 
   <script>
     // ==========================================
-    // 1. FIREBASE CONFIG (PREENCHA API KEY, SENDER ID E APP ID)
+    // 1. FIREBASE CONFIG
     // ==========================================
     const firebaseConfig = {
       apiKey: "COLE_AQUI_A_SUA_API_KEY",
@@ -781,9 +742,15 @@
     ];
 
     let currentUser = null;
+    let roleAtual = "operador";
     let isAdmin = false;
+    let isCoordenador = false;
+    let canEdit = false;
+    let canDelete = false;
+    let isVoluntarioRole = false;
+
     let modalGerenciarTipo = null;
-    let origemModalGerenciar = null; // null | 'culto'
+    let origemModalGerenciar = null;
     let escalaModalId = null;
     let cultoModalId = null;
     let rascunhoCultoEdicao = null;
@@ -811,7 +778,7 @@
     db.ref("materiais").on("value", snap => { materiais = snap.val() || {}; renderAll(); });
     db.ref("coordenadores").on("value", snap => {
       const val = snap.val();
-      if (!val && isAdmin && !coordenadoresSemeadas) {
+      if (!val && canEdit && !coordenadoresSemeadas) {
         coordenadoresSemeadas = true;
         const updates = {};
         COORDENADORES_PADRAO.forEach((nome, i) => { updates[`coord_${String(i + 1).padStart(2, "0")}`] = nome; });
@@ -823,7 +790,7 @@
     });
     db.ref("tipos_culto").on("value", snap => {
       const val = snap.val();
-      if (!val && isAdmin && !cultosSemeados) {
+      if (!val && canEdit && !cultosSemeados) {
         cultosSemeados = true;
         const updates = {};
         CULTOS_PADRAO.forEach((item, i) => { updates[`culto_${String(i + 1).padStart(2, "0")}`] = item; });
@@ -835,28 +802,62 @@
     });
 
     // ==========================================
-    // 2. SISTEMA DE LOGIN COM SESSÃO PERSISTENTE
+    // 2. LOGIN E PERFIS DE ACESSO
     // ==========================================
+    function labelPerfil(role) {
+      if (role === "admin") return "Admin";
+      if (role === "coordenador") return "Coordenador";
+      if (role === "voluntario") return "Voluntário (Leitura)";
+      return "Visualização";
+    }
+
+    function abaPermitidaParaPerfil(tabName) {
+      if (tabName === "usuarios") return isAdmin;
+      if (isVoluntarioRole) return tabName === "dashboard" || tabName === "escalas";
+      return true;
+    }
+
     function aplicarSessao(user) {
       currentUser = user;
-      isAdmin = Boolean(user && user.role === "admin");
-      if (!isAdmin) {
+      roleAtual = user ? (user.role || "operador") : "operador";
+      isAdmin = Boolean(user && roleAtual === "admin");
+      isCoordenador = Boolean(user && roleAtual === "coordenador");
+      isVoluntarioRole = Boolean(user && roleAtual === "voluntario");
+      canEdit = isAdmin || isCoordenador;
+      canDelete = isAdmin; // Coordenador NÃO pode excluir nada
+
+      if (!canDelete) {
         voluntariosSelecionados.clear();
+      }
+      if (!canEdit) {
         fecharModalGerenciar();
         fecharModalEscala();
         fecharModalCulto();
       }
+
       if (user) {
         document.getElementById("loginScreen").classList.add("hidden");
         document.getElementById("appContainer").classList.remove("hidden");
-        document.getElementById("userBadge").textContent = `${user.nome} (${isAdmin ? "Admin" : "Visualização"})`;
+        document.getElementById("userBadge").textContent = `${user.nome} (${labelPerfil(roleAtual)})`;
       } else {
         document.getElementById("loginScreen").classList.remove("hidden");
         document.getElementById("appContainer").classList.add("hidden");
       }
+
       document.querySelectorAll(".admin-only").forEach(el => {
         el.classList.toggle("hidden", !isAdmin);
       });
+      document.querySelectorAll(".editor-only").forEach(el => {
+        el.classList.toggle("hidden", !canEdit);
+      });
+      document.querySelectorAll(".hide-voluntario").forEach(el => {
+        el.classList.toggle("hidden", isVoluntarioRole);
+      });
+
+      const tabAtiva = document.querySelector(".tab-btn.border-brand-active")?.dataset?.tab || "dashboard";
+      if (!abaPermitidaParaPerfil(tabAtiva)) {
+        openTab("dashboard");
+      }
       renderAll();
     }
 
@@ -907,6 +908,7 @@
     // 3. NAVEGAÇÃO, MODAIS E UTILITÁRIOS
     // ==========================================
     function openTab(tabName) {
+      if (!abaPermitidaParaPerfil(tabName)) tabName = "dashboard";
       document.querySelectorAll(".tab-content").forEach(sec => sec.classList.add("hidden"));
       document.getElementById("tab-" + tabName).classList.remove("hidden");
       document.querySelectorAll(".tab-btn").forEach(btn => {
@@ -919,7 +921,7 @@
     }
 
     function abrirModalGerenciar(tipo, origem = null) {
-      if (!isAdmin) return alert("Apenas administradores podem incluir ou excluir itens.");
+      if (!canEdit) return alert("Seu perfil não tem permissão para gerenciar itens.");
       modalGerenciarTipo = tipo;
       origemModalGerenciar = origem;
 
@@ -934,9 +936,9 @@
 
       const isCulto = tipo === "cultos";
       document.getElementById("modalGerenciarTitulo").textContent = isCulto ? "Gerenciar Cultos" : "Gerenciar Coordenação";
-      document.getElementById("modalGerenciarSub").textContent = isCulto
-        ? "Inclua novos cultos com horário ou remova itens da lista."
-        : "Inclua duplas/nomes ou remova coordenações da lista.";
+      document.getElementById("modalGerenciarSub").textContent = canDelete
+        ? (isCulto ? "Inclua novos cultos com horário ou remova itens da lista." : "Inclua duplas/nomes ou remova coordenações da lista.")
+        : "Você pode incluir novos itens (exclusão restrita ao Admin).";
       document.getElementById("modalConteudoCultos").classList.toggle("hidden", !isCulto);
       document.getElementById("modalConteudoCoordenadores").classList.toggle("hidden", isCulto);
       document.getElementById("modalGerenciar").classList.remove("hidden");
@@ -949,7 +951,6 @@
       modalGerenciarTipo = null;
       origemModalGerenciar = null;
       document.getElementById("modalGerenciar")?.classList.add("hidden");
-
       if (voltarParaEdicaoCulto) {
         sincronizarSelectsEdicaoCulto(rascunhoCultoEdicao);
         rascunhoCultoEdicao = null;
@@ -958,25 +959,14 @@
     }
 
     function fecharModalGerenciarBackdrop(event) { if (event.target?.id === "modalGerenciar") fecharModalGerenciar(); }
-    function fecharModalEscala() {
-      escalaModalId = null;
-      rascunhoFaltasEscala = {};
-      document.getElementById("modalEscala")?.classList.add("hidden");
-    }
+    function fecharModalEscala() { escalaModalId = null; rascunhoFaltasEscala = {}; document.getElementById("modalEscala")?.classList.add("hidden"); }
     function fecharModalEscalaBackdrop(event) { if (event.target?.id === "modalEscala") fecharModalEscala(); }
-    function fecharModalCulto() {
-      cultoModalId = null;
-      rascunhoCultoEdicao = null;
-      document.getElementById("modalCulto")?.classList.add("hidden");
-    }
+    function fecharModalCulto() { cultoModalId = null; rascunhoCultoEdicao = null; document.getElementById("modalCulto")?.classList.add("hidden"); }
     function fecharModalCultoBackdrop(event) { if (event.target?.id === "modalCulto") fecharModalCulto(); }
 
     document.addEventListener("keydown", e => {
       if (e.key === "Escape") {
-        if (!document.getElementById("modalGerenciar").classList.contains("hidden")) {
-          fecharModalGerenciar();
-          return;
-        }
+        if (!document.getElementById("modalGerenciar").classList.contains("hidden")) { fecharModalGerenciar(); return; }
         fecharModalEscala();
         fecharModalCulto();
       }
@@ -1000,18 +990,13 @@
     }
 
     function calcularTotaisCultoRegistro(c) {
-      const totalVol =
-        (c.volReceptivo || 0) + (c.volKids || 0) + (c.volDiaconato || 0) +
-        (c.volLouvor || 0) + (c.volMidia || 0) + (c.volLink || 0) + (c.volConsolidacao || 0);
+      const totalVol = (c.volReceptivo || 0) + (c.volKids || 0) + (c.volDiaconato || 0) + (c.volLouvor || 0) + (c.volMidia || 0) + (c.volLink || 0) + (c.volConsolidacao || 0);
       const totalPilares = (c.pilarA || 0) + (c.pilarB || 0) + (c.pilarC || 0);
       const hallFundo = c.hallFundo || 0;
-      const totalKids =
-        (c.kidsBercario || 0) + (c.kids2a3 || 0) + (c.kids4a6 || 0) +
-        (c.kids7a9 || 0) + (c.kids10a13 || 0);
+      const totalKids = (c.kidsBercario || 0) + (c.kids2a3 || 0) + (c.kids4a6 || 0) + (c.kids7a9 || 0) + (c.kids10a13 || 0);
       const totalGalerias = totalPilares + hallFundo;
       const totalAdultos = totalVol + totalGalerias;
       const publicoTotal = totalAdultos + totalKids;
-
       return { totalVol, totalPilares, hallFundo, totalKids, totalGalerias, totalAdultos, publicoTotal };
     }
 
@@ -1054,8 +1039,7 @@
       const nomesDosRegistros = Object.values(cultos).map(c => c.tipoCulto || c.nome || "").filter(Boolean);
       const nomesDaLista = obterListaTiposCulto().map(t => t.nome).filter(Boolean);
       const unicos = Array.from(new Set([...nomesDaLista, ...nomesDosRegistros])).sort((a, b) => a.localeCompare(b, "pt-BR"));
-      sel.innerHTML = `<option value="">Todos os cultos</option>` +
-        unicos.map(nome => `<option value="${escapeHtmlAttr(nome)}">${nome}</option>`).join("");
+      sel.innerHTML = `<option value="">Todos os cultos</option>` + unicos.map(nome => `<option value="${escapeHtmlAttr(nome)}">${nome}</option>`).join("");
       if (atual && unicos.includes(atual)) sel.value = atual;
     }
 
@@ -1064,7 +1048,6 @@
       if (!s) return "Culto";
       const matchHora = s.match(/(\d{1,2}(?::\d{2})?h)/i);
       const hora = matchHora ? matchHora[1].replace(":00", "") : "";
-
       if (/celebra[cç][aã]o/i.test(s)) return `Dom ${hora || ""}`.trim();
       if (/f[eé]/i.test(s)) return `Ter ${hora || ""}`.trim();
       if (/shine/i.test(s)) return `Qui Shine ${hora || ""}`.trim();
@@ -1093,12 +1076,7 @@
         .sort((a, b) => (a.data || "").localeCompare(b.data || ""));
 
       let somaPublico = 0, somaVisitantes = 0, somaVol = 0, somaKids = 0, somaDecisoes = 0;
-      const labelsEvolucao = [];
-      const labelsEvolucaoFull = [];
-      const seriePublico = [];
-      const serieVol = [];
-      const serieVisitantes = [];
-      const porTipo = {};
+      const labelsEvolucao = [], labelsEvolucaoFull = [], seriePublico = [], serieVol = [], serieVisitantes = [], porTipo = {};
 
       filtrados.forEach(c => {
         const t = calcularTotaisCultoRegistro(c);
@@ -1107,22 +1085,13 @@
         const nomeTipo = c.tipoCulto || c.nome || "Culto";
         const curto = encurtarLabelCulto(nomeTipo);
 
-        somaPublico += t.publicoTotal;
-        somaVisitantes += vis;
-        somaVol += t.totalVol;
-        somaKids += t.totalKids;
-        somaDecisoes += dec;
-
+        somaPublico += t.publicoTotal; somaVisitantes += vis; somaVol += t.totalVol; somaKids += t.totalKids; somaDecisoes += dec;
         labelsEvolucao.push(`${formatarData(c.data).slice(0, 5)} · ${curto}`);
         labelsEvolucaoFull.push(`${formatarData(c.data)} — ${nomeTipo}`);
-        seriePublico.push(t.publicoTotal);
-        serieVol.push(t.totalVol);
-        serieVisitantes.push(vis);
+        seriePublico.push(t.publicoTotal); serieVol.push(t.totalVol); serieVisitantes.push(vis);
 
         if (!porTipo[nomeTipo]) porTipo[nomeTipo] = { publico: 0, vol: 0, visitantes: 0 };
-        porTipo[nomeTipo].publico += t.publicoTotal;
-        porTipo[nomeTipo].vol += t.totalVol;
-        porTipo[nomeTipo].visitantes += vis;
+        porTipo[nomeTipo].publico += t.publicoTotal; porTipo[nomeTipo].vol += t.totalVol; porTipo[nomeTipo].visitantes += vis;
       });
 
       const qtd = filtrados.length;
@@ -1149,21 +1118,9 @@
             ]
           },
           options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            interaction: { mode: "index", intersect: false },
-            plugins: {
-              legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } },
-              tooltip: {
-                callbacks: {
-                  title: items => labelsEvolucaoFull[items[0]?.dataIndex] || ""
-                }
-              }
-            },
-            scales: {
-              x: { ticks: { maxTicksLimit: 10, maxRotation: 0, autoSkip: true, font: { size: 10 } } },
-              y: { beginAtZero: true, ticks: { precision: 0, font: { size: 10 } } }
-            }
+            responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
+            plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } }, tooltip: { callbacks: { title: items => labelsEvolucaoFull[items[0]?.dataIndex] || "" } } },
+            scales: { x: { ticks: { maxTicksLimit: 10, maxRotation: 0, autoSkip: true, font: { size: 10 } } }, y: { beginAtZero: true, ticks: { precision: 0, font: { size: 10 } } } }
           }
         });
       }
@@ -1174,7 +1131,6 @@
         const tiposOrdenados = Object.entries(porTipo).sort((a, b) => b[1].publico - a[1].publico);
         const tiposFull = tiposOrdenados.map(([k]) => k);
         const tiposCurtos = tiposFull.map(encurtarLabelCulto);
-
         chartPorTipoInstance = new Chart(ctxTipo, {
           type: "bar",
           data: {
@@ -1186,21 +1142,9 @@
             ]
           },
           options: {
-            indexAxis: "y",
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } },
-              tooltip: {
-                callbacks: {
-                  title: items => tiposFull[items[0]?.dataIndex] || ""
-                }
-              }
-            },
-            scales: {
-              x: { beginAtZero: true, ticks: { precision: 0, font: { size: 10 } } },
-              y: { ticks: { font: { size: 10 } } }
-            }
+            indexAxis: "y", responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } }, tooltip: { callbacks: { title: items => tiposFull[items[0]?.dataIndex] || "" } } },
+            scales: { x: { beginAtZero: true, ticks: { precision: 0, font: { size: 10 } } }, y: { ticks: { font: { size: 10 } } } }
           }
         });
       }
@@ -1211,14 +1155,12 @@
     // ==========================================
     function obterListaCoordenadores() {
       const entries = Object.entries(coordenadores || {});
-      if (entries.length > 0) {
-        return entries.map(([id, nome]) => ({ id, nome })).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
-      }
+      if (entries.length > 0) return entries.map(([id, nome]) => ({ id, nome })).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
       return COORDENADORES_PADRAO.map((nome, i) => ({ id: `padrao_${i}`, nome }));
     }
 
     function adicionarCoordenador() {
-      if (!isAdmin) return alert("Apenas administradores podem incluir coordenadores.");
+      if (!canEdit) return alert("Seu perfil não tem permissão para incluir coordenadores.");
       const input = document.getElementById("novoCoordenadorNome");
       const nome = (input?.value || "").trim();
       if (!nome) return;
@@ -1227,28 +1169,20 @@
         const updates = {};
         COORDENADORES_PADRAO.forEach((n, i) => { updates[`coord_${String(i + 1).padStart(2, "0")}`] = n; });
         db.ref("coordenadores").set(updates).then(() => db.ref("coordenadores").push(nome));
-      } else {
-        db.ref("coordenadores").push(nome);
-      }
+      } else db.ref("coordenadores").push(nome);
       input.value = "";
-      if (origemModalGerenciar === "culto" && rascunhoCultoEdicao) {
-        rascunhoCultoEdicao.coordAtual = nome;
-      }
-      setTimeout(() => {
-        const sel = document.getElementById("culCoordenacao");
-        if (sel) sel.value = nome;
-        sincronizarSelectsEdicaoCulto(rascunhoCultoEdicao);
-      }, 150);
+      if (origemModalGerenciar === "culto" && rascunhoCultoEdicao) rascunhoCultoEdicao.coordAtual = nome;
+      setTimeout(() => { const sel = document.getElementById("culCoordenacao"); if (sel) sel.value = nome; sincronizarSelectsEdicaoCulto(rascunhoCultoEdicao); }, 150);
     }
 
     function excluirCoordenador(id, nome) {
-      if (!isAdmin) return alert("Apenas administradores podem excluir coordenadores.");
+      if (!canDelete) return alert("Apenas administradores podem excluir coordenadores.");
       if (id.startsWith("padrao_")) return alert("Clique em 'Restaurar lista padrão' para salvar no Firebase primeiro.");
       if (confirm(`Excluir "${nome}" da Coordenação?`)) db.ref(`coordenadores/${id}`).remove();
     }
 
     function restaurarCoordenadoresPadrao() {
-      if (!isAdmin || !confirm("Restaurar toda a lista padrão de Coordenação no Firebase?")) return;
+      if (!canEdit || !confirm("Restaurar toda a lista padrão de Coordenação no Firebase?")) return;
       const updates = {};
       COORDENADORES_PADRAO.forEach((nome, i) => { updates[`coord_${String(i + 1).padStart(2, "0")}`] = nome; });
       db.ref("coordenadores").set(updates);
@@ -1267,30 +1201,23 @@
         chips.innerHTML = lista.map(c => `
           <span class="inline-flex items-center gap-1.5 bg-[#F4F5F7] border border-slate-200 text-[#26292B] text-xs px-2.5 py-1 rounded-full">
             ${c.nome}
-            ${isAdmin && !c.id.startsWith("padrao_") ? `<button type="button" onclick="excluirCoordenador('${c.id}', '${escapeAttr(c.nome)}')" class="text-red-600 font-bold hover:text-red-800">×</button>` : ""}
+            ${canDelete && !c.id.startsWith("padrao_") ? `<button type="button" onclick="excluirCoordenador('${c.id}', '${escapeAttr(c.nome)}')" class="text-red-600 font-bold hover:text-red-800">×</button>` : ""}
           </span>`).join("");
       }
       renderSelectsEscala();
       sincronizarSelectsEdicaoCulto(rascunhoCultoEdicao);
     }
 
-    function extrairHorarioDoNome(nome) {
-      const match = String(nome || "").match(/(\d{1,2}(?::\d{2})?h)/i);
-      return match ? match[1] : "";
-    }
+    function extrairHorarioDoNome(nome) { const match = String(nome || "").match(/(\d{1,2}(?::\d{2})?h)/i); return match ? match[1] : ""; }
 
     function obterListaTiposCulto() {
       const entries = Object.entries(tiposCulto || {});
-      if (entries.length > 0) {
-        return entries.map(([id, item]) => typeof item === "string"
-          ? { id, nome: item, horario: extrairHorarioDoNome(item) }
-          : { id, nome: item.nome || "", horario: item.horario || extrairHorarioDoNome(item.nome) });
-      }
+      if (entries.length > 0) return entries.map(([id, item]) => typeof item === "string" ? { id, nome: item, horario: extrairHorarioDoNome(item) } : { id, nome: item.nome || "", horario: item.horario || extrairHorarioDoNome(item.nome) });
       return CULTOS_PADRAO.map((item, i) => ({ id: `padrao_${i}`, ...item }));
     }
 
     function adicionarTipoCulto() {
-      if (!isAdmin) return alert("Apenas administradores podem incluir cultos.");
+      if (!canEdit) return alert("Seu perfil não tem permissão para incluir cultos.");
       const nomeInput = document.getElementById("novoCultoNome");
       const horaInput = document.getElementById("novoCultoHorario");
       const nome = (nomeInput?.value || "").trim();
@@ -1302,41 +1229,26 @@
         const updates = {};
         CULTOS_PADRAO.forEach((item, i) => { updates[`culto_${String(i + 1).padStart(2, "0")}`] = item; });
         db.ref("tipos_culto").set(updates).then(() => db.ref("tipos_culto").push(payload));
-      } else {
-        db.ref("tipos_culto").push(payload);
-      }
-      nomeInput.value = "";
-      horaInput.value = "";
-      if (origemModalGerenciar === "culto" && rascunhoCultoEdicao) {
-        rascunhoCultoEdicao.tipoAtual = nome;
-        if (horario) rascunhoCultoEdicao.horarioAtual = horario;
-      }
-      setTimeout(() => {
-        const sel = document.getElementById("culTipo");
-        if (sel) sel.value = nome;
-        atualizarHorarioCulto();
-        sincronizarSelectsEdicaoCulto(rascunhoCultoEdicao);
-      }, 150);
+      } else db.ref("tipos_culto").push(payload);
+      nomeInput.value = ""; horaInput.value = "";
+      if (origemModalGerenciar === "culto" && rascunhoCultoEdicao) { rascunhoCultoEdicao.tipoAtual = nome; if (horario) rascunhoCultoEdicao.horarioAtual = horario; }
+      setTimeout(() => { const sel = document.getElementById("culTipo"); if (sel) sel.value = nome; atualizarHorarioCulto(); sincronizarSelectsEdicaoCulto(rascunhoCultoEdicao); }, 150);
     }
 
     function excluirTipoCulto(id, nome) {
-      if (!isAdmin) return alert("Apenas administradores podem excluir cultos.");
+      if (!canDelete) return alert("Apenas administradores podem excluir cultos.");
       if (id.startsWith("padrao_")) return alert("Clique em 'Restaurar lista padrão' para salvar no Firebase primeiro.");
       if (confirm(`Excluir o culto "${nome}"?`)) db.ref(`tipos_culto/${id}`).remove();
     }
 
     function restaurarCultosPadrao() {
-      if (!isAdmin || !confirm("Restaurar toda a lista padrão de Cultos no Firebase?")) return;
+      if (!canEdit || !confirm("Restaurar toda a lista padrão de Cultos no Firebase?")) return;
       const updates = {};
       CULTOS_PADRAO.forEach((item, i) => { updates[`culto_${String(i + 1).padStart(2, "0")}`] = item; });
       db.ref("tipos_culto").set(updates);
     }
 
-    function atualizarHorarioCulto() {
-      const sel = document.getElementById("culTipo");
-      const hora = sel?.selectedOptions?.[0]?.dataset?.hora;
-      if (typeof hora === "string") document.getElementById("culHorario").value = hora;
-    }
+    function atualizarHorarioCulto() { const sel = document.getElementById("culTipo"); const hora = sel?.selectedOptions?.[0]?.dataset?.hora; if (typeof hora === "string") document.getElementById("culHorario").value = hora; }
 
     function renderTiposCulto() {
       const select = document.getElementById("culTipo");
@@ -1352,7 +1264,7 @@
         chips.innerHTML = lista.map(c => `
           <span class="inline-flex items-center gap-1.5 bg-[#F4F5F7] border border-slate-200 text-[#26292B] text-xs px-2.5 py-1 rounded-full">
             ${c.nome}
-            ${isAdmin && !c.id.startsWith("padrao_") ? `<button type="button" onclick="excluirTipoCulto('${c.id}', '${escapeAttr(c.nome)}')" class="text-red-600 font-bold hover:text-red-800">×</button>` : ""}
+            ${canDelete && !c.id.startsWith("padrao_") ? `<button type="button" onclick="excluirTipoCulto('${c.id}', '${escapeAttr(c.nome)}')" class="text-red-600 font-bold hover:text-red-800">×</button>` : ""}
           </span>`).join("");
       }
       renderSelectsEscala();
@@ -1365,31 +1277,13 @@
     // ==========================================
     function renderSelectsEscala() {
       const selCulto = document.getElementById("escCulto");
-      if (selCulto) {
-        const atual = selCulto.value;
-        const lista = obterListaTiposCulto();
-        selCulto.innerHTML = lista.map(c => `<option value="${c.nome}">${c.nome}</option>`).join("");
-        if (atual && lista.some(c => c.nome === atual)) selCulto.value = atual;
-      }
+      if (selCulto) { const atual = selCulto.value; const lista = obterListaTiposCulto(); selCulto.innerHTML = lista.map(c => `<option value="${c.nome}">${c.nome}</option>`).join(""); if (atual && lista.some(c => c.nome === atual)) selCulto.value = atual; }
       const selCoord = document.getElementById("escCoordenacao");
-      if (selCoord) {
-        const atual = selCoord.value || "Rafael e Kelly Cerdeira";
-        const lista = obterListaCoordenadores();
-        selCoord.innerHTML = lista.map(c => `<option value="${c.nome}">${c.nome}</option>`).join("");
-        if (lista.some(c => c.nome === atual)) selCoord.value = atual;
-      }
+      if (selCoord) { const atual = selCoord.value || "Rafael e Kelly Cerdeira"; const lista = obterListaCoordenadores(); selCoord.innerHTML = lista.map(c => `<option value="${c.nome}">${c.nome}</option>`).join(""); if (lista.some(c => c.nome === atual)) selCoord.value = atual; }
     }
 
-    function toggleVolEscala(nome, checked) {
-      if (checked) voluntariosEscalaSelecionados.add(nome); else voluntariosEscalaSelecionados.delete(nome);
-      const cont = document.getElementById("contadorVolEscala");
-      if (cont) cont.textContent = `${voluntariosEscalaSelecionados.size} selecionado(s)`;
-    }
-
-    function limparSelecaoVoluntariosEscala() {
-      voluntariosEscalaSelecionados.clear();
-      renderSelecaoVoluntariosEscala();
-    }
+    function toggleVolEscala(nome, checked) { if (checked) voluntariosEscalaSelecionados.add(nome); else voluntariosEscalaSelecionados.delete(nome); const cont = document.getElementById("contadorVolEscala"); if (cont) cont.textContent = `${voluntariosEscalaSelecionados.size} selecionado(s)`; }
+    function limparSelecaoVoluntariosEscala() { voluntariosEscalaSelecionados.clear(); renderSelecaoVoluntariosEscala(); }
 
     function renderSelecaoVoluntariosEscala(ultimoServicoMap) {
       const container = document.getElementById("escVoluntariosCheckboxes");
@@ -1405,21 +1299,14 @@
       container.innerHTML = filtrados.map(nome => {
         const checked = voluntariosEscalaSelecionados.has(nome) ? "checked" : "";
         const ult = ultimoServico[nome];
-        const infoUlt = ult
-          ? `<span class="block text-[10px] text-[#5C5D5F] leading-tight">Último: ${formatarData(ult.data)} • ${ult.culto}</span>`
-          : `<span class="block text-[10px] text-slate-400 leading-tight">Sem histórico anterior</span>`;
-        return `
-          <label class="flex items-start gap-2 bg-white px-3 py-2 rounded-lg text-xs cursor-pointer border ${checked ? "border-[#163C73] bg-[#EEF2F7]/50" : "border-slate-200"} hover:border-[#163C73]">
-            <input type="checkbox" class="mt-0.5" ${checked} onchange="toggleVolEscala('${escapeAttr(nome)}', this.checked)" />
-            <span class="min-w-0"><span class="block font-semibold text-[#26292B] truncate">${nome}</span>${infoUlt}</span>
-          </label>`;
+        const infoUlt = ult ? `<span class="block text-[10px] text-[#5C5D5F] leading-tight">Último: ${formatarData(ult.data)} • ${ult.culto}</span>` : `<span class="block text-[10px] text-slate-400 leading-tight">Sem histórico anterior</span>`;
+        return `<label class="flex items-start gap-2 bg-white px-3 py-2 rounded-lg text-xs cursor-pointer border ${checked ? "border-[#163C73] bg-[#EEF2F7]/50" : "border-slate-200"} hover:border-[#163C73]"><input type="checkbox" class="mt-0.5" ${checked} onchange="toggleVolEscala('${escapeAttr(nome)}', this.checked)" /><span class="min-w-0"><span class="block font-semibold text-[#26292B] truncate">${nome}</span>${infoUlt}</span></label>`;
       }).join("") || `<p class="text-xs text-slate-400 col-span-full p-2">Nenhum voluntário encontrado.</p>`;
     }
 
     function abrirModalEditarEscala(id) {
-      if (!isAdmin) return alert("Apenas administradores podem editar escalas.");
-      const esc = escalas[id];
-      if (!esc) return;
+      if (!canEdit) return alert("Seu perfil não tem permissão para editar escalas.");
+      const esc = escalas[id]; if (!esc) return;
       escalaModalId = id;
       const coords = obterListaCoordenadores();
       const equipeSet = new Set(esc.equipe || []);
@@ -1436,82 +1323,48 @@
         <div class="space-y-2 pt-2 border-t border-slate-200">
           <p class="text-xs font-bold text-[#163C73]">Pessoas na Escala (desmarque para excluir da escala)</p>
           <div class="max-h-56 overflow-y-auto space-y-1.5">
-            ${todosNomes.map(nome => `
-              <label class="flex items-center justify-between bg-[#F8F9FA] border border-slate-200 rounded-lg px-3 py-2 text-xs cursor-pointer">
-                <span class="flex items-center gap-2 font-medium text-[#26292B]"><input type="checkbox" class="edit-esc-pessoa" value="${escapeHtmlAttr(nome)}" ${equipeSet.has(nome) ? "checked" : ""} />${nome}</span>
-                ${equipeSet.has(nome) ? `<span class="text-[10px] font-bold text-[#163C73]">Escalado</span>` : ""}
-              </label>`).join("")}
+            ${todosNomes.map(nome => `<label class="flex items-center justify-between bg-[#F8F9FA] border border-slate-200 rounded-lg px-3 py-2 text-xs cursor-pointer"><span class="flex items-center gap-2 font-medium text-[#26292B]"><input type="checkbox" class="edit-esc-pessoa" value="${escapeHtmlAttr(nome)}" ${equipeSet.has(nome) ? "checked" : ""} />${nome}</span>${equipeSet.has(nome) ? `<span class="text-[10px] font-bold text-[#163C73]">Escalado</span>` : ""}</label>`).join("")}
           </div>
         </div>`;
-      document.getElementById("modalEscalaRodape").innerHTML = `
-        <button type="button" onclick="fecharModalEscala()" class="bg-[#E9ECEF] text-[#26292B] text-xs font-bold px-4 py-2 rounded-lg">Cancelar</button>
-        <button type="button" onclick="salvarEdicaoEscala()" class="btn-navy text-xs font-bold px-4 py-2 rounded-lg">Salvar Alterações</button>`;
+      document.getElementById("modalEscalaRodape").innerHTML = `<button type="button" onclick="fecharModalEscala()" class="bg-[#E9ECEF] text-[#26292B] text-xs font-bold px-4 py-2 rounded-lg">Cancelar</button><button type="button" onclick="salvarEdicaoEscala()" class="btn-navy text-xs font-bold px-4 py-2 rounded-lg">Salvar Alterações</button>`;
       document.getElementById("modalEscala").classList.remove("hidden");
     }
 
     function salvarEdicaoEscala() {
-      if (!isAdmin || !escalaModalId) return;
-      const esc = escalas[escalaModalId];
-      if (!esc) return;
+      if (!canEdit || !escalaModalId) return;
+      const esc = escalas[escalaModalId]; if (!esc) return;
       const novaEquipe = Array.from(document.querySelectorAll(".edit-esc-pessoa:checked")).map(cb => cb.value).sort((a, b) => a.localeCompare(b, "pt-BR"));
       if (novaEquipe.length === 0) return alert("A escala precisa ter pelo menos 1 pessoa.");
       const faltasAtualizadas = {};
       novaEquipe.forEach(nome => { if (esc.faltas && esc.faltas[nome]) faltasAtualizadas[nome] = true; });
-      db.ref(`escalas/${escalaModalId}`).update({
-        data: document.getElementById("editEscData").value,
-        culto: document.getElementById("editEscCulto").value.trim(),
-        coordenacao: document.getElementById("editEscCoord").value,
-        obs: document.getElementById("editEscObs").value.trim(),
-        equipe: novaEquipe,
-        faltas: faltasAtualizadas
-      }).then(() => fecharModalEscala());
+      db.ref(`escalas/${escalaModalId}`).update({ data: document.getElementById("editEscData").value, culto: document.getElementById("editEscCulto").value.trim(), coordenacao: document.getElementById("editEscCoord").value, obs: document.getElementById("editEscObs").value.trim(), equipe: novaEquipe, faltas: faltasAtualizadas }).then(() => fecharModalEscala());
     }
 
     function abrirModalFrequenciaEscala(id) {
-      if (!isAdmin) return alert("Apenas administradores podem lançar frequência.");
-      const esc = escalas[id];
-      if (!esc) return;
-      escalaModalId = id;
-      rascunhoFaltasEscala = {};
+      if (!canEdit) return alert("Seu perfil não tem permissão para lançar frequência.");
+      const esc = escalas[id]; if (!esc) return;
+      escalaModalId = id; rascunhoFaltasEscala = {};
       const faltasAtuais = esc.faltas || {};
       (esc.equipe || []).forEach(nome => { if (faltasAtuais[nome]) rascunhoFaltasEscala[nome] = true; });
       const equipe = [...(esc.equipe || [])].sort((a, b) => a.localeCompare(b, "pt-BR"));
       document.getElementById("modalEscalaTitulo").textContent = "Frequência da Escala";
       document.getElementById("modalEscalaSub").textContent = `${esc.culto} • ${formatarData(esc.data)} — Quem faltou não conta no histórico`;
       document.getElementById("modalEscalaCorpo").innerHTML = `<div class="space-y-2">${equipe.map(nome => renderLinhaFrequenciaEscala(nome)).join("") || `<p class="text-xs text-slate-400">Sem pessoas nesta escala.</p>`}</div>`;
-      document.getElementById("modalEscalaRodape").innerHTML = `
-        <button type="button" onclick="fecharModalEscala()" class="bg-[#E9ECEF] text-[#26292B] text-xs font-bold px-4 py-2 rounded-lg">Cancelar</button>
-        <button type="button" onclick="salvarFrequenciaEscala()" class="btn-navy text-xs font-bold px-4 py-2 rounded-lg">Salvar Frequência</button>`;
+      document.getElementById("modalEscalaRodape").innerHTML = `<button type="button" onclick="fecharModalEscala()" class="bg-[#E9ECEF] text-[#26292B] text-xs font-bold px-4 py-2 rounded-lg">Cancelar</button><button type="button" onclick="salvarFrequenciaEscala()" class="btn-navy text-xs font-bold px-4 py-2 rounded-lg">Salvar Frequência</button>`;
       document.getElementById("modalEscala").classList.remove("hidden");
     }
 
     function renderLinhaFrequenciaEscala(nome) {
       const faltou = Boolean(rascunhoFaltasEscala[nome]);
       const chaveAttr = encodeURIComponent(nome);
-      return `
-        <div id="freq-row-${chaveAttr}" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-lg border ${faltou ? "border-red-300 bg-red-50/70" : "border-slate-200 bg-white"}">
-          <div class="min-w-0">
-            <p class="text-sm font-semibold text-[#26292B] truncate">${nome}</p>
-            <p class="text-[11px] ${faltou ? "text-red-700 font-semibold" : "text-[#163C73] font-medium"}">${faltou ? "Faltou (não entra no histórico deste dia)" : "Presente (conta como serviço)"}</p>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <button type="button" onclick="definirStatusFrequencia('${chaveAttr}', false)" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition ${!faltou ? "bg-[#163C73] text-white border-[#163C73]" : "bg-white text-[#163C73] border-slate-300 hover:bg-[#EEF2F7]"}">Presente</button>
-            <button type="button" onclick="definirStatusFrequencia('${chaveAttr}', true)" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition ${faltou ? "bg-red-700 text-white border-red-700" : "bg-white text-red-700 border-slate-300 hover:bg-red-50"}">Faltou</button>
-          </div>
-        </div>`;
+      return `<div id="freq-row-${chaveAttr}" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-lg border ${faltou ? "border-red-300 bg-red-50/70" : "border-slate-200 bg-white"}"><div class="min-w-0"><p class="text-sm font-semibold text-[#26292B] truncate">${nome}</p><p class="text-[11px] ${faltou ? "text-red-700 font-semibold" : "text-[#163C73] font-medium"}">${faltou ? "Faltou (não entra no histórico deste dia)" : "Presente (conta como serviço)"}</p></div><div class="flex items-center gap-2 shrink-0"><button type="button" onclick="definirStatusFrequencia('${chaveAttr}', false)" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition ${!faltou ? "bg-[#163C73] text-white border-[#163C73]" : "bg-white text-[#163C73] border-slate-300 hover:bg-[#EEF2F7]"}">Presente</button><button type="button" onclick="definirStatusFrequencia('${chaveAttr}', true)" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition ${faltou ? "bg-red-700 text-white border-red-700" : "bg-white text-red-700 border-slate-300 hover:bg-red-50"}">Faltou</button></div></div>`;
     }
 
-    function definirStatusFrequencia(chaveEncoded, faltou) {
-      const nome = decodeURIComponent(chaveEncoded);
-      if (faltou) rascunhoFaltasEscala[nome] = true; else delete rascunhoFaltasEscala[nome];
-      const row = document.getElementById(`freq-row-${chaveEncoded}`);
-      if (row) row.outerHTML = renderLinhaFrequenciaEscala(nome);
-    }
+    function definirStatusFrequencia(chaveEncoded, faltou) { const nome = decodeURIComponent(chaveEncoded); if (faltou) rascunhoFaltasEscala[nome] = true; else delete rascunhoFaltasEscala[nome]; const row = document.getElementById(`freq-row-${chaveEncoded}`); if (row) row.outerHTML = renderLinhaFrequenciaEscala(nome); }
 
     function salvarFrequenciaEscala() {
-      if (!isAdmin || !escalaModalId) return;
-      const esc = escalas[escalaModalId];
-      if (!esc) return;
+      if (!canEdit || !escalaModalId) return;
+      const esc = escalas[escalaModalId]; if (!esc) return;
       const novasFaltas = {};
       (esc.equipe || []).forEach(nome => { if (rascunhoFaltasEscala[nome]) novasFaltas[nome] = true; });
       db.ref(`escalas/${escalaModalId}/faltas`).set(novasFaltas).then(() => fecharModalEscala());
@@ -1524,84 +1377,41 @@
       if (!cultoModalId) return;
       const tipos = obterListaTiposCulto();
       const coords = obterListaCoordenadores();
-
       const selTipo = document.getElementById("editCulTipo");
-      if (selTipo) {
-        const tipoAtual = rascunho?.tipoAtual ?? selTipo.value;
-        selTipo.innerHTML = [
-          ...(tipoAtual && !tipos.some(t => t.nome === tipoAtual) ? [{ nome: tipoAtual, horario: "" }] : []),
-          ...tipos
-        ].map(t => `<option value="${escapeHtmlAttr(t.nome)}" data-hora="${escapeHtmlAttr(t.horario || "")}">${t.nome}</option>`).join("");
-        if (tipoAtual) selTipo.value = tipoAtual;
-      }
-
+      if (selTipo) { const tipoAtual = rascunho?.tipoAtual ?? selTipo.value; selTipo.innerHTML = [...(tipoAtual && !tipos.some(t => t.nome === tipoAtual) ? [{ nome: tipoAtual, horario: "" }] : []), ...tipos].map(t => `<option value="${escapeHtmlAttr(t.nome)}" data-hora="${escapeHtmlAttr(t.horario || "")}">${t.nome}</option>`).join(""); if (tipoAtual) selTipo.value = tipoAtual; }
       const selCoord = document.getElementById("editCulCoordenacao");
-      if (selCoord) {
-        const coordAtual = rascunho?.coordAtual ?? selCoord.value;
-        selCoord.innerHTML = `<option value="">—</option>` + [
-          ...(coordAtual && !coords.some(x => x.nome === coordAtual) ? [{ nome: coordAtual }] : []),
-          ...coords
-        ].map(x => `<option value="${escapeHtmlAttr(x.nome)}">${x.nome}</option>`).join("");
-        selCoord.value = coordAtual || "";
-      }
-
-      if (rascunho && typeof rascunho.horarioAtual === "string") {
-        const inpHora = document.getElementById("editCulHorario");
-        if (inpHora) inpHora.value = rascunho.horarioAtual;
-      }
+      if (selCoord) { const coordAtual = rascunho?.coordAtual ?? selCoord.value; selCoord.innerHTML = `<option value="">—</option>` + [...(coordAtual && !coords.some(x => x.nome === coordAtual) ? [{ nome: coordAtual }] : []), ...coords].map(x => `<option value="${escapeHtmlAttr(x.nome)}">${x.nome}</option>`).join(""); selCoord.value = coordAtual || ""; }
+      if (rascunho && typeof rascunho.horarioAtual === "string") { const inpHora = document.getElementById("editCulHorario"); if (inpHora) inpHora.value = rascunho.horarioAtual; }
     }
 
-    function atualizarHorarioEdicaoCulto() {
-      const sel = document.getElementById("editCulTipo");
-      const hora = sel?.selectedOptions?.[0]?.dataset?.hora;
-      if (typeof hora === "string" && hora) {
-        document.getElementById("editCulHorario").value = hora;
-      }
-    }
+    function atualizarHorarioEdicaoCulto() { const sel = document.getElementById("editCulTipo"); const hora = sel?.selectedOptions?.[0]?.dataset?.hora; if (typeof hora === "string" && hora) document.getElementById("editCulHorario").value = hora; }
 
     function calcularTotaisEdicaoCulto() {
-      const totalVol =
-        numVal("editVolReceptivo") + numVal("editVolKids") + numVal("editVolDiaconato") +
-        numVal("editVolLouvor") + numVal("editVolMidia") + numVal("editVolLink") + numVal("editVolConsolidacao");
+      const totalVol = numVal("editVolReceptivo") + numVal("editVolKids") + numVal("editVolDiaconato") + numVal("editVolLouvor") + numVal("editVolMidia") + numVal("editVolLink") + numVal("editVolConsolidacao");
       const totalPilares = numVal("editPilarA") + numVal("editPilarB") + numVal("editPilarC");
       const hallFundo = numVal("editHallFundo");
-      const totalKids =
-        numVal("editKidsBercario") + numVal("editKids2a3") + numVal("editKids4a6") +
-        numVal("editKids7a9") + numVal("editKids10a13");
+      const totalKids = numVal("editKidsBercario") + numVal("editKids2a3") + numVal("editKids4a6") + numVal("editKids7a9") + numVal("editKids10a13");
       const publicoTotal = totalVol + totalPilares + hallFundo + totalKids;
-
       document.getElementById("editCalcTotalVol").textContent = totalVol;
       document.getElementById("editCalcTotalPilares").textContent = totalPilares;
       document.getElementById("editCalcTotalKids").textContent = totalKids;
       document.getElementById("editCalcPublicoTotal").textContent = publicoTotal;
-
       return { totalVol, totalPilares, hallFundo, totalKids, publicoTotal };
     }
 
     document.querySelectorAll(".edit-cul-calc").forEach(inp => inp.addEventListener("input", calcularTotaisEdicaoCulto));
 
     function abrirModalEditarCulto(id) {
-      if (!isAdmin) return alert("Apenas administradores podem editar resumos.");
-      const c = cultos[id];
-      if (!c) return;
+      if (!canEdit) return alert("Seu perfil não tem permissão para editar resumos.");
+      const c = cultos[id]; if (!c) return;
       cultoModalId = id;
-
       const tipos = obterListaTiposCulto();
-      const tipoAtual = c.tipoCulto || c.nome || tipos[0]?.nome || "";
-      const coordAtual = c.coordenacao || "";
-
-      sincronizarSelectsEdicaoCulto({
-        tipoAtual,
-        coordAtual,
-        horarioAtual: c.horario || ""
-      });
-
+      sincronizarSelectsEdicaoCulto({ tipoAtual: c.tipoCulto || c.nome || tipos[0]?.nome || "", coordAtual: c.coordenacao || "", horarioAtual: c.horario || "" });
       document.getElementById("editCulData").value = c.data || "";
       document.getElementById("editCulLideres").value = c.lideres || "";
       document.getElementById("editCulVisitantes").value = c.visitantes || 0;
       document.getElementById("editCulFichaDecisao").value = c.fichaDecisao || 0;
       document.getElementById("editCulFichaDiaconato").value = c.fichaDiaconato || 0;
-
       document.getElementById("editVolReceptivo").value = c.volReceptivo || 0;
       document.getElementById("editVolKids").value = c.volKids || 0;
       document.getElementById("editVolDiaconato").value = c.volDiaconato || 0;
@@ -1609,65 +1419,36 @@
       document.getElementById("editVolMidia").value = c.volMidia || 0;
       document.getElementById("editVolLink").value = c.volLink || 0;
       document.getElementById("editVolConsolidacao").value = c.volConsolidacao || 0;
-
       document.getElementById("editPilarA").value = c.pilarA || 0;
       document.getElementById("editPilarB").value = c.pilarB || 0;
       document.getElementById("editPilarC").value = c.pilarC || 0;
       document.getElementById("editHallFundo").value = c.hallFundo || 0;
-
       document.getElementById("editKidsBercario").value = c.kidsBercario || 0;
       document.getElementById("editKids2a3").value = c.kids2a3 || 0;
       document.getElementById("editKids4a6").value = c.kids4a6 || 0;
       document.getElementById("editKids7a9").value = c.kids7a9 || 0;
       document.getElementById("editKids10a13").value = c.kids10a13 || 0;
-
       document.getElementById("editCulCarros").value = c.carros || 0;
       document.getElementById("editCulMotos").value = c.motos || 0;
       document.getElementById("editCulResumo").value = c.resumo || "";
-
       calcularTotaisEdicaoCulto();
       document.getElementById("modalCulto").classList.remove("hidden");
     }
 
     function salvarEdicaoCulto() {
-      if (!isAdmin || !cultoModalId) return;
+      if (!canEdit || !cultoModalId) return;
       const t = calcularTotaisEdicaoCulto();
       const tipoCulto = document.getElementById("editCulTipo").value;
       const horario = document.getElementById("editCulHorario").value.trim();
-
       db.ref(`cultos/${cultoModalId}`).update({
-        data: document.getElementById("editCulData").value,
-        tipoCulto,
-        nome: `${tipoCulto}${horario ? ` (${horario})` : ""}`,
-        horario,
-        lideres: document.getElementById("editCulLideres").value.trim(),
-        coordenacao: document.getElementById("editCulCoordenacao").value,
-        visitantes: numVal("editCulVisitantes"),
-        fichaDecisao: numVal("editCulFichaDecisao"),
-        fichaDiaconato: numVal("editCulFichaDiaconato"),
-        volReceptivo: numVal("editVolReceptivo"),
-        volKids: numVal("editVolKids"),
-        volDiaconato: numVal("editVolDiaconato"),
-        volLouvor: numVal("editVolLouvor"),
-        volMidia: numVal("editVolMidia"),
-        volLink: numVal("editVolLink"),
-        volConsolidacao: numVal("editVolConsolidacao"),
-        totalVoluntarios: t.totalVol,
-        pilarA: numVal("editPilarA"),
-        pilarB: numVal("editPilarB"),
-        pilarC: numVal("editPilarC"),
-        totalPilares: t.totalPilares,
-        hallFundo: t.hallFundo,
-        kidsBercario: numVal("editKidsBercario"),
-        kids2a3: numVal("editKids2a3"),
-        kids4a6: numVal("editKids4a6"),
-        kids7a9: numVal("editKids7a9"),
-        kids10a13: numVal("editKids10a13"),
-        totalKids: t.totalKids,
-        carros: numVal("editCulCarros"),
-        motos: numVal("editCulMotos"),
-        publicoTotal: t.publicoTotal,
-        resumo: document.getElementById("editCulResumo").value.trim()
+        data: document.getElementById("editCulData").value, tipoCulto, nome: `${tipoCulto}${horario ? ` (${horario})` : ""}`, horario,
+        lideres: document.getElementById("editCulLideres").value.trim(), coordenacao: document.getElementById("editCulCoordenacao").value,
+        visitantes: numVal("editCulVisitantes"), fichaDecisao: numVal("editCulFichaDecisao"), fichaDiaconato: numVal("editCulFichaDiaconato"),
+        volReceptivo: numVal("editVolReceptivo"), volKids: numVal("editVolKids"), volDiaconato: numVal("editVolDiaconato"), volLouvor: numVal("editVolLouvor"),
+        volMidia: numVal("editVolMidia"), volLink: numVal("editVolLink"), volConsolidacao: numVal("editVolConsolidacao"), totalVoluntarios: t.totalVol,
+        pilarA: numVal("editPilarA"), pilarB: numVal("editPilarB"), pilarC: numVal("editPilarC"), totalPilares: t.totalPilares, hallFundo: t.hallFundo,
+        kidsBercario: numVal("editKidsBercario"), kids2a3: numVal("editKids2a3"), kids4a6: numVal("editKids4a6"), kids7a9: numVal("editKids7a9"), kids10a13: numVal("editKids10a13"), totalKids: t.totalKids,
+        carros: numVal("editCulCarros"), motos: numVal("editCulMotos"), publicoTotal: t.publicoTotal, resumo: document.getElementById("editCulResumo").value.trim()
       }).then(() => fecharModalCulto());
     }
 
@@ -1679,30 +1460,20 @@
       if (!isAdmin) return alert("Apenas administradores podem cadastrar usuários.");
       const login = document.getElementById("usrLogin").value.trim().toLowerCase().replace(/\s+/g, "");
       if (login === MASTER_ADMIN.login) return alert("Esse login já pertence ao Admin Mestre.");
-      db.ref("usuarios").push({
-        nome: document.getElementById("usrNome").value.trim(),
-        login,
-        senha: document.getElementById("usrSenha").value,
-        role: document.getElementById("usrRole").value
-      });
+      db.ref("usuarios").push({ nome: document.getElementById("usrNome").value.trim(), login, senha: document.getElementById("usrSenha").value, role: document.getElementById("usrRole").value });
       e.target.reset();
     });
 
     document.getElementById("formVoluntario").addEventListener("submit", e => {
       e.preventDefault();
+      if (!canEdit) return alert("Seu perfil não tem permissão para cadastrar voluntários.");
       const funcao = document.getElementById("volFuncao").value.trim() || "Diácono";
-      db.ref("voluntarios").push({
-        nome: document.getElementById("volNome").value.trim(),
-        tel: document.getElementById("volTel").value.trim().replace(/\D/g, ""),
-        nasc: document.getElementById("volNasc").value,
-        funcao,
-        disponibilidade: funcao
-      });
+      db.ref("voluntarios").push({ nome: document.getElementById("volNome").value.trim(), tel: document.getElementById("volTel").value.trim().replace(/\D/g, ""), nasc: document.getElementById("volNasc").value, funcao, disponibilidade: funcao });
       e.target.reset();
     });
 
     function importarVoluntariosMassa() {
-      if (!isAdmin) return alert("Apenas administradores podem importar.");
+      if (!canEdit) return alert("Seu perfil não tem permissão para importar.");
       const bruto = document.getElementById("importVolCsv").value.trim();
       if (!bruto) return alert("Cole pelo menos uma linha.");
       const linhas = bruto.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
@@ -1714,34 +1485,12 @@
         if (idx === 0 && (primeira.includes("data do cadastro") || primeira.includes("nome completo"))) return;
         const temDataCadastro = cols.length >= 15 || /^\d{1,2}\/\d{1,2}\/\d{4}/.test(cols[0] || "");
         const offset = temDataCadastro ? 1 : 0;
-        const nome = cols[offset] || "";
-        if (!nome) return;
-        const nascRaw = cols[offset + 1] || "";
-        let nasc = "";
-        const dataLimpa = nascRaw.split(" ")[0];
+        const nome = cols[offset] || ""; if (!nome) return;
+        const nascRaw = cols[offset + 1] || ""; let nasc = ""; const dataLimpa = nascRaw.split(" ")[0];
         if (/^\d{4}-\d{2}-\d{2}$/.test(dataLimpa)) nasc = dataLimpa;
-        else if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(dataLimpa)) {
-          const [d, m, a] = dataLimpa.split("/");
-          nasc = `${a}-${m.padStart(2, "0")}-${d.padStart(2, "0")}`;
-        }
+        else if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(dataLimpa)) { const [d, m, a] = dataLimpa.split("/"); nasc = `${a}-${m.padStart(2, "0")}-${d.padStart(2, "0")}`; }
         const disponibilidade = cols[offset + 10] || "";
-        db.ref("voluntarios").push({
-          dataCadastro: temDataCadastro ? cols[0] : "",
-          nome, nasc,
-          mes: cols[offset + 2] || "",
-          tel: (cols[offset + 3] || "").replace(/\D/g, ""),
-          email: cols[offset + 4] || "",
-          estadoCivil: cols[offset + 5] || "",
-          membroSede: cols[offset + 6] || "",
-          carismaStart: cols[offset + 7] || "",
-          seminario: cols[offset + 8] || "",
-          gc: cols[offset + 9] || "",
-          disponibilidade,
-          outroMinisterio: cols[offset + 11] || "",
-          obs: cols[offset + 12] || "",
-          confirmaInteresse: cols[offset + 13] || "",
-          funcao: disponibilidade ? disponibilidade.split(",")[0].trim() : "Diácono"
-        });
+        db.ref("voluntarios").push({ dataCadastro: temDataCadastro ? cols[0] : "", nome, nasc, mes: cols[offset + 2] || "", tel: (cols[offset + 3] || "").replace(/\D/g, ""), email: cols[offset + 4] || "", estadoCivil: cols[offset + 5] || "", membroSede: cols[offset + 6] || "", carismaStart: cols[offset + 7] || "", seminario: cols[offset + 8] || "", gc: cols[offset + 9] || "", disponibilidade, outroMinisterio: cols[offset + 11] || "", obs: cols[offset + 12] || "", confirmaInteresse: cols[offset + 13] || "", funcao: disponibilidade ? disponibilidade.split(",")[0].trim() : "Diácono" });
         enviados++;
       });
       document.getElementById("importVolStatus").textContent = `${enviados} voluntário(s) enviado(s) para o Firebase.`;
@@ -1749,55 +1498,28 @@
     }
 
     function importarCultosMassa() {
-      if (!isAdmin) return alert("Apenas administradores podem importar resumos.");
+      if (!canEdit) return alert("Seu perfil não tem permissão para importar resumos.");
       const bruto = document.getElementById("importCulCsv")?.value.trim();
       if (!bruto) return alert("Cole pelo menos uma linha de resumo.");
       const linhas = bruto.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       let enviados = 0;
-
       linhas.forEach((linha, idx) => {
         const sep = linha.includes("\t") ? "\t" : linha.includes(";") ? ";" : ",";
         const cols = linha.split(sep).map(p => p.trim());
-        const primeira = (cols[0] || "").toLowerCase();
-        const segunda = (cols[1] || "").toLowerCase();
+        const primeira = (cols[0] || "").toLowerCase(); const segunda = (cols[1] || "").toLowerCase();
         if (idx === 0 && (primeira.includes("data") || segunda.includes("tipo de culto"))) return;
-
         const n = i => Number(String(cols[i] || "0").replace(/[^\d-]/g, "")) || 0;
-        const data = parseDataImportacao(cols[0]);
-        const tipoCulto = cols[1] || "Culto de Celebração - Domingo - 10h";
-        const horario = cols[2] || extrairHorarioDoNome(tipoCulto) || "10h";
-        const lideres = cols[3] || "Rafael e Kelly Cerdeira";
-        const coordenacao = cols[4] || "";
-
-        const visitantes = n(5);
-        const fichaDecisao = n(6);
-        const fichaDiaconato = n(7);
-
+        const data = parseDataImportacao(cols[0]); const tipoCulto = cols[1] || "Culto de Celebração - Domingo - 10h"; const horario = cols[2] || extrairHorarioDoNome(tipoCulto) || "10h";
+        const lideres = cols[3] || "Rafael e Kelly Cerdeira"; const coordenacao = cols[4] || "";
+        const visitantes = n(5), fichaDecisao = n(6), fichaDiaconato = n(7);
         const volReceptivo = n(8), volKids = n(9), volDiaconato = n(10), volLouvor = n(11), volMidia = n(12), volLink = n(13), volConsolidacao = n(14);
         const totalVoluntarios = volReceptivo + volKids + volDiaconato + volLouvor + volMidia + volLink + volConsolidacao;
-
-        const pilarA = n(16), pilarB = n(17), pilarC = n(18);
-        const totalPilares = pilarA + pilarB + pilarC;
-        const hallFundo = n(20);
-
-        const kidsBercario = n(21), kids2a3 = n(22), kids4a6 = n(23), kids7a9 = n(24), kids10a13 = n(25);
-        const totalKids = kidsBercario + kids2a3 + kids4a6 + kids7a9 + kids10a13;
-
-        const carros = n(27), motos = n(28);
-        const resumo = cols.slice(30).join(" ").trim();
-        const publicoTotal = totalVoluntarios + totalPilares + hallFundo + totalKids;
-
-        db.ref("cultos").push({
-          data, tipoCulto, nome: `${tipoCulto}${horario ? ` (${horario})` : ""}`, horario, lideres, coordenacao,
-          visitantes, fichaDecisao, fichaDiaconato,
-          volReceptivo, volKids, volDiaconato, volLouvor, volMidia, volLink, volConsolidacao, totalVoluntarios,
-          pilarA, pilarB, pilarC, totalPilares, hallFundo,
-          kidsBercario, kids2a3, kids4a6, kids7a9, kids10a13, totalKids,
-          carros, motos, publicoTotal, resumo
-        });
+        const pilarA = n(16), pilarB = n(17), pilarC = n(18); const totalPilares = pilarA + pilarB + pilarC; const hallFundo = n(20);
+        const kidsBercario = n(21), kids2a3 = n(22), kids4a6 = n(23), kids7a9 = n(24), kids10a13 = n(25); const totalKids = kidsBercario + kids2a3 + kids4a6 + kids7a9 + kids10a13;
+        const carros = n(27), motos = n(28); const resumo = cols.slice(30).join(" ").trim(); const publicoTotal = totalVoluntarios + totalPilares + hallFundo + totalKids;
+        db.ref("cultos").push({ data, tipoCulto, nome: `${tipoCulto}${horario ? ` (${horario})` : ""}`, horario, lideres, coordenacao, visitantes, fichaDecisao, fichaDiaconato, volReceptivo, volKids, volDiaconato, volLouvor, volMidia, volLink, volConsolidacao, totalVoluntarios, pilarA, pilarB, pilarC, totalPilares, hallFundo, kidsBercario, kids2a3, kids4a6, kids7a9, kids10a13, totalKids, carros, motos, publicoTotal, resumo });
         enviados++;
       });
-
       const statusEl = document.getElementById("importCulStatus");
       if (statusEl) statusEl.textContent = `${enviados} resumo(s) enviado(s) para o Firebase.`;
       if (enviados > 0) document.getElementById("importCulCsv").value = "";
@@ -1805,37 +1527,20 @@
 
     document.getElementById("formEscala").addEventListener("submit", e => {
       e.preventDefault();
+      if (!canEdit) return alert("Seu perfil não tem permissão para salvar escalas.");
       const equipe = Array.from(voluntariosEscalaSelecionados).sort((a, b) => a.localeCompare(b, "pt-BR"));
       if (equipe.length === 0) return alert("Selecione pelo menos um voluntário!");
-      db.ref("escalas").push({
-        data: document.getElementById("escData").value,
-        culto: document.getElementById("escCulto").value,
-        coordenacao: document.getElementById("escCoordenacao").value || "",
-        obs: document.getElementById("escObs").value.trim(),
-        equipe,
-        faltas: {}
-      });
-      document.getElementById("escObs").value = "";
-      document.getElementById("buscaVolEscala").value = "";
-      voluntariosEscalaSelecionados.clear();
-      renderSelecaoVoluntariosEscala();
+      db.ref("escalas").push({ data: document.getElementById("escData").value, culto: document.getElementById("escCulto").value, coordenacao: document.getElementById("escCoordenacao").value || "", obs: document.getElementById("escObs").value.trim(), equipe, faltas: {} });
+      document.getElementById("escObs").value = ""; document.getElementById("buscaVolEscala").value = ""; voluntariosEscalaSelecionados.clear(); renderSelecaoVoluntariosEscala();
     });
 
     function calcularTotaisCultoForm() {
-      const totalVol =
-        numVal("volReceptivo") + numVal("volKids") + numVal("volDiaconato") +
-        numVal("volLouvor") + numVal("volMidia") + numVal("volLink") + numVal("volConsolidacao");
+      const totalVol = numVal("volReceptivo") + numVal("volKids") + numVal("volDiaconato") + numVal("volLouvor") + numVal("volMidia") + numVal("volLink") + numVal("volConsolidacao");
       const totalPilares = numVal("pilarA") + numVal("pilarB") + numVal("pilarC");
       const hallFundo = numVal("hallFundo");
-      const totalKids =
-        numVal("kidsBercario") + numVal("kids2a3") + numVal("kids4a6") +
-        numVal("kids7a9") + numVal("kids10a13");
+      const totalKids = numVal("kidsBercario") + numVal("kids2a3") + numVal("kids4a6") + numVal("kids7a9") + numVal("kids10a13");
       const publicoTotal = totalVol + totalPilares + hallFundo + totalKids;
-
-      document.getElementById("calcTotalVol").textContent = totalVol;
-      document.getElementById("calcTotalPilares").textContent = totalPilares;
-      document.getElementById("calcTotalKids").textContent = totalKids;
-      document.getElementById("calcPublicoTotal").textContent = publicoTotal;
+      document.getElementById("calcTotalVol").textContent = totalVol; document.getElementById("calcTotalPilares").textContent = totalPilares; document.getElementById("calcTotalKids").textContent = totalKids; document.getElementById("calcPublicoTotal").textContent = publicoTotal;
       return { totalVol, totalPilares, hallFundo, totalKids, publicoTotal };
     }
 
@@ -1843,93 +1548,54 @@
 
     (function definirDataHojeCulto() {
       const hoje = new Date().toISOString().slice(0, 10);
-      const elCul = document.getElementById("culData");
-      const elEsc = document.getElementById("escData");
-      if (elCul && !elCul.value) elCul.value = hoje;
-      if (elEsc && !elEsc.value) elEsc.value = hoje;
-      renderTiposCulto();
-      renderCoordenadores();
-      calcularTotaisCultoForm();
+      const elCul = document.getElementById("culData"); const elEsc = document.getElementById("escData");
+      if (elCul && !elCul.value) elCul.value = hoje; if (elEsc && !elEsc.value) elEsc.value = hoje;
+      renderTiposCulto(); renderCoordenadores(); calcularTotaisCultoForm();
     })();
 
     document.getElementById("formCulto").addEventListener("submit", e => {
       e.preventDefault();
-      const t = calcularTotaisCultoForm();
-      const tipo = document.getElementById("culTipo").value;
-      const horario = document.getElementById("culHorario").value.trim();
-      db.ref("cultos").push({
-        data: document.getElementById("culData").value,
-        tipoCulto: tipo, nome: `${tipo}${horario ? ` (${horario})` : ""}`, horario,
-        lideres: document.getElementById("culLideres").value.trim(),
-        coordenacao: document.getElementById("culCoordenacao").value,
-        visitantes: numVal("culVisitantes"), fichaDecisao: numVal("culFichaDecisao"), fichaDiaconato: numVal("culFichaDiaconato"),
-        volReceptivo: numVal("volReceptivo"), volKids: numVal("volKids"), volDiaconato: numVal("volDiaconato"),
-        volLouvor: numVal("volLouvor"), volMidia: numVal("volMidia"), volLink: numVal("volLink"), volConsolidacao: numVal("volConsolidacao"),
-        totalVoluntarios: t.totalVol,
-        pilarA: numVal("pilarA"), pilarB: numVal("pilarB"), pilarC: numVal("pilarC"), totalPilares: t.totalPilares, hallFundo: t.hallFundo,
-        kidsBercario: numVal("kidsBercario"), kids2a3: numVal("kids2a3"), kids4a6: numVal("kids4a6"), kids7a9: numVal("kids7a9"), kids10a13: numVal("kids10a13"),
-        totalKids: t.totalKids,
-        carros: numVal("culCarros"), motos: numVal("culMotos"), publicoTotal: t.publicoTotal,
-        resumo: document.getElementById("culResumo").value.trim()
-      });
-      e.target.reset();
-      document.getElementById("culData").value = new Date().toISOString().slice(0, 10);
-      document.getElementById("culLideres").value = "Rafael e Kelly Cerdeira";
-      renderTiposCulto();
-      renderCoordenadores();
-      calcularTotaisCultoForm();
+      if (!canEdit) return alert("Seu perfil não tem permissão para salvar resumos.");
+      const t = calcularTotaisCultoForm(); const tipo = document.getElementById("culTipo").value; const horario = document.getElementById("culHorario").value.trim();
+      db.ref("cultos").push({ data: document.getElementById("culData").value, tipoCulto: tipo, nome: `${tipo}${horario ? ` (${horario})` : ""}`, horario, lideres: document.getElementById("culLideres").value.trim(), coordenacao: document.getElementById("culCoordenacao").value, visitantes: numVal("culVisitantes"), fichaDecisao: numVal("culFichaDecisao"), fichaDiaconato: numVal("culFichaDiaconato"), volReceptivo: numVal("volReceptivo"), volKids: numVal("volKids"), volDiaconato: numVal("volDiaconato"), volLouvor: numVal("volLouvor"), volMidia: numVal("volMidia"), volLink: numVal("volLink"), volConsolidacao: numVal("volConsolidacao"), totalVoluntarios: t.totalVol, pilarA: numVal("pilarA"), pilarB: numVal("pilarB"), pilarC: numVal("pilarC"), totalPilares: t.totalPilares, hallFundo: t.hallFundo, kidsBercario: numVal("kidsBercario"), kids2a3: numVal("kids2a3"), kids4a6: numVal("kids4a6"), kids7a9: numVal("kids7a9"), kids10a13: numVal("kids10a13"), totalKids: t.totalKids, carros: numVal("culCarros"), motos: numVal("culMotos"), publicoTotal: t.publicoTotal, resumo: document.getElementById("culResumo").value.trim() });
+      e.target.reset(); document.getElementById("culData").value = new Date().toISOString().slice(0, 10); document.getElementById("culLideres").value = "Rafael e Kelly Cerdeira"; renderTiposCulto(); renderCoordenadores(); calcularTotaisCultoForm();
     });
 
     document.getElementById("formMaterial").addEventListener("submit", e => {
       e.preventDefault();
-      db.ref("materiais").push({
-        nome: document.getElementById("matNome").value.trim(),
-        qtd: Number(document.getElementById("matQtd").value) || 0,
-        status: document.getElementById("matStatus").value.trim() || "OK"
-      });
+      if (!canEdit) return alert("Seu perfil não tem permissão para salvar materiais.");
+      db.ref("materiais").push({ nome: document.getElementById("matNome").value.trim(), qtd: Number(document.getElementById("matQtd").value) || 0, status: document.getElementById("matStatus").value.trim() || "OK" });
       e.target.reset();
     });
 
     function excluirItem(path, label) {
+      if (!canDelete) return alert("Apenas administradores podem excluir registros.");
       if (confirm(`Tem certeza que deseja excluir "${label}"?`)) db.ref(path).remove();
     }
 
     function atualizarBarraSelecaoVoluntarios() {
       Array.from(voluntariosSelecionados).forEach(id => { if (!voluntarios[id]) voluntariosSelecionados.delete(id); });
-      const total = voluntariosSelecionados.size;
-      const totalVol = Object.keys(voluntarios).length;
-      const contador = document.getElementById("contadorSelecionadosVol");
-      const btnExcluir = document.getElementById("btnExcluirSelecionadosVol");
-      const checkTodos = document.getElementById("checkTodosVoluntarios");
+      const total = voluntariosSelecionados.size; const totalVol = Object.keys(voluntarios).length;
+      const contador = document.getElementById("contadorSelecionadosVol"); const btnExcluir = document.getElementById("btnExcluirSelecionadosVol"); const checkTodos = document.getElementById("checkTodosVoluntarios");
       if (contador) contador.textContent = `${total} selecionado(s)`;
-      if (btnExcluir) btnExcluir.disabled = total === 0;
-      if (checkTodos) {
-        checkTodos.checked = totalVol > 0 && total === totalVol;
-        checkTodos.indeterminate = total > 0 && total < totalVol;
-      }
+      if (btnExcluir) btnExcluir.disabled = !canDelete || total === 0;
+      if (checkTodos) { checkTodos.checked = totalVol > 0 && total === totalVol; checkTodos.indeterminate = total > 0 && total < totalVol; }
     }
 
-    function toggleSelecaoVoluntario(id, checked) {
-      if (checked) voluntariosSelecionados.add(id); else voluntariosSelecionados.delete(id);
-      atualizarBarraSelecaoVoluntarios();
-    }
+    function toggleSelecaoVoluntario(id, checked) { if (!canDelete) return; if (checked) voluntariosSelecionados.add(id); else voluntariosSelecionados.delete(id); atualizarBarraSelecaoVoluntarios(); }
 
     function alternarSelecionarTodosVoluntarios(forcarEstado) {
-      if (!isAdmin) return;
-      const ids = Object.keys(voluntarios);
-      const deveMarcar = typeof forcarEstado === "boolean" ? forcarEstado : voluntariosSelecionados.size !== ids.length;
-      voluntariosSelecionados.clear();
-      if (deveMarcar) ids.forEach(id => voluntariosSelecionados.add(id));
-      document.querySelectorAll(".check-voluntario").forEach(cb => { cb.checked = deveMarcar; });
-      atualizarBarraSelecaoVoluntarios();
+      if (!canDelete) return;
+      const ids = Object.keys(voluntarios); const deveMarcar = typeof forcarEstado === "boolean" ? forcarEstado : voluntariosSelecionados.size !== ids.length;
+      voluntariosSelecionados.clear(); if (deveMarcar) ids.forEach(id => voluntariosSelecionados.add(id));
+      document.querySelectorAll(".check-voluntario").forEach(cb => { cb.checked = deveMarcar; }); atualizarBarraSelecaoVoluntarios();
     }
 
     function excluirVoluntariosSelecionados() {
-      if (!isAdmin) return alert("Apenas administradores podem excluir.");
+      if (!canDelete) return alert("Apenas administradores podem excluir.");
       const ids = Array.from(voluntariosSelecionados).filter(id => voluntarios[id]);
       if (ids.length === 0 || !confirm(`Tem certeza que deseja excluir ${ids.length} voluntário(s) selecionado(s)?`)) return;
-      const updates = {};
-      ids.forEach(id => { updates[`voluntarios/${id}`] = null; });
+      const updates = {}; ids.forEach(id => { updates[`voluntarios/${id}`] = null; });
       db.ref().update(updates).then(() => { voluntariosSelecionados.clear(); atualizarBarraSelecaoVoluntarios(); });
     }
 
@@ -1937,117 +1603,29 @@
     // 6. ENVIO PARA WHATSAPP
     // ==========================================
     function enviarResumoCultoWhatsApp(id) {
-      const c = cultos[id];
-      if (!c) return;
+      const c = cultos[id]; if (!c) return;
       const { totalVol, totalPilares, hallFundo, totalKids, publicoTotal } = calcularTotaisCultoRegistro(c);
       const cultoNome = c.tipoCulto || c.nome || "Culto";
-
-      const texto =
-`*Resumo do dia ${formatarData(c.data)}*
-
-*${cultoNome}*
-
-*Líderes:* ${c.lideres || "-"}
-*Coordenação:* ${c.coordenacao || "-"}
-
-*Visitantes:* ${c.visitantes || 0}
-*Ficha de Decisão:* ${c.fichaDecisao || 0}
-*Ficha Diaconato:* ${c.fichaDiaconato || 0}
-
-*CONTAGEM DE VOLUNTÁRIOS SERVINDO*
-
-*Voluntários Receptivo:* ${c.volReceptivo || 0}
-*Voluntários Kids:* ${c.volKids || 0}
-*Voluntários Internos Diaconato:* ${c.volDiaconato || 0}
-*Voluntários Louvor:* ${c.volLouvor || 0}
-*Voluntários Mídia:* ${c.volMidia || 0}
-*Voluntários Link:* ${c.volLink || 0}
-*Voluntários Consolidação:* ${c.volConsolidacao || 0}
-
-*Total de voluntários servindo:* ${totalVol}
-
-*QUANTIDADE PRESENTES NO CULTO*
-
-*PÚBLICO NAVE*
-
-*Pilar A:* ${c.pilarA || 0}
-*Pilar B:* ${c.pilarB || 0}
-*Pilar C:* ${c.pilarC || 0}
-
-*Total Pilares:* ${totalPilares}
-
-*Público no Hall / Parede do Fundo:* ${hallFundo}
-
-*PÚBLICO KIDS*
-
-*Berçario:* ${c.kidsBercario || 0}
-*Kids 2-3 anos:* ${c.kids2a3 || 0}
-*Kids 4 - 6 anos:* ${c.kids4a6 || 0}
-*Kids 7 - 9 anos:* ${c.kids7a9 || 0}
-*Kids (Link) 10 - 13 anos:* ${c.kids10a13 || 0}
-
-*Total Kids:* ${totalKids}
-
-*CARROS NO ESTACIONAMENTO*
-
-*CARROS:* ${c.carros || 0}
-*MOTOS:* ${c.motos || 0}
-
-*PÚBLICO TOTAL: ${publicoTotal}*`;
-
+      const texto = `*Resumo do dia ${formatarData(c.data)}*\n\n*${cultoNome}*\n\n*Líderes:* ${c.lideres || "-"}\n*Coordenação:* ${c.coordenacao || "-"}\n\n*Visitantes:* ${c.visitantes || 0}\n*Ficha de Decisão:* ${c.fichaDecisao || 0}\n*Ficha Diaconato:* ${c.fichaDiaconato || 0}\n\n*CONTAGEM DE VOLUNTÁRIOS SERVINDO*\n\n*Voluntários Receptivo:* ${c.volReceptivo || 0}\n*Voluntários Kids:* ${c.volKids || 0}\n*Voluntários Internos Diaconato:* ${c.volDiaconato || 0}\n*Voluntários Louvor:* ${c.volLouvor || 0}\n*Voluntários Mídia:* ${c.volMidia || 0}\n*Voluntários Link:* ${c.volLink || 0}\n*Voluntários Consolidação:* ${c.volConsolidacao || 0}\n\n*Total de voluntários servindo:* ${totalVol}\n\n*QUANTIDADE PRESENTES NO CULTO*\n\n*PÚBLICO NAVE*\n\n*Pilar A:* ${c.pilarA || 0}\n*Pilar B:* ${c.pilarB || 0}\n*Pilar C:* ${c.pilarC || 0}\n\n*Total Pilares:* ${totalPilares}\n\n*Público no Hall / Parede do Fundo:* ${hallFundo}\n\n*PÚBLICO KIDS*\n\n*Berçario:* ${c.kidsBercario || 0}\n*Kids 2-3 anos:* ${c.kids2a3 || 0}\n*Kids 4 - 6 anos:* ${c.kids4a6 || 0}\n*Kids 7 - 9 anos:* ${c.kids7a9 || 0}\n*Kids (Link) 10 - 13 anos:* ${c.kids10a13 || 0}\n\n*Total Kids:* ${totalKids}\n\n*CARROS NO ESTACIONAMENTO*\n\n*CARROS:* ${c.carros || 0}\n*MOTOS:* ${c.motos || 0}\n\n*PÚBLICO TOTAL: ${publicoTotal}*`;
       window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, "_blank");
     }
 
     function enviarResumoPastorWhatsApp(id) {
-      const c = cultos[id];
-      if (!c) return;
+      const c = cultos[id]; if (!c) return;
       const { totalVol, totalKids, totalGalerias, totalAdultos, publicoTotal } = calcularTotaisCultoRegistro(c);
       const cultoNome = c.tipoCulto || c.nome || "Culto";
-
-      const texto =
-`⚠️ *RESUMO DA CONTAGEM*
-
-*${cultoNome} - ${formatarData(c.data)}*
-
-*TOTAL NAS GALERIAS:* ${totalGalerias}
-
-*TOTAL DE VOLUNTÁRIOS:* ${totalVol}
-
-*TOTAL DE CRIANÇAS:* ${totalKids}
-
-*TOTAL DE ADULTOS:* ${totalAdultos}
-
-*PÚBLICO TOTAL GERAL:* ${publicoTotal}
-
-⚠️ *PARA CONTROLE*
-
-*TOTAL DE VISITANTES:* ${c.visitantes || 0}
-*DECISÃO:* ${c.fichaDecisao || 0}
-*CARROS:* ${c.carros || 0}
-*MOTOS:* ${c.motos || 0}`;
-
+      const texto = `⚠️ *RESUMO DA CONTAGEM*\n\n*${cultoNome} - ${formatarData(c.data)}*\n\n*TOTAL NAS GALERIAS:* ${totalGalerias}\n\n*TOTAL DE VOLUNTÁRIOS:* ${totalVol}\n\n*TOTAL DE CRIANÇAS:* ${totalKids}\n\n*TOTAL DE ADULTOS:* ${totalAdultos}\n\n*PÚBLICO TOTAL GERAL:* ${publicoTotal}\n\n⚠️ *PARA CONTROLE*\n\n*TOTAL DE VISITANTES:* ${c.visitantes || 0}\n*DECISÃO:* ${c.fichaDecisao || 0}\n*CARROS:* ${c.carros || 0}\n*MOTOS:* ${c.motos || 0}`;
       window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, "_blank");
     }
 
     function enviarEscalaWhatsApp(id) {
-      const e = escalas[id];
-      const faltas = e.faltas || {};
-      const presentes = (e.equipe || []).filter(n => !faltas[n]);
-      const ausentes = (e.equipe || []).filter(n => faltas[n]);
-      const texto =
-`*ESCALA - MINISTÉRIO DE DIACONATO*
-📅 *Data:* ${formatarData(e.data)}
-⛪ *Culto:* ${e.culto}
-${e.coordenacao ? `🧭 *Coordenação:* ${e.coordenacao}\n` : ""}👥 *Equipe:*
-${presentes.map(n => `• ${n}`).join("\n")}
-${ausentes.length ? `\n❌ *Faltaram:*\n${ausentes.map(n => `• ${n}`).join("\n")}` : ""}
-${e.obs ? `\nℹ️ *Obs:* ${e.obs}` : ""}`;
+      const e = escalas[id]; const faltas = e.faltas || {}; const presentes = (e.equipe || []).filter(n => !faltas[n]); const ausentes = (e.equipe || []).filter(n => faltas[n]);
+      const texto = `*ESCALA - MINISTÉRIO DE DIACONATO*\n📅 *Data:* ${formatarData(e.data)}\n⛪ *Culto:* ${e.culto}\n${e.coordenacao ? `🧭 *Coordenação:* ${e.coordenacao}\n` : ""}👥 *Equipe:*\n${presentes.map(n => `• ${n}`).join("\n")}${ausentes.length ? `\n❌ *Faltaram:*\n${ausentes.map(n => `• ${n}`).join("\n")}` : ""}${e.obs ? `\nℹ️ *Obs:* ${e.obs}` : ""}`;
       window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, "_blank");
     }
 
     function enviarMateriaisWhatsApp() {
-      const lista = Object.values(materiais);
-      if (lista.length === 0) return alert("Nenhum material cadastrado.");
+      const lista = Object.values(materiais); if (lista.length === 0) return alert("Nenhum material cadastrado.");
       const texto = `*RESUMO DE MATERIAIS - DIACONATO*\n\n` + lista.map(m => `• *${m.nome}:* ${m.qtd} (${m.status})`).join("\n");
       window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, "_blank");
     }
@@ -2070,52 +1648,32 @@ ${e.obs ? `\nℹ️ *Obs:* ${e.obs}` : ""}`;
       const mesAtual = String(new Date().getMonth() + 1).padStart(2, "0");
       const anivs = listaVol.map(([, v]) => v).filter(v => v.nasc && v.nasc.split("-")[1] === mesAtual).sort((a, b) => a.nasc.split("-")[2].localeCompare(b.nasc.split("-")[2]));
       document.getElementById("kpiAniv").textContent = anivs.length;
-      document.getElementById("dashAniversariantes").innerHTML = anivs.length
-        ? anivs.map(v => `<li class="flex justify-between"><span>${v.nome}</span><span class="font-bold text-[#163C73]">Dia ${v.nasc.split("-")[2]}</span></li>`).join("")
-        : `<li class="text-slate-400">Nenhum aniversariante neste mês.</li>`;
+      document.getElementById("dashAniversariantes").innerHTML = anivs.length ? anivs.map(v => `<li class="flex justify-between"><span>${v.nome}</span><span class="font-bold text-[#163C73]">Dia ${v.nasc.split("-")[2]}</span></li>`).join("") : `<li class="text-slate-400">Nenhum aniversariante neste mês.</li>`;
 
       if (listaEsc.length > 0) {
-        const [, u] = listaEsc[0];
-        const faltasUlt = u.faltas || {};
-        const presentesUlt = (u.equipe || []).filter(n => !faltasUlt[n]);
-        document.getElementById("dashUltimaEscala").innerHTML = `
-          <p class="font-bold text-[#26292B]">${u.culto} (${formatarData(u.data)})</p>
-          <p class="mt-2 text-xs text-[#5C5D5F]">Serviram:</p>
-          <div class="flex flex-wrap gap-1.5 mt-1">${presentesUlt.map(n => `<span class="bg-[#EEF2F7] text-[#163C73] px-2 py-0.5 rounded text-xs font-medium">${n}</span>`).join("") || `<span class="text-xs text-slate-400">Nenhum presente registrado.</span>`}</div>`;
-      } else {
-        document.getElementById("dashUltimaEscala").textContent = "Nenhuma escala registrada ainda.";
-      }
+        const [, u] = listaEsc[0]; const faltasUlt = u.faltas || {}; const presentesUlt = (u.equipe || []).filter(n => !faltasUlt[n]);
+        document.getElementById("dashUltimaEscala").innerHTML = `<p class="font-bold text-[#26292B]">${u.culto} (${formatarData(u.data)})</p><p class="mt-2 text-xs text-[#5C5D5F]">Serviram:</p><div class="flex flex-wrap gap-1.5 mt-1">${presentesUlt.map(n => `<span class="bg-[#EEF2F7] text-[#163C73] px-2 py-0.5 rounded text-xs font-medium">${n}</span>`).join("") || `<span class="text-xs text-slate-400">Nenhum presente registrado.</span>`}</div>`;
+      } else document.getElementById("dashUltimaEscala").textContent = "Nenhuma escala registrada ainda.";
 
       const ranking = Object.entries(servicos).sort((a, b) => b[1] - a[1]).slice(0, 10);
-      document.getElementById("dashRanking").innerHTML = ranking.length
-        ? ranking.map(([nome, qtd], i) => `<li class="flex justify-between"><span><b>${i + 1}º</b> ${nome}</span><span class="bg-[#EEF2F7] text-[#163C73] px-2 py-0.5 rounded text-xs font-bold">${qtd}x</span></li>`).join("")
-        : `<li class="text-slate-400">Sem registros de escalas ainda.</li>`;
+      document.getElementById("dashRanking").innerHTML = ranking.length ? ranking.map(([nome, qtd], i) => `<li class="flex justify-between"><span><b>${i + 1}º</b> ${nome}</span><span class="bg-[#EEF2F7] text-[#163C73] px-2 py-0.5 rounded text-xs font-bold">${qtd}x</span></li>`).join("") : `<li class="text-slate-400">Sem registros de escalas ainda.</li>`;
 
       renderSelecaoVoluntariosEscala(ultimoServico);
 
       document.getElementById("listaEscalas").innerHTML = listaEsc.map(([id, e]) => {
-        const faltas = e.faltas || {};
-        const qtdFaltas = (e.equipe || []).filter(n => faltas[n]).length;
+        const faltas = e.faltas || {}; const qtdFaltas = (e.equipe || []).filter(n => faltas[n]).length;
         return `
           <div class="border border-slate-200 rounded-lg p-4 flex flex-col sm:flex-row justify-between gap-3">
             <div>
               <p class="font-bold text-[#163C73]">${e.culto} <span class="text-[#5C5D5F] font-normal text-sm">• ${formatarData(e.data)}</span></p>
               ${e.coordenacao ? `<p class="text-xs text-[#5C5D5F] mt-0.5"><b>Coordenação:</b> ${e.coordenacao}${qtdFaltas ? ` • <span class="text-red-700 font-semibold">${qtdFaltas} falta(s)</span>` : ""}</p>` : (qtdFaltas ? `<p class="text-xs text-red-700 font-semibold mt-0.5">${qtdFaltas} falta(s)</p>` : "")}
-              <div class="flex flex-wrap gap-1.5 mt-2">
-                ${(e.equipe || []).map(n => {
-                  const faltou = Boolean(faltas[n]);
-                  return `<span class="px-2 py-0.5 rounded text-xs ${faltou ? "bg-red-100 text-red-700 line-through" : "bg-[#F4F5F7] text-[#26292B]"}">${n}${faltou ? " (Faltou)" : ""}</span>`;
-                }).join("")}
-              </div>
+              <div class="flex flex-wrap gap-1.5 mt-2">${(e.equipe || []).map(n => { const faltou = Boolean(faltas[n]); return `<span class="px-2 py-0.5 rounded text-xs ${faltou ? "bg-red-100 text-red-700 line-through" : "bg-[#F4F5F7] text-[#26292B]"}">${n}${faltou ? " (Faltou)" : ""}</span>`; }).join("")}</div>
               ${e.obs ? `<p class="text-xs text-[#5C5D5F] mt-2">Obs: ${e.obs}</p>` : ""}
             </div>
             <div class="flex flex-wrap items-start gap-2 shrink-0">
               <button onclick="enviarEscalaWhatsApp('${id}')" class="bg-[#163C73] hover:bg-[#0F2A52] text-white text-xs font-bold px-3 py-1.5 rounded-lg">WhatsApp</button>
-              ${isAdmin ? `
-                <button onclick="abrirModalEditarEscala('${id}')" class="bg-[#EEF2F7] hover:bg-[#DCE4F0] text-[#163C73] text-xs font-bold px-3 py-1.5 rounded-lg">Editar</button>
-                <button onclick="abrirModalFrequenciaEscala('${id}')" class="bg-[#5C5D5F] hover:bg-[#26292B] text-white text-xs font-bold px-3 py-1.5 rounded-lg">Frequência</button>
-                <button onclick="excluirItem('escalas/${id}', 'escala ${escapeAttr(e.culto)}')" class="bg-red-100 text-red-700 text-xs font-bold px-3 py-1.5 rounded-lg">Excluir</button>
-              ` : ""}
+              ${canEdit ? `<button onclick="abrirModalEditarEscala('${id}')" class="bg-[#EEF2F7] hover:bg-[#DCE4F0] text-[#163C73] text-xs font-bold px-3 py-1.5 rounded-lg">Editar</button><button onclick="abrirModalFrequenciaEscala('${id}')" class="bg-[#5C5D5F] hover:bg-[#26292B] text-white text-xs font-bold px-3 py-1.5 rounded-lg">Frequência</button>` : ""}
+              ${canDelete ? `<button onclick="excluirItem('escalas/${id}', 'escala ${escapeAttr(e.culto)}')" class="bg-red-100 text-red-700 text-xs font-bold px-3 py-1.5 rounded-lg">Excluir</button>` : ""}
             </div>
           </div>`;
       }).join("") || `<p class="text-sm text-slate-400">Nenhuma escala cadastrada.</p>`;
@@ -2127,20 +1685,14 @@ ${e.obs ? `\nℹ️ *Obs:* ${e.obs}` : ""}`;
             <div class="flex flex-wrap justify-between items-start gap-2">
               <div>
                 <p class="font-bold text-[#163C73]">${c.tipoCulto || c.nome || "Culto"} <span class="text-[#5C5D5F] font-normal text-sm">• ${formatarData(c.data)} ${c.horario ? `(${c.horario})` : ""}</span></p>
-                <p class="text-xs text-[#5C5D5F] mt-1">
-                  <b>Público Total:</b> ${publicoTotal} | <b>Voluntários:</b> ${totalVol} | <b>Pilares:</b> ${totalPilares} | <b>Hall/Fundo:</b> ${hallFundo} | <b>Kids:</b> ${totalKids} | <b>Visitantes:</b> ${c.visitantes || 0}
-                </p>
-                <p class="text-xs text-[#5C5D5F]">
-                  <b>Coord.:</b> ${c.coordenacao || "-"} | <b>Fichas:</b> Decisão ${c.fichaDecisao || 0} / Diaconato ${c.fichaDiaconato || 0} | <b>Estacionamento:</b> ${c.carros || 0} carros, ${c.motos || 0} motos
-                </p>
+                <p class="text-xs text-[#5C5D5F] mt-1"><b>Público Total:</b> ${publicoTotal} | <b>Voluntários:</b> ${totalVol} | <b>Pilares:</b> ${totalPilares} | <b>Hall/Fundo:</b> ${hallFundo} | <b>Kids:</b> ${totalKids} | <b>Visitantes:</b> ${c.visitantes || 0}</p>
+                <p class="text-xs text-[#5C5D5F]"><b>Coord.:</b> ${c.coordenacao || "-"} | <b>Fichas:</b> Decisão ${c.fichaDecisao || 0} / Diaconato ${c.fichaDiaconato || 0} | <b>Estacionamento:</b> ${c.carros || 0} carros, ${c.motos || 0} motos</p>
               </div>
               <div class="flex flex-wrap gap-2">
                 <button onclick="enviarResumoCultoWhatsApp('${id}')" class="bg-[#163C73] hover:bg-[#0F2A52] text-white text-xs font-bold px-3 py-1.5 rounded-lg">Compartilhar WhatsApp</button>
                 <button onclick="enviarResumoPastorWhatsApp('${id}')" class="bg-[#2B5B9E] hover:bg-[#163C73] text-white text-xs font-bold px-3 py-1.5 rounded-lg">Resumo Pastor</button>
-                ${isAdmin ? `
-                  <button onclick="abrirModalEditarCulto('${id}')" class="bg-[#EEF2F7] hover:bg-[#DCE4F0] text-[#163C73] text-xs font-bold px-3 py-1.5 rounded-lg">Editar</button>
-                  <button onclick="excluirItem('cultos/${id}', 'culto ${escapeAttr(c.nome || c.tipoCulto || id)}')" class="bg-red-100 text-red-700 text-xs font-bold px-3 py-1.5 rounded-lg">Excluir</button>
-                ` : ""}
+                ${canEdit ? `<button onclick="abrirModalEditarCulto('${id}')" class="bg-[#EEF2F7] hover:bg-[#DCE4F0] text-[#163C73] text-xs font-bold px-3 py-1.5 rounded-lg">Editar</button>` : ""}
+                ${canDelete ? `<button onclick="excluirItem('cultos/${id}', 'culto ${escapeAttr(c.nome || c.tipoCulto || id)}')" class="bg-red-100 text-red-700 text-xs font-bold px-3 py-1.5 rounded-lg">Excluir</button>` : ""}
               </div>
             </div>
             ${c.resumo ? `<p class="text-sm bg-[#F8F9FA] p-2.5 rounded border border-slate-200 text-[#26292B]">${c.resumo}</p>` : ""}
@@ -2151,40 +1703,37 @@ ${e.obs ? `\nℹ️ *Obs:* ${e.obs}` : ""}`;
         const marcado = voluntariosSelecionados.has(id) ? "checked" : "";
         return `
           <tr class="border-b border-slate-200 hover:bg-[#F8F9FA] ${marcado ? "bg-red-50/50" : ""}">
-            ${isAdmin ? `<td class="p-3 text-center"><input type="checkbox" class="check-voluntario" ${marcado} onchange="toggleSelecaoVoluntario('${id}', this.checked)" /></td>` : ""}
+            ${canDelete ? `<td class="p-3 text-center"><input type="checkbox" class="check-voluntario" ${marcado} onchange="toggleSelecaoVoluntario('${id}', this.checked)" /></td>` : ""}
             <td class="p-3 font-medium">${v.nome}</td>
             <td class="p-3">${v.disponibilidade || v.funcao || "-"}</td>
             <td class="p-3">${v.nasc ? formatarData(v.nasc) : (v.mes || "-")}</td>
             <td class="p-3">${v.tel ? `<a href="https://wa.me/55${v.tel.replace(/\D/g, '')}" target="_blank" class="text-[#163C73] font-semibold hover:underline">${v.tel}</a>` : "-"}</td>
             <td class="p-3 text-xs text-[#5C5D5F]">${[v.gc, v.confirmaInteresse].filter(Boolean).join(" • ") || "-"}</td>
             <td class="p-3 text-center font-bold text-[#163C73]">${servicos[v.nome] || 0}</td>
-            ${isAdmin ? `<td class="p-3 text-right"><button onclick="excluirItem('voluntarios/${id}', '${escapeAttr(v.nome)}')" class="text-red-600 text-xs font-bold hover:underline">Excluir</button></td>` : ""}
+            ${canDelete ? `<td class="p-3 text-right"><button onclick="excluirItem('voluntarios/${id}', '${escapeAttr(v.nome)}')" class="text-red-600 text-xs font-bold hover:underline">Excluir</button></td>` : ""}
           </tr>`;
-      }).join("") || `<tr><td colspan="${isAdmin ? 8 : 6}" class="p-4 text-center text-slate-400">Nenhum voluntário cadastrado.</td></tr>`;
+      }).join("") || `<tr><td colspan="${canDelete ? 8 : 6}" class="p-4 text-center text-slate-400">Nenhum voluntário cadastrado.</td></tr>`;
 
       document.getElementById("listaMateriais").innerHTML = listaMat.map(([id, m]) => `
         <div class="border border-slate-200 rounded-lg p-3.5 flex justify-between items-center">
-          <div>
-            <p class="font-bold text-[#26292B] text-sm">${m.nome}</p>
-            <p class="text-xs text-[#5C5D5F]">Qtd: <b>${m.qtd}</b> • Status: <span class="font-semibold">${m.status}</span></p>
-          </div>
-          ${isAdmin ? `<button onclick="excluirItem('materiais/${id}', '${escapeAttr(m.nome)}')" class="text-red-600 text-xs font-bold">Excluir</button>` : ""}
+          <div><p class="font-bold text-[#26292B] text-sm">${m.nome}</p><p class="text-xs text-[#5C5D5F]">Qtd: <b>${m.qtd}</b> • Status: <span class="font-semibold">${m.status}</span></p></div>
+          ${canDelete ? `<button onclick="excluirItem('materiais/${id}', '${escapeAttr(m.nome)}')" class="text-red-600 text-xs font-bold">Excluir</button>` : ""}
         </div>`).join("") || `<p class="text-sm text-slate-400">Nenhum material cadastrado.</p>`;
 
-      document.getElementById("tabelaUsuarios").innerHTML = listaUsr.map(([id, u]) => `
-        <tr class="border-b border-slate-200 hover:bg-[#F8F9FA]">
-          <td class="p-3 font-medium">${u.nome}</td>
-          <td class="p-3 font-mono text-xs">${u.login}</td>
-          <td class="p-3 font-mono text-xs">${u.senha}</td>
-          <td class="p-3"><span class="px-2 py-0.5 rounded text-xs font-bold ${u.role === 'admin' ? 'bg-[#EEF2F7] text-[#163C73]' : 'bg-[#F4F5F7] text-[#5C5D5F]'}">${u.role === 'admin' ? 'Admin' : 'Operador'}</span></td>
-          <td class="p-3 text-right"><button onclick="excluirItem('usuarios/${id}', 'usuário ${escapeAttr(u.login)}')" class="text-red-600 text-xs font-bold hover:underline">Excluir</button></td>
-        </tr>`).join("") || `<tr><td colspan="5" class="p-4 text-center text-slate-400">Apenas o Admin Mestre está ativo. Cadastre outros usuários acima.</td></tr>`;
+      document.getElementById("tabelaUsuarios").innerHTML = listaUsr.map(([id, u]) => {
+        const r = u.role || "operador";
+        const badgeClass = r === "admin" ? "bg-[#EEF2F7] text-[#163C73]" : r === "coordenador" ? "bg-blue-50 text-blue-800 border border-blue-200" : r === "voluntario" ? "bg-amber-50 text-amber-800 border border-amber-200" : "bg-[#F4F5F7] text-[#5C5D5F]";
+        return `
+          <tr class="border-b border-slate-200 hover:bg-[#F8F9FA]">
+            <td class="p-3 font-medium">${u.nome}</td>
+            <td class="p-3 font-mono text-xs">${u.login}</td>
+            <td class="p-3 font-mono text-xs">${u.senha}</td>
+            <td class="p-3"><span class="px-2 py-0.5 rounded text-xs font-bold ${badgeClass}">${labelPerfil(r)}</span></td>
+            <td class="p-3 text-right"><button onclick="excluirItem('usuarios/${id}', 'usuário ${escapeAttr(u.login)}')" class="text-red-600 text-xs font-bold hover:underline">Excluir</button></td>
+          </tr>`;
+      }).join("") || `<tr><td colspan="5" class="p-4 text-center text-slate-400">Apenas o Admin Mestre está ativo. Cadastre outros usuários acima.</td></tr>`;
 
-      renderTiposCulto();
-      renderCoordenadores();
-      atualizarBarraSelecaoVoluntarios();
-      atualizarSelectFiltroCultoDashboard();
-      renderDashboardCultos();
+      renderTiposCulto(); renderCoordenadores(); atualizarBarraSelecaoVoluntarios(); atualizarSelectFiltroCultoDashboard(); renderDashboardCultos();
     }
   </script>
 </body>
