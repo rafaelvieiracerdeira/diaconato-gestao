@@ -1203,6 +1203,24 @@
     function escapeAttr(str) { return String(str || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'"); }
     function escapeHtmlAttr(str) { return String(str || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;"); }
 
+    function horarioParaMinutos(valor) {
+      const txt = String(valor || "").trim().toLowerCase();
+      const match = txt.match(/(\d{1,2})(?::(\d{2}))?\s*h?/);
+      if (!match) return -1;
+      const horas = Number(match[1]);
+      const minutos = Number(match[2] || 0);
+      if (horas > 23 || minutos > 59) return -1;
+      return horas * 60 + minutos;
+    }
+
+    function chaveOrdenacaoCulto(c) {
+      const data = String(c?.data || "");
+      const horarioRaw = c?.horario || extrairHorarioDoNome(c?.tipoCulto || c?.nome || "");
+      const minutos = horarioParaMinutos(horarioRaw);
+      const horaPad = minutos >= 0 ? String(minutos).padStart(4, "0") : "9999";
+      return `${data} ${horaPad}`;
+    }
+
     function ehCoordenadorVoluntario(v) {
       if (typeof v?.coordenador === "boolean") return v.coordenador;
       const papel = String(v?.papel || v?.tipoPerfil || "").toLowerCase();
@@ -1302,7 +1320,7 @@
           if (cultoFiltro && nome !== cultoFiltro) return false;
           return true;
         })
-        .sort((a, b) => (a.data || "").localeCompare(b.data || ""));
+        .sort((a, b) => chaveOrdenacaoCulto(a).localeCompare(chaveOrdenacaoCulto(b)));
 
       let somaPublico = 0, somaVisitantes = 0, somaVol = 0, somaKids = 0, somaDecisoes = 0;
       const labelsEvolucao = [], labelsEvolucaoFull = [], seriePublico = [], serieVol = [], serieVisitantes = [], porTipo = {};
@@ -1999,8 +2017,16 @@
     function renderAll() {
       const { contagem: servicos, ultimoServico } = calcularHistoricoServicos();
       const listaVol = Object.entries(voluntarios);
-      const listaEsc = Object.entries(escalas).sort((a, b) => (b[1].data || "").localeCompare(a[1].data || ""));
-      const listaCul = Object.entries(cultos).sort((a, b) => (b[1].data || "").localeCompare(a[1].data || ""));
+      const listaEsc = Object.entries(escalas).sort((a, b) => {
+        const ca = { data: a[1].data, horario: extrairHorarioDoNome(a[1].culto) };
+        const cb = { data: b[1].data, horario: extrairHorarioDoNome(b[1].culto) };
+        return chaveOrdenacaoCulto(cb).localeCompare(chaveOrdenacaoCulto(ca));
+      });
+      const listaCul = Object.entries(cultos).sort((a, b) => {
+        const cmp = chaveOrdenacaoCulto(b[1]).localeCompare(chaveOrdenacaoCulto(a[1]));
+        if (cmp !== 0) return cmp;
+        return (a[1].tipoCulto || a[1].nome || "").localeCompare(b[1].tipoCulto || b[1].nome || "", "pt-BR");
+      });
       const listaMat = Object.entries(materiais);
       const listaUsr = Object.entries(usuarios);
 
