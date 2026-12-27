@@ -146,7 +146,23 @@
           </div>
         </div>
 
-        <!-- PAINEL DE GRÁFICOS E FILTROS DOS CULTOS -->
+        <!-- DESTAQUES OPERACIONAIS NO TOPO -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+            <h2 class="text-base font-bold text-[#163C73] mb-3 border-b border-slate-200 pb-2">Última Escala Realizada</h2>
+            <div id="dashUltimaEscala" class="text-sm text-[#5C5D5F]">Nenhuma escala registrada ainda.</div>
+          </div>
+          <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+            <h2 class="text-base font-bold text-[#163C73] mb-3 border-b border-slate-200 pb-2">Ranking: Quem Mais Serviu</h2>
+            <ul id="dashRanking" class="space-y-2 text-sm"></ul>
+          </div>
+          <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+            <h2 class="text-base font-bold text-[#163C73] mb-3 border-b border-slate-200 pb-2">Aniversariantes do Mês</h2>
+            <ul id="dashAniversariantes" class="space-y-2 text-sm"></ul>
+          </div>
+        </div>
+
+        <!-- PAINEL DE GRÁFICOS E FILTROS DOS CULTOS (EMBAIXO) -->
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-5">
           <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-slate-200 pb-4">
             <div>
@@ -214,21 +230,6 @@
                 <canvas id="chartPorTipoCulto"></canvas>
               </div>
             </div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-            <h2 class="text-base font-bold text-[#163C73] mb-3 border-b border-slate-200 pb-2">Última Escala Realizada</h2>
-            <div id="dashUltimaEscala" class="text-sm text-[#5C5D5F]">Nenhuma escala registrada ainda.</div>
-          </div>
-          <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-            <h2 class="text-base font-bold text-[#163C73] mb-3 border-b border-slate-200 pb-2">Ranking: Quem Mais Serviu</h2>
-            <ul id="dashRanking" class="space-y-2 text-sm"></ul>
-          </div>
-          <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-            <h2 class="text-base font-bold text-[#163C73] mb-3 border-b border-slate-200 pb-2">Aniversariantes do Mês</h2>
-            <ul id="dashAniversariantes" class="space-y-2 text-sm"></ul>
           </div>
         </div>
       </section>
@@ -1058,6 +1059,22 @@
       if (atual && unicos.includes(atual)) sel.value = atual;
     }
 
+    function encurtarLabelCulto(nome) {
+      const s = String(nome || "").trim();
+      if (!s) return "Culto";
+      const matchHora = s.match(/(\d{1,2}(?::\d{2})?h)/i);
+      const hora = matchHora ? matchHora[1].replace(":00", "") : "";
+
+      if (/celebra[cç][aã]o/i.test(s)) return `Dom ${hora || ""}`.trim();
+      if (/f[eé]/i.test(s)) return `Ter ${hora || ""}`.trim();
+      if (/shine/i.test(s)) return `Qui Shine ${hora || ""}`.trim();
+      if (/hero/i.test(s)) return `Qui Hero ${hora || ""}`.trim();
+      if (/rocket/i.test(s)) return `Sáb Rocket ${hora || ""}`.trim();
+      if (/legacy/i.test(s)) return `Sáb Legacy ${hora || ""}`.trim();
+      if (/milagres/i.test(s)) return `Sáb 6h`;
+      return s.length > 18 ? s.slice(0, 18) + "…" : s;
+    }
+
     function renderDashboardCultos() {
       if (typeof Chart === "undefined") return;
       const dataIni = document.getElementById("dashFiltroDataInicio")?.value || "";
@@ -1077,6 +1094,7 @@
 
       let somaPublico = 0, somaVisitantes = 0, somaVol = 0, somaKids = 0, somaDecisoes = 0;
       const labelsEvolucao = [];
+      const labelsEvolucaoFull = [];
       const seriePublico = [];
       const serieVol = [];
       const serieVisitantes = [];
@@ -1087,6 +1105,7 @@
         const vis = c.visitantes || 0;
         const dec = c.fichaDecisao || 0;
         const nomeTipo = c.tipoCulto || c.nome || "Culto";
+        const curto = encurtarLabelCulto(nomeTipo);
 
         somaPublico += t.publicoTotal;
         somaVisitantes += vis;
@@ -1094,7 +1113,8 @@
         somaKids += t.totalKids;
         somaDecisoes += dec;
 
-        labelsEvolucao.push(`${formatarData(c.data)} (${nomeTipo.split(" - ")[0]})`);
+        labelsEvolucao.push(`${formatarData(c.data).slice(0, 5)} · ${curto}`);
+        labelsEvolucaoFull.push(`${formatarData(c.data)} — ${nomeTipo}`);
         seriePublico.push(t.publicoTotal);
         serieVol.push(t.totalVol);
         serieVisitantes.push(vis);
@@ -1123,16 +1143,27 @@
           data: {
             labels: labelsEvolucao,
             datasets: [
-              { label: "Público Total", data: seriePublico, borderColor: "#163C73", backgroundColor: "#163C7322", tension: 0.3, fill: true },
-              { label: "Voluntários", data: serieVol, borderColor: "#0F2A52", backgroundColor: "transparent", tension: 0.3, borderDash: [4, 4] },
-              { label: "Visitantes", data: serieVisitantes, borderColor: "#2B5B9E", backgroundColor: "transparent", tension: 0.3 }
+              { label: "Público Total", data: seriePublico, borderColor: "#163C73", backgroundColor: "#163C7322", tension: 0.3, fill: true, pointRadius: 2 },
+              { label: "Voluntários", data: serieVol, borderColor: "#0F2A52", backgroundColor: "transparent", tension: 0.3, borderDash: [4, 4], pointRadius: 0 },
+              { label: "Visitantes", data: serieVisitantes, borderColor: "#2B5B9E", backgroundColor: "transparent", tension: 0.3, pointRadius: 0 }
             ]
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } } },
-            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+            interaction: { mode: "index", intersect: false },
+            plugins: {
+              legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } },
+              tooltip: {
+                callbacks: {
+                  title: items => labelsEvolucaoFull[items[0]?.dataIndex] || ""
+                }
+              }
+            },
+            scales: {
+              x: { ticks: { maxTicksLimit: 10, maxRotation: 0, autoSkip: true, font: { size: 10 } } },
+              y: { beginAtZero: true, ticks: { precision: 0, font: { size: 10 } } }
+            }
           }
         });
       }
@@ -1140,22 +1171,36 @@
       const ctxTipo = document.getElementById("chartPorTipoCulto");
       if (ctxTipo) {
         if (chartPorTipoInstance) chartPorTipoInstance.destroy();
-        const tiposLabels = Object.keys(porTipo);
+        const tiposOrdenados = Object.entries(porTipo).sort((a, b) => b[1].publico - a[1].publico);
+        const tiposFull = tiposOrdenados.map(([k]) => k);
+        const tiposCurtos = tiposFull.map(encurtarLabelCulto);
+
         chartPorTipoInstance = new Chart(ctxTipo, {
           type: "bar",
           data: {
-            labels: tiposLabels.map(l => l.length > 22 ? l.slice(0, 22) + "…" : l),
+            labels: tiposCurtos,
             datasets: [
-              { label: "Público Total", data: tiposLabels.map(k => porTipo[k].publico), backgroundColor: "#163C73" },
-              { label: "Voluntários", data: tiposLabels.map(k => porTipo[k].vol), backgroundColor: "#5C5D5F" },
-              { label: "Visitantes", data: tiposLabels.map(k => porTipo[k].visitantes), backgroundColor: "#2B5B9E" }
+              { label: "Público Total", data: tiposOrdenados.map(([, v]) => v.publico), backgroundColor: "#163C73" },
+              { label: "Voluntários", data: tiposOrdenados.map(([, v]) => v.vol), backgroundColor: "#5C5D5F" },
+              { label: "Visitantes", data: tiposOrdenados.map(([, v]) => v.visitantes), backgroundColor: "#2B5B9E" }
             ]
           },
           options: {
+            indexAxis: "y",
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } } },
-            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+            plugins: {
+              legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } },
+              tooltip: {
+                callbacks: {
+                  title: items => tiposFull[items[0]?.dataIndex] || ""
+                }
+              }
+            },
+            scales: {
+              x: { beginAtZero: true, ticks: { precision: 0, font: { size: 10 } } },
+              y: { ticks: { font: { size: 10 } } }
+            }
           }
         });
       }
