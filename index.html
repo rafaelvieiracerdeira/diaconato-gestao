@@ -572,10 +572,26 @@
         <div class="p-5 overflow-y-auto space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Data</label><input type="date" id="editCulData" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-            <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Tipo de Culto</label><select id="editCulTipo" class="w-full border border-slate-300 rounded-lg p-2 text-sm bg-white"></select></div>
+            <div>
+              <div class="flex justify-between items-center mb-1">
+                <label class="block text-xs font-semibold text-[#5C5D5F]">Tipo de Culto</label>
+                <button type="button" onclick="abrirModalGerenciar('cultos', 'culto')" class="text-[11px] font-bold text-[#163C73] hover:underline">
+                  Gerenciar
+                </button>
+              </div>
+              <select id="editCulTipo" onchange="atualizarHorarioEdicaoCulto()" class="w-full border border-slate-300 rounded-lg p-2 text-sm bg-white"></select>
+            </div>
             <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Horário</label><input type="text" id="editCulHorario" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
             <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Líderes</label><input type="text" id="editCulLideres" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-            <div class="sm:col-span-2"><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Coordenação</label><select id="editCulCoordenacao" class="w-full border border-slate-300 rounded-lg p-2 text-sm bg-white"></select></div>
+            <div class="sm:col-span-2">
+              <div class="flex justify-between items-center mb-1">
+                <label class="block text-xs font-semibold text-[#5C5D5F]">Coordenação</label>
+                <button type="button" onclick="abrirModalGerenciar('coordenadores', 'culto')" class="text-[11px] font-bold text-[#163C73] hover:underline">
+                  Gerenciar
+                </button>
+              </div>
+              <select id="editCulCoordenacao" class="w-full border border-slate-300 rounded-lg p-2 text-sm bg-white"></select>
+            </div>
           </div>
 
           <div class="grid grid-cols-3 gap-3 pt-3 border-t border-slate-200">
@@ -694,8 +710,10 @@
     let currentUser = null;
     let isAdmin = false;
     let modalGerenciarTipo = null;
+    let origemModalGerenciar = null; // null | 'culto'
     let escalaModalId = null;
     let cultoModalId = null;
+    let rascunhoCultoEdicao = null;
     let rascunhoFaltasEscala = {};
     let voluntariosSelecionados = new Set();
     let voluntariosEscalaSelecionados = new Set();
@@ -823,9 +841,20 @@
       });
     }
 
-    function abrirModalGerenciar(tipo) {
+    function abrirModalGerenciar(tipo, origem = null) {
       if (!isAdmin) return alert("Apenas administradores podem incluir ou excluir itens.");
       modalGerenciarTipo = tipo;
+      origemModalGerenciar = origem;
+
+      if (origem === "culto" && cultoModalId) {
+        rascunhoCultoEdicao = {
+          tipoAtual: document.getElementById("editCulTipo")?.value || "",
+          coordAtual: document.getElementById("editCulCoordenacao")?.value || "",
+          horarioAtual: document.getElementById("editCulHorario")?.value || ""
+        };
+        document.getElementById("modalCulto")?.classList.add("hidden");
+      }
+
       const isCulto = tipo === "cultos";
       document.getElementById("modalGerenciarTitulo").textContent = isCulto ? "Gerenciar Cultos" : "Gerenciar Coordenação";
       document.getElementById("modalGerenciarSub").textContent = isCulto
@@ -839,9 +868,18 @@
     }
 
     function fecharModalGerenciar() {
+      const voltarParaEdicaoCulto = origemModalGerenciar === "culto" && cultoModalId;
       modalGerenciarTipo = null;
+      origemModalGerenciar = null;
       document.getElementById("modalGerenciar")?.classList.add("hidden");
+
+      if (voltarParaEdicaoCulto) {
+        sincronizarSelectsEdicaoCulto(rascunhoCultoEdicao);
+        rascunhoCultoEdicao = null;
+        document.getElementById("modalCulto")?.classList.remove("hidden");
+      }
     }
+
     function fecharModalGerenciarBackdrop(event) { if (event.target?.id === "modalGerenciar") fecharModalGerenciar(); }
     function fecharModalEscala() {
       escalaModalId = null;
@@ -851,13 +889,17 @@
     function fecharModalEscalaBackdrop(event) { if (event.target?.id === "modalEscala") fecharModalEscala(); }
     function fecharModalCulto() {
       cultoModalId = null;
+      rascunhoCultoEdicao = null;
       document.getElementById("modalCulto")?.classList.add("hidden");
     }
     function fecharModalCultoBackdrop(event) { if (event.target?.id === "modalCulto") fecharModalCulto(); }
 
     document.addEventListener("keydown", e => {
       if (e.key === "Escape") {
-        fecharModalGerenciar();
+        if (!document.getElementById("modalGerenciar").classList.contains("hidden")) {
+          fecharModalGerenciar();
+          return;
+        }
         fecharModalEscala();
         fecharModalCulto();
       }
@@ -940,7 +982,14 @@
         db.ref("coordenadores").push(nome);
       }
       input.value = "";
-      setTimeout(() => { const sel = document.getElementById("culCoordenacao"); if (sel) sel.value = nome; }, 150);
+      if (origemModalGerenciar === "culto" && rascunhoCultoEdicao) {
+        rascunhoCultoEdicao.coordAtual = nome;
+      }
+      setTimeout(() => {
+        const sel = document.getElementById("culCoordenacao");
+        if (sel) sel.value = nome;
+        sincronizarSelectsEdicaoCulto(rascunhoCultoEdicao);
+      }, 150);
     }
 
     function excluirCoordenador(id, nome) {
@@ -973,6 +1022,7 @@
           </span>`).join("");
       }
       renderSelectsEscala();
+      sincronizarSelectsEdicaoCulto(rascunhoCultoEdicao);
     }
 
     function extrairHorarioDoNome(nome) {
@@ -1008,7 +1058,16 @@
       }
       nomeInput.value = "";
       horaInput.value = "";
-      setTimeout(() => { const sel = document.getElementById("culTipo"); if (sel) sel.value = nome; atualizarHorarioCulto(); }, 150);
+      if (origemModalGerenciar === "culto" && rascunhoCultoEdicao) {
+        rascunhoCultoEdicao.tipoAtual = nome;
+        if (horario) rascunhoCultoEdicao.horarioAtual = horario;
+      }
+      setTimeout(() => {
+        const sel = document.getElementById("culTipo");
+        if (sel) sel.value = nome;
+        atualizarHorarioCulto();
+        sincronizarSelectsEdicaoCulto(rascunhoCultoEdicao);
+      }, 150);
     }
 
     function excluirTipoCulto(id, nome) {
@@ -1048,6 +1107,7 @@
           </span>`).join("");
       }
       renderSelectsEscala();
+      sincronizarSelectsEdicaoCulto(rascunhoCultoEdicao);
     }
 
     // ==========================================
@@ -1210,6 +1270,45 @@
     // ==========================================
     // 4D. EDITAR RESUMO DO CULTO (MODAL)
     // ==========================================
+    function sincronizarSelectsEdicaoCulto(rascunho = null) {
+      if (!cultoModalId) return;
+      const tipos = obterListaTiposCulto();
+      const coords = obterListaCoordenadores();
+
+      const selTipo = document.getElementById("editCulTipo");
+      if (selTipo) {
+        const tipoAtual = rascunho?.tipoAtual ?? selTipo.value;
+        selTipo.innerHTML = [
+          ...(tipoAtual && !tipos.some(t => t.nome === tipoAtual) ? [{ nome: tipoAtual, horario: "" }] : []),
+          ...tipos
+        ].map(t => `<option value="${escapeHtmlAttr(t.nome)}" data-hora="${escapeHtmlAttr(t.horario || "")}">${t.nome}</option>`).join("");
+        if (tipoAtual) selTipo.value = tipoAtual;
+      }
+
+      const selCoord = document.getElementById("editCulCoordenacao");
+      if (selCoord) {
+        const coordAtual = rascunho?.coordAtual ?? selCoord.value;
+        selCoord.innerHTML = `<option value="">—</option>` + [
+          ...(coordAtual && !coords.some(x => x.nome === coordAtual) ? [{ nome: coordAtual }] : []),
+          ...coords
+        ].map(x => `<option value="${escapeHtmlAttr(x.nome)}">${x.nome}</option>`).join("");
+        selCoord.value = coordAtual || "";
+      }
+
+      if (rascunho && typeof rascunho.horarioAtual === "string") {
+        const inpHora = document.getElementById("editCulHorario");
+        if (inpHora) inpHora.value = rascunho.horarioAtual;
+      }
+    }
+
+    function atualizarHorarioEdicaoCulto() {
+      const sel = document.getElementById("editCulTipo");
+      const hora = sel?.selectedOptions?.[0]?.dataset?.hora;
+      if (typeof hora === "string" && hora) {
+        document.getElementById("editCulHorario").value = hora;
+      }
+    }
+
     function calcularTotaisEdicaoCulto() {
       const totalVol =
         numVal("editVolReceptivo") + numVal("editVolKids") + numVal("editVolDiaconato") +
@@ -1238,26 +1337,16 @@
       cultoModalId = id;
 
       const tipos = obterListaTiposCulto();
-      const coords = obterListaCoordenadores();
       const tipoAtual = c.tipoCulto || c.nome || tipos[0]?.nome || "";
-
-      const selTipo = document.getElementById("editCulTipo");
-      selTipo.innerHTML = [
-        ...(tipos.some(t => t.nome === tipoAtual) ? [] : [{ nome: tipoAtual }]),
-        ...tipos
-      ].map(t => `<option value="${escapeHtmlAttr(t.nome)}">${t.nome}</option>`).join("");
-      selTipo.value = tipoAtual;
-
-      const selCoord = document.getElementById("editCulCoordenacao");
       const coordAtual = c.coordenacao || "";
-      selCoord.innerHTML = `<option value="">—</option>` + [
-        ...(coordAtual && !coords.some(x => x.nome === coordAtual) ? [{ nome: coordAtual }] : []),
-        ...coords
-      ].map(x => `<option value="${escapeHtmlAttr(x.nome)}">${x.nome}</option>`).join("");
-      selCoord.value = coordAtual;
+
+      sincronizarSelectsEdicaoCulto({
+        tipoAtual,
+        coordAtual,
+        horarioAtual: c.horario || ""
+      });
 
       document.getElementById("editCulData").value = c.data || "";
-      document.getElementById("editCulHorario").value = c.horario || "";
       document.getElementById("editCulLideres").value = c.lideres || "";
       document.getElementById("editCulVisitantes").value = c.visitantes || 0;
       document.getElementById("editCulFichaDecisao").value = c.fichaDecisao || 0;
