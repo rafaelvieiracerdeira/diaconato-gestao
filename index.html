@@ -562,16 +562,104 @@
         </div>
         <div class="p-5 overflow-y-auto space-y-4">
           <div id="modalConteudoCultos" class="hidden space-y-3">
-            <div class="flex justify-end">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-[#5C5D5F]">Montar culto no padrão com traços</span>
               <button type="button" onclick="restaurarCultosPadrao()" class="text-xs text-[#5C5D5F] hover:text-[#163C73] underline">Restaurar lista padrão</button>
             </div>
+
+            <!-- Busca / Filtro de Tipo de Culto + Novo Tipo -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <input type="text" id="novoCultoNome" placeholder="Ex: Culto Especial - Domingo - 19h" class="sm:col-span-2 border border-slate-300 rounded-lg p-2 text-sm" />
-              <div class="flex gap-2">
-                <input type="text" id="novoCultoHorario" placeholder="Horário (ex: 19h)" class="w-full border border-slate-300 rounded-lg p-2 text-sm" />
-                <button type="button" onclick="adicionarTipoCulto()" class="btn-navy font-bold px-4 py-2 rounded-lg text-sm shrink-0">Incluir</button>
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] font-semibold text-[#5C5D5F] mb-1">Buscar ou filtrar Tipo de Culto</label>
+                <input
+                  type="text"
+                  id="buscaTipoCulto"
+                  oninput="filtrarTiposCultoBuilder()"
+                  placeholder="Digite para buscar (ex: Celebração, Shine, Fé)..."
+                  class="w-full border border-slate-300 rounded-lg p-2 text-sm"
+                />
+              </div>
+              <div class="flex items-end">
+                <button
+                  type="button"
+                  onclick="alternarNovoTipoCulto()"
+                  class="w-full bg-[#EEF2F7] hover:bg-[#DCE4F0] text-[#163C73] border border-[#CBD5E1] font-bold px-3 py-2 rounded-lg text-xs"
+                >
+                  + Novo tipo de culto
+                </button>
               </div>
             </div>
+
+            <!-- Caixa opcional para adicionar novo tipo de culto -->
+            <div id="boxNovoTipoCulto" class="hidden bg-[#F8F9FA] border border-slate-200 rounded-xl p-3 space-y-2">
+              <label class="block text-[11px] font-semibold text-[#163C73]">Adicionar novo Tipo de Culto à pré-lista</label>
+              <div class="flex gap-2">
+                <input
+                  type="text"
+                  id="novoTipoCultoInput"
+                  placeholder="Ex: Culto de Casais"
+                  class="flex-1 border border-slate-300 rounded-lg p-2 text-sm bg-white"
+                />
+                <button type="button" onclick="salvarNovoTipoCulto()" class="btn-navy font-bold px-3 py-2 rounded-lg text-xs shrink-0">
+                  Salvar tipo
+                </button>
+              </div>
+            </div>
+
+            <!-- Campos: Tipo de Culto, Dia, Hora -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+              <div class="sm:col-span-5">
+                <label class="block text-[11px] font-semibold text-[#5C5D5F] mb-1">Tipo de Culto</label>
+                <select id="selectTipoCulto" onchange="atualizarPreviaCulto()" class="w-full border border-slate-300 rounded-lg p-2 text-sm bg-white"></select>
+              </div>
+              <div class="sm:col-span-4">
+                <label class="block text-[11px] font-semibold text-[#5C5D5F] mb-1">Dia</label>
+                <select id="selectDiaCulto" onchange="atualizarPreviaCulto()" class="w-full border border-slate-300 rounded-lg p-2 text-sm bg-white">
+                  <option value="Domingo">Domingo</option>
+                  <option value="Segunda">Segunda</option>
+                  <option value="Terça">Terça</option>
+                  <option value="Quarta">Quarta</option>
+                  <option value="Quinta">Quinta</option>
+                  <option value="Sexta">Sexta</option>
+                  <option value="Sábado">Sábado</option>
+                </select>
+              </div>
+              <div class="sm:col-span-3">
+                <label class="block text-[11px] font-semibold text-[#5C5D5F] mb-1">Hora</label>
+                <input
+                  type="text"
+                  id="selectHoraCulto"
+                  list="listaHorasCulto"
+                  value="10h"
+                  oninput="atualizarPreviaCulto()"
+                  placeholder="Ex: 10h ou 19:30h"
+                  class="w-full border border-slate-300 rounded-lg p-2 text-sm bg-white"
+                />
+                <datalist id="listaHorasCulto">
+                  <option value="06h"></option>
+                  <option value="08h"></option>
+                  <option value="09h"></option>
+                  <option value="10h"></option>
+                  <option value="15h"></option>
+                  <option value="17h"></option>
+                  <option value="18h"></option>
+                  <option value="19h"></option>
+                  <option value="19:30h"></option>
+                  <option value="20h"></option>
+                </datalist>
+              </div>
+            </div>
+
+            <!-- Prévia + Incluir -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-[#F4F5F7] border border-slate-200 rounded-xl px-3.5 py-2.5">
+              <div class="text-xs text-[#5C5D5F]">
+                Prévia: <strong id="previaCultoFormatado" class="text-[#163C73]">Culto de Celebração - Domingo - 10h</strong>
+              </div>
+              <button type="button" onclick="adicionarTipoCulto()" class="btn-navy font-bold px-4 py-2 rounded-lg text-sm shrink-0">
+                Incluir
+              </button>
+            </div>
+
             <div id="listaCultosChips" class="flex flex-wrap gap-2 pt-1"></div>
           </div>
           <div id="modalConteudoCoordenadores" class="hidden space-y-3">
@@ -729,6 +817,16 @@
       "Manu", "Ceiça", "Larissa", "Marcela", "Rangel"
     ];
 
+    const TIPOS_CULTO_PRE_LISTA = [
+      "Culto de Celebração",
+      "Culto Fé",
+      "Culto Shine",
+      "Culto Hero",
+      "Culto Rocket",
+      "Culto Legacy",
+      "Culto Milagres"
+    ];
+
     const CULTOS_PADRAO = [
       { nome: "Culto de Celebração - Domingo - 10h", horario: "10h" },
       { nome: "Culto de Celebração - Domingo - 15h", horario: "15h" },
@@ -767,6 +865,7 @@
     let materiais = {};
     let coordenadores = {};
     let tiposCulto = {};
+    let tiposCultoCustom = {};
 
     let chartEvolucaoInstance = null;
     let chartPorTipoInstance = null;
@@ -776,6 +875,10 @@
     db.ref("escalas").on("value", snap => { escalas = snap.val() || {}; renderAll(); });
     db.ref("cultos").on("value", snap => { cultos = snap.val() || {}; renderAll(); });
     db.ref("materiais").on("value", snap => { materiais = snap.val() || {}; renderAll(); });
+    db.ref("tipos_culto_catalogo").on("value", snap => {
+      tiposCultoCustom = snap.val() || {};
+      filtrarTiposCultoBuilder();
+    });
     db.ref("coordenadores").on("value", snap => {
       const val = snap.val();
       if (!val && canEdit && !coordenadoresSemeadas) {
@@ -927,13 +1030,19 @@
       const isCulto = tipo === "cultos";
       document.getElementById("modalGerenciarTitulo").textContent = isCulto ? "Gerenciar Cultos" : "Gerenciar Coordenação";
       document.getElementById("modalGerenciarSub").textContent = canDelete
-        ? (isCulto ? "Inclua novos cultos com horário ou remova itens da lista." : "Inclua duplas/nomes ou remova coordenações da lista.")
+        ? (isCulto ? "Monte no padrão Tipo - Dia - Hora ou remova itens da lista." : "Inclua duplas/nomes ou remova coordenações da lista.")
         : "Você pode incluir novos itens (exclusão restrita ao Admin).";
       document.getElementById("modalConteudoCultos").classList.toggle("hidden", !isCulto);
       document.getElementById("modalConteudoCoordenadores").classList.toggle("hidden", isCulto);
       document.getElementById("modalGerenciar").classList.remove("hidden");
-      if (isCulto) { renderTiposCulto(); document.getElementById("novoCultoNome")?.focus(); }
-      else { renderCoordenadores(); document.getElementById("novoCoordenadorNome")?.focus(); }
+      if (isCulto) {
+        renderTiposCulto();
+        filtrarTiposCultoBuilder();
+        document.getElementById("buscaTipoCulto")?.focus();
+      } else {
+        renderCoordenadores();
+        document.getElementById("novoCoordenadorNome")?.focus();
+      }
     }
 
     function fecharModalGerenciar() {
@@ -1241,6 +1350,76 @@
 
     function extrairHorarioDoNome(nome) { const match = String(nome || "").match(/(\d{1,2}(?::\d{2})?h)/i); return match ? match[1] : ""; }
 
+    function obterCatalogoTiposCulto() {
+      const extras = Object.values(tiposCultoCustom || {})
+        .map(v => (typeof v === "string" ? v : v?.nome || ""))
+        .filter(Boolean);
+      return Array.from(new Set([...TIPOS_CULTO_PRE_LISTA, ...extras]))
+        .sort((a, b) => a.localeCompare(b, "pt-BR"));
+    }
+
+    function normalizarHoraCulto(valor) {
+      const raw = String(valor || "").trim().toLowerCase().replace(/\s+/g, "");
+      if (!raw) return "10h";
+      if (/^\d{1,2}(:\d{2})?h$/.test(raw)) return raw;
+      if (/^\d{1,2}:\d{2}$/.test(raw)) return `${raw}h`;
+      if (/^\d{1,2}$/.test(raw)) return `${raw}h`;
+      return raw;
+    }
+
+    function montarNomeCultoPadrao() {
+      const tipo = (document.getElementById("selectTipoCulto")?.value || "").trim() || "Culto de Celebração";
+      const dia = (document.getElementById("selectDiaCulto")?.value || "").trim() || "Domingo";
+      const hora = normalizarHoraCulto(document.getElementById("selectHoraCulto")?.value);
+      return { nome: `${tipo} - ${dia} - ${hora}`, horario: hora };
+    }
+
+    function atualizarPreviaCulto() {
+      const el = document.getElementById("previaCultoFormatado");
+      if (el) el.textContent = montarNomeCultoPadrao().nome;
+    }
+
+    function alternarNovoTipoCulto() {
+      const box = document.getElementById("boxNovoTipoCulto");
+      if (!box) return;
+      box.classList.toggle("hidden");
+      if (!box.classList.contains("hidden")) {
+        document.getElementById("novoTipoCultoInput")?.focus();
+      }
+    }
+
+    function salvarNovoTipoCulto() {
+      if (!canEdit) return alert("Seu perfil não tem permissão para incluir tipos de culto.");
+      const input = document.getElementById("novoTipoCultoInput");
+      const nome = (input?.value || "").trim();
+      if (!nome) return;
+      const jaExiste = obterCatalogoTiposCulto().some(t => t.toLowerCase() === nome.toLowerCase());
+      if (!jaExiste) {
+        db.ref("tipos_culto_catalogo").push({ nome });
+      }
+      input.value = "";
+      document.getElementById("boxNovoTipoCulto")?.classList.add("hidden");
+      const busca = document.getElementById("buscaTipoCulto");
+      if (busca) busca.value = "";
+      filtrarTiposCultoBuilder(nome);
+    }
+
+    function filtrarTiposCultoBuilder(selecionarNome = null) {
+      const sel = document.getElementById("selectTipoCulto");
+      if (!sel) return;
+      const termo = (document.getElementById("buscaTipoCulto")?.value || "").trim().toLowerCase();
+      const atual = selecionarNome || sel.value;
+      const catalogo = obterCatalogoTiposCulto();
+      const filtrados = termo
+        ? catalogo.filter(t => t.toLowerCase().includes(termo))
+        : catalogo;
+
+      const listaFinal = filtrados.length ? filtrados : catalogo;
+      sel.innerHTML = listaFinal.map(t => `<option value="${escapeHtmlAttr(t)}">${t}</option>`).join("");
+      if (atual && listaFinal.includes(atual)) sel.value = atual;
+      atualizarPreviaCulto();
+    }
+
     function obterListaTiposCulto() {
       const entries = Object.entries(tiposCulto || {});
       if (entries.length > 0) return entries.map(([id, item]) => typeof item === "string" ? { id, nome: item, horario: extrairHorarioDoNome(item) } : { id, nome: item.nome || "", horario: item.horario || extrairHorarioDoNome(item.nome) });
@@ -1249,11 +1428,7 @@
 
     function adicionarTipoCulto() {
       if (!canEdit) return alert("Seu perfil não tem permissão para incluir cultos.");
-      const nomeInput = document.getElementById("novoCultoNome");
-      const horaInput = document.getElementById("novoCultoHorario");
-      const nome = (nomeInput?.value || "").trim();
-      if (!nome) return;
-      const horario = (horaInput?.value || "").trim() || extrairHorarioDoNome(nome);
+      const { nome, horario } = montarNomeCultoPadrao();
       if (obterListaTiposCulto().some(c => c.nome.toLowerCase() === nome.toLowerCase())) return alert("Esse culto já está na lista.");
       const payload = { nome, horario };
       if (Object.keys(tiposCulto).length === 0) {
@@ -1261,8 +1436,7 @@
         CULTOS_PADRAO.forEach((item, i) => { updates[`culto_${String(i + 1).padStart(2, "0")}`] = item; });
         db.ref("tipos_culto").set(updates).then(() => db.ref("tipos_culto").push(payload));
       } else db.ref("tipos_culto").push(payload);
-      nomeInput.value = ""; horaInput.value = "";
-      if (origemModalGerenciar === "culto" && rascunhoCultoEdicao) { rascunhoCultoEdicao.tipoAtual = nome; if (horario) rascunhoCultoEdicao.horarioAtual = horario; }
+      if (origemModalGerenciar === "culto" && rascunhoCultoEdicao) { rascunhoCultoEdicao.tipoAtual = nome; rascunhoCultoEdicao.horarioAtual = horario; }
       setTimeout(() => { const sel = document.getElementById("culTipo"); if (sel) sel.value = nome; atualizarHorarioCulto(); sincronizarSelectsEdicaoCulto(rascunhoCultoEdicao); }, 150);
     }
 
