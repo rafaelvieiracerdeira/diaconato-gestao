@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Diaconato Lagoinha - Gestão</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <!-- Firebase SDK (Compat) -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -128,7 +129,7 @@
       <section id="tab-dashboard" class="tab-content space-y-6">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 border-t-4 border-t-[#163C73]">
-            <p class="text-xs font-semibold text-[#5C5D5F] uppercase">Total de Voluntários</p>
+            <p class="text-xs font-semibold text-[#5C5D5F] uppercase">Total de Voluntários (Cadastro)</p>
             <p id="kpiVoluntarios" class="text-3xl font-bold text-[#163C73] mt-1">0</p>
           </div>
           <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 border-t-4 border-t-[#5C5D5F]">
@@ -142,6 +143,77 @@
           <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 border-t-4 border-t-[#26292B]">
             <p class="text-xs font-semibold text-[#5C5D5F] uppercase">Itens de Material</p>
             <p id="kpiMateriais" class="text-3xl font-bold text-[#26292B] mt-1">0</p>
+          </div>
+        </div>
+
+        <!-- PAINEL DE GRÁFICOS E FILTROS DOS CULTOS -->
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-5">
+          <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-slate-200 pb-4">
+            <div>
+              <h2 class="text-base font-bold text-[#163C73]">Indicadores dos Resumos de Culto</h2>
+              <p class="text-xs text-[#5C5D5F]">Filtre por período e tipo de culto para atualizar KPIs e gráficos</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 w-full lg:w-auto">
+              <div>
+                <label class="block text-[11px] font-semibold text-[#5C5D5F] mb-1">Data inicial</label>
+                <input type="date" id="dashFiltroDataInicio" onchange="renderDashboardCultos()" class="w-full border border-slate-300 rounded-lg p-2 text-xs bg-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-[#5C5D5F] mb-1">Data final</label>
+                <input type="date" id="dashFiltroDataFim" onchange="renderDashboardCultos()" class="w-full border border-slate-300 rounded-lg p-2 text-xs bg-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-[#5C5D5F] mb-1">Culto</label>
+                <select id="dashFiltroCulto" onchange="renderDashboardCultos()" class="w-full border border-slate-300 rounded-lg p-2 text-xs bg-white">
+                  <option value="">Todos os cultos</option>
+                </select>
+              </div>
+              <div class="flex items-end">
+                <button type="button" onclick="limparFiltrosDashboard()" class="w-full bg-[#E9ECEF] hover:bg-[#DEE2E6] text-[#26292B] text-xs font-bold px-3 py-2 rounded-lg transition">
+                  Limpar Filtros
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPIs Filtrados dos Cultos -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="bg-[#F4F5F7] rounded-lg p-3.5 border border-slate-200">
+              <p class="text-[11px] font-semibold text-[#5C5D5F] uppercase">Público Total (Período)</p>
+              <p id="kpiCulPublico" class="text-2xl font-bold text-[#163C73] mt-0.5">0</p>
+              <p id="kpiCulMediaPublico" class="text-[11px] text-[#5C5D5F]">Média: 0 por culto</p>
+            </div>
+            <div class="bg-[#F4F5F7] rounded-lg p-3.5 border border-slate-200">
+              <p class="text-[11px] font-semibold text-[#5C5D5F] uppercase">Visitantes</p>
+              <p id="kpiCulVisitantes" class="text-2xl font-bold text-[#2B5B9E] mt-0.5">0</p>
+              <p id="kpiCulDecisoes" class="text-[11px] text-[#5C5D5F]">Decisões: 0</p>
+            </div>
+            <div class="bg-[#F4F5F7] rounded-lg p-3.5 border border-slate-200">
+              <p class="text-[11px] font-semibold text-[#5C5D5F] uppercase">Total de Voluntários</p>
+              <p id="kpiCulVoluntarios" class="text-2xl font-bold text-[#0F2A52] mt-0.5">0</p>
+              <p id="kpiCulMediaVol" class="text-[11px] text-[#5C5D5F]">Média: 0 por culto</p>
+            </div>
+            <div class="bg-[#F4F5F7] rounded-lg p-3.5 border border-slate-200">
+              <p class="text-[11px] font-semibold text-[#5C5D5F] uppercase">Cultos no Filtro</p>
+              <p id="kpiCulQtd" class="text-2xl font-bold text-[#26292B] mt-0.5">0</p>
+              <p id="kpiCulKids" class="text-[11px] text-[#5C5D5F]">Total Kids: 0</p>
+            </div>
+          </div>
+
+          <!-- Gráficos -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2">
+            <div class="border border-slate-200 rounded-xl p-4 bg-white">
+              <h3 class="text-xs font-bold uppercase text-[#163C73] mb-3">Evolução por Culto (Público, Voluntários e Visitantes)</h3>
+              <div class="relative h-64">
+                <canvas id="chartEvolucaoCultos"></canvas>
+              </div>
+            </div>
+            <div class="border border-slate-200 rounded-xl p-4 bg-white">
+              <h3 class="text-xs font-bold uppercase text-[#163C73] mb-3">Totais por Tipo de Culto</h3>
+              <div class="relative h-64">
+                <canvas id="chartPorTipoCulto"></canvas>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -728,6 +800,9 @@
     let coordenadores = {};
     let tiposCulto = {};
 
+    let chartEvolucaoInstance = null;
+    let chartPorTipoInstance = null;
+
     db.ref("usuarios").on("value", snap => { usuarios = snap.val() || {}; renderAll(); });
     db.ref("voluntarios").on("value", snap => { voluntarios = snap.val() || {}; renderAll(); });
     db.ref("escalas").on("value", snap => { escalas = snap.val() || {}; renderAll(); });
@@ -839,6 +914,7 @@
         btn.classList.toggle("border-transparent", !active);
         btn.classList.toggle("text-[#5C5D5F]", !active);
       });
+      if (tabName === "dashboard") renderDashboardCultos();
     }
 
     function abrirModalGerenciar(tipo, origem = null) {
@@ -956,6 +1032,134 @@
 
     function escapeAttr(str) { return String(str || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'"); }
     function escapeHtmlAttr(str) { return String(str || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;"); }
+
+    // ==========================================
+    // 3B. DASHBOARD: FILTROS E GRÁFICOS
+    // ==========================================
+    function limparFiltrosDashboard() {
+      const ini = document.getElementById("dashFiltroDataInicio");
+      const fim = document.getElementById("dashFiltroDataFim");
+      const sel = document.getElementById("dashFiltroCulto");
+      if (ini) ini.value = "";
+      if (fim) fim.value = "";
+      if (sel) sel.value = "";
+      renderDashboardCultos();
+    }
+
+    function atualizarSelectFiltroCultoDashboard() {
+      const sel = document.getElementById("dashFiltroCulto");
+      if (!sel) return;
+      const atual = sel.value;
+      const nomesDosRegistros = Object.values(cultos).map(c => c.tipoCulto || c.nome || "").filter(Boolean);
+      const nomesDaLista = obterListaTiposCulto().map(t => t.nome).filter(Boolean);
+      const unicos = Array.from(new Set([...nomesDaLista, ...nomesDosRegistros])).sort((a, b) => a.localeCompare(b, "pt-BR"));
+      sel.innerHTML = `<option value="">Todos os cultos</option>` +
+        unicos.map(nome => `<option value="${escapeHtmlAttr(nome)}">${nome}</option>`).join("");
+      if (atual && unicos.includes(atual)) sel.value = atual;
+    }
+
+    function renderDashboardCultos() {
+      if (typeof Chart === "undefined") return;
+      const dataIni = document.getElementById("dashFiltroDataInicio")?.value || "";
+      const dataFim = document.getElementById("dashFiltroDataFim")?.value || "";
+      const cultoFiltro = document.getElementById("dashFiltroCulto")?.value || "";
+
+      const filtrados = Object.values(cultos)
+        .filter(c => {
+          const d = c.data || "";
+          const nome = c.tipoCulto || c.nome || "";
+          if (dataIni && d < dataIni) return false;
+          if (dataFim && d > dataFim) return false;
+          if (cultoFiltro && nome !== cultoFiltro) return false;
+          return true;
+        })
+        .sort((a, b) => (a.data || "").localeCompare(b.data || ""));
+
+      let somaPublico = 0, somaVisitantes = 0, somaVol = 0, somaKids = 0, somaDecisoes = 0;
+      const labelsEvolucao = [];
+      const seriePublico = [];
+      const serieVol = [];
+      const serieVisitantes = [];
+      const porTipo = {};
+
+      filtrados.forEach(c => {
+        const t = calcularTotaisCultoRegistro(c);
+        const vis = c.visitantes || 0;
+        const dec = c.fichaDecisao || 0;
+        const nomeTipo = c.tipoCulto || c.nome || "Culto";
+
+        somaPublico += t.publicoTotal;
+        somaVisitantes += vis;
+        somaVol += t.totalVol;
+        somaKids += t.totalKids;
+        somaDecisoes += dec;
+
+        labelsEvolucao.push(`${formatarData(c.data)} (${nomeTipo.split(" - ")[0]})`);
+        seriePublico.push(t.publicoTotal);
+        serieVol.push(t.totalVol);
+        serieVisitantes.push(vis);
+
+        if (!porTipo[nomeTipo]) porTipo[nomeTipo] = { publico: 0, vol: 0, visitantes: 0 };
+        porTipo[nomeTipo].publico += t.publicoTotal;
+        porTipo[nomeTipo].vol += t.totalVol;
+        porTipo[nomeTipo].visitantes += vis;
+      });
+
+      const qtd = filtrados.length;
+      document.getElementById("kpiCulPublico").textContent = somaPublico;
+      document.getElementById("kpiCulMediaPublico").textContent = `Média: ${qtd ? (somaPublico / qtd).toFixed(1) : 0} por culto`;
+      document.getElementById("kpiCulVisitantes").textContent = somaVisitantes;
+      document.getElementById("kpiCulDecisoes").textContent = `Decisões: ${somaDecisoes}`;
+      document.getElementById("kpiCulVoluntarios").textContent = somaVol;
+      document.getElementById("kpiCulMediaVol").textContent = `Média: ${qtd ? (somaVol / qtd).toFixed(1) : 0} por culto`;
+      document.getElementById("kpiCulQtd").textContent = qtd;
+      document.getElementById("kpiCulKids").textContent = `Total Kids: ${somaKids}`;
+
+      const ctxEvo = document.getElementById("chartEvolucaoCultos");
+      if (ctxEvo) {
+        if (chartEvolucaoInstance) chartEvolucaoInstance.destroy();
+        chartEvolucaoInstance = new Chart(ctxEvo, {
+          type: "line",
+          data: {
+            labels: labelsEvolucao,
+            datasets: [
+              { label: "Público Total", data: seriePublico, borderColor: "#163C73", backgroundColor: "#163C7322", tension: 0.3, fill: true },
+              { label: "Voluntários", data: serieVol, borderColor: "#0F2A52", backgroundColor: "transparent", tension: 0.3, borderDash: [4, 4] },
+              { label: "Visitantes", data: serieVisitantes, borderColor: "#2B5B9E", backgroundColor: "transparent", tension: 0.3 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } } },
+            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+          }
+        });
+      }
+
+      const ctxTipo = document.getElementById("chartPorTipoCulto");
+      if (ctxTipo) {
+        if (chartPorTipoInstance) chartPorTipoInstance.destroy();
+        const tiposLabels = Object.keys(porTipo);
+        chartPorTipoInstance = new Chart(ctxTipo, {
+          type: "bar",
+          data: {
+            labels: tiposLabels.map(l => l.length > 22 ? l.slice(0, 22) + "…" : l),
+            datasets: [
+              { label: "Público Total", data: tiposLabels.map(k => porTipo[k].publico), backgroundColor: "#163C73" },
+              { label: "Voluntários", data: tiposLabels.map(k => porTipo[k].vol), backgroundColor: "#5C5D5F" },
+              { label: "Visitantes", data: tiposLabels.map(k => porTipo[k].visitantes), backgroundColor: "#2B5B9E" }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } } },
+            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+          }
+        });
+      }
+    }
 
     // ==========================================
     // 4. COORDENAÇÃO E TIPOS DE CULTO
@@ -1108,6 +1312,7 @@
       }
       renderSelectsEscala();
       sincronizarSelectsEdicaoCulto(rascunhoCultoEdicao);
+      atualizarSelectFiltroCultoDashboard();
     }
 
     // ==========================================
@@ -1933,6 +2138,8 @@ ${e.obs ? `\nℹ️ *Obs:* ${e.obs}` : ""}`;
       renderTiposCulto();
       renderCoordenadores();
       atualizarBarraSelecaoVoluntarios();
+      atualizarSelectFiltroCultoDashboard();
+      renderDashboardCultos();
     }
   </script>
 </body>
