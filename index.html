@@ -1218,6 +1218,14 @@
       return { totalVol, totalPilares, hallFundo, totalKids, totalGalerias, totalAdultos, publicoTotal };
     }
 
+    function dataHojeLocalISO() {
+      const hoje = new Date();
+      const ano = hoje.getFullYear();
+      const mes = String(hoje.getMonth() + 1).padStart(2, "0");
+      const dia = String(hoje.getDate()).padStart(2, "0");
+      return `${ano}-${mes}-${dia}`;
+    }
+
     function parseDataImportacao(valor) {
       const limpo = String(valor || "").trim().split(" ")[0];
       if (/^\d{4}-\d{2}-\d{2}$/.test(limpo)) return limpo;
@@ -1225,7 +1233,7 @@
         const [d, m, a] = limpo.split("/");
         return `${a}-${m.padStart(2, "0")}-${d.padStart(2, "0")}`;
       }
-      return new Date().toISOString().slice(0, 10);
+      return dataHojeLocalISO();
     }
 
     function formatarData(dataStr) {
@@ -1953,7 +1961,7 @@
     document.querySelectorAll(".cul-calc").forEach(inp => inp.addEventListener("input", calcularTotaisCultoForm));
 
     (function definirDataHojeCulto() {
-      const hoje = new Date().toISOString().slice(0, 10);
+      const hoje = dataHojeLocalISO();
       const elCul = document.getElementById("culData"); const elEsc = document.getElementById("escData");
       if (elCul && !elCul.value) elCul.value = hoje; if (elEsc && !elEsc.value) elEsc.value = hoje;
       renderTiposCulto(); renderCoordenadores(); calcularTotaisCultoForm();
@@ -1973,7 +1981,7 @@
         carros: numVal("culCarros"), motos: numVal("culMotos"), publicoTotal: t.publicoTotal, resumo: document.getElementById("culResumo").value.trim(),
         ...montarAuditoria()
       });
-      e.target.reset(); document.getElementById("culData").value = new Date().toISOString().slice(0, 10); document.getElementById("culLideres").value = "Rafael e Kelly Cerdeira"; renderTiposCulto(); renderCoordenadores(); calcularTotaisCultoForm();
+      e.target.reset(); document.getElementById("culData").value = dataHojeLocalISO(); document.getElementById("culLideres").value = "Rafael e Kelly Cerdeira"; renderTiposCulto(); renderCoordenadores(); calcularTotaisCultoForm();
     });
 
     document.getElementById("formMaterial").addEventListener("submit", e => {
