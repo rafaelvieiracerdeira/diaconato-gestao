@@ -131,7 +131,7 @@
             <p id="kpiAniv" class="text-3xl font-bold text-[#2B5B9E] mt-1">0</p>
           </div>
           <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 border-t-4 border-t-[#26292B]">
-            <p class="text-xs font-semibold text-[#5C5D5F] uppercase">Itens de Material</p>
+            <p class="text-xs font-semibold text-[#5C5D5F] uppercase">Relatórios de Material</p>
             <p id="kpiMateriais" class="text-3xl font-bold text-[#26292B] mt-1">0</p>
           </div>
         </div>
@@ -502,28 +502,80 @@
         </div>
       </section>
 
-      <!-- ABA 5: MATERIAIS -->
+      <!-- ABA 5: MATERIAIS (RELATÓRIO MATERIAL DIACONATO) -->
       <section id="tab-materiais" class="tab-content hidden space-y-6">
         <div class="editor-only hidden bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-          <h2 class="text-lg font-bold text-[#163C73] mb-4">Cadastrar / Atualizar Material</h2>
-          <form id="formMaterial" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <input type="text" id="matNome" placeholder="Ex: Copo descartável 200ml" required class="border border-slate-300 rounded-lg p-2.5 text-sm" />
-            <input type="number" id="matQtd" placeholder="Quantidade atual" min="0" required class="border border-slate-300 rounded-lg p-2.5 text-sm" />
-            <input type="text" id="matStatus" placeholder="Ex: OK / Comprar em breve" class="border border-slate-300 rounded-lg p-2.5 text-sm" />
-            <div class="sm:col-span-3 flex justify-end">
-              <button type="submit" class="btn-navy font-semibold px-5 py-2.5 rounded-lg text-sm">Salvar Material</button>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-lg font-bold text-[#163C73]">Relatório Material Diaconato</h2>
+              <p class="text-xs text-[#5C5D5F]">Preencha os itens e envie no WhatsApp no formato padrão</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="enviarFormularioMaterialWhatsApp()" class="bg-[#163C73] hover:bg-[#0F2A52] text-white text-xs font-bold px-4 py-2 rounded-lg">
+                Enviar no WhatsApp
+              </button>
+              <button type="button" onclick="copiarFormularioMaterialWhatsApp()" class="bg-[#EEF2F7] hover:bg-[#DCE4F0] text-[#163C73] text-xs font-bold px-3.5 py-2 rounded-lg">
+                Copiar Texto
+              </button>
+            </div>
+          </div>
+
+          <form id="formMaterialRelatorio" class="space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Data *</label>
+                <input type="date" id="matData" required class="mat-calc w-full border border-slate-300 rounded-lg p-2.5 text-sm" />
+              </div>
+              <div>
+                <div class="flex justify-between items-center mb-1">
+                  <label class="block text-xs font-semibold text-[#5C5D5F]">Culto *</label>
+                  <button type="button" onclick="abrirModalGerenciar('cultos')" class="text-[11px] font-bold text-[#163C73] hover:underline">
+                    Gerenciar
+                  </button>
+                </div>
+                <select id="matCulto" required class="mat-calc w-full border border-slate-300 rounded-lg p-2.5 text-sm bg-white"></select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-3 border-t border-slate-200">
+              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Canetas</label><input type="number" id="matCanetas" min="0" placeholder="0" class="mat-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Ficha de visitantes Diaconato</label><input type="number" id="matFichasVisitantes" min="0" placeholder="0" class="mat-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Salvas</label><input type="number" id="matSalvas" min="0" placeholder="0" class="mat-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Placas Ofertas</label><input type="number" id="matPlacasOfertas" min="0" placeholder="0" class="mat-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Maquininhas</label><input type="number" id="matMaquininhas" min="0" placeholder="0" class="mat-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Carregador Maquininhas</label><input type="number" id="matCarregadorMaquininhas" min="0" placeholder="0" class="mat-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Caneca Lagoinha Branca</label><input type="number" id="matCanecaBranca" min="0" placeholder="0" class="mat-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Caneca Shine</label><input type="number" id="matCanecaShine" min="0" placeholder="0" class="mat-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Caneca Rocket</label><input type="number" id="matCanecaRocket" min="0" placeholder="0" class="mat-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Taça Shine</label><input type="number" id="matTacaShine" min="0" placeholder="0" class="mat-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Crachás Diaconato</label><input type="number" id="matCrachas" min="0" placeholder="0" class="mat-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Rádios</label><input type="number" id="matRadios" min="0" placeholder="0" class="mat-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Carregador dos Rádios</label><input type="number" id="matCarregadorRadios" min="0" placeholder="0" class="mat-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Fones de Ouvido dos Rádios</label><input type="number" id="matFonesRadios" min="0" placeholder="0" class="mat-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+            </div>
+
+            <div class="flex flex-wrap justify-between items-center gap-3 pt-3 border-t border-slate-200">
+              <span id="matFormStatus" class="text-xs text-[#5C5D5F]"></span>
+              <div class="flex gap-2">
+                <button type="button" onclick="limparFormularioMaterial()" class="bg-[#E9ECEF] hover:bg-[#DEE2E6] text-[#26292B] font-semibold px-4 py-2.5 rounded-lg text-sm">
+                  Limpar
+                </button>
+                <button type="submit" class="btn-navy font-semibold px-5 py-2.5 rounded-lg text-sm">
+                  Salvar Relatório
+                </button>
+              </div>
             </div>
           </form>
         </div>
 
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
           <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
-            <h2 class="text-lg font-bold text-[#163C73]">Resumo de Materiais do Diaconato</h2>
-            <button onclick="enviarMateriaisWhatsApp()" class="bg-[#163C73] hover:bg-[#0F2A52] text-white text-xs font-bold px-4 py-2 rounded-lg">
-              Enviar Estoque no WhatsApp
+            <h2 class="text-lg font-bold text-[#163C73]">Relatórios de Materiais Registrados</h2>
+            <button type="button" onclick="enviarUltimoMaterialWhatsApp()" class="bg-[#163C73] hover:bg-[#0F2A52] text-white text-xs font-bold px-4 py-2 rounded-lg">
+              Enviar Último no WhatsApp
             </button>
           </div>
-          <div id="listaMateriais" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          <div id="listaMateriais" class="space-y-4"></div>
         </div>
       </section>
 
@@ -611,7 +663,7 @@
                 <input
                   type="text"
                   id="novoTipoCultoInput"
-                  placeholder="Ex: Culto de Casais"
+                  placeholder="Ex: Conferência Profética"
                   class="flex-1 border border-slate-300 rounded-lg p-2 text-sm bg-white"
                 />
                 <button type="button" onclick="salvarNovoTipoCulto()" class="btn-navy font-bold px-3 py-2 rounded-lg text-xs shrink-0">
@@ -645,7 +697,7 @@
                   list="listaHorasCulto"
                   value="10h"
                   oninput="atualizarPreviaCulto()"
-                  placeholder="Ex: 10h ou 19:30h"
+                  placeholder="Ex: 10h ou 19h30"
                   class="w-full border border-slate-300 rounded-lg p-2 text-sm bg-white"
                 />
                 <datalist id="listaHorasCulto">
@@ -657,6 +709,7 @@
                   <option value="17h"></option>
                   <option value="18h"></option>
                   <option value="19h"></option>
+                  <option value="19h30"></option>
                   <option value="19:30h"></option>
                   <option value="20h"></option>
                 </datalist>
@@ -842,6 +895,44 @@
         </div>
       </div>
     </div>
+
+    <div id="modalMaterial" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4 z-50" onclick="fecharModalMaterialBackdrop(event)">
+      <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-[#F8F9FA]">
+          <div>
+            <h3 class="text-base font-bold text-[#163C73]">Editar Relatório de Material</h3>
+            <p class="text-xs text-[#5C5D5F]">Atualize as quantidades e salve no Firebase</p>
+          </div>
+          <button type="button" onclick="fecharModalMaterial()" class="text-[#5C5D5F] hover:text-[#26292B] text-xl font-bold leading-none px-2" aria-label="Fechar">×</button>
+        </div>
+        <div class="p-5 overflow-y-auto space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Data</label><input type="date" id="editMatData" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Culto</label><select id="editMatCulto" class="w-full border border-slate-300 rounded-lg p-2 text-sm bg-white"></select></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-slate-200">
+            <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Canetas</label><input type="number" id="editMatCanetas" min="0" placeholder="0" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Ficha de visitantes Diaconato</label><input type="number" id="editMatFichasVisitantes" min="0" placeholder="0" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Salvas</label><input type="number" id="editMatSalvas" min="0" placeholder="0" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Placas Ofertas</label><input type="number" id="editMatPlacasOfertas" min="0" placeholder="0" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Maquininhas</label><input type="number" id="editMatMaquininhas" min="0" placeholder="0" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Carregador Maquininhas</label><input type="number" id="editMatCarregadorMaquininhas" min="0" placeholder="0" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Caneca Lagoinha Branca</label><input type="number" id="editMatCanecaBranca" min="0" placeholder="0" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Caneca Shine</label><input type="number" id="editMatCanecaShine" min="0" placeholder="0" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Caneca Rocket</label><input type="number" id="editMatCanecaRocket" min="0" placeholder="0" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Taça Shine</label><input type="number" id="editMatTacaShine" min="0" placeholder="0" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Crachás Diaconato</label><input type="number" id="editMatCrachas" min="0" placeholder="0" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Rádios</label><input type="number" id="editMatRadios" min="0" placeholder="0" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Carregador dos Rádios</label><input type="number" id="editMatCarregadorRadios" min="0" placeholder="0" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Fones de Ouvido dos Rádios</label><input type="number" id="editMatFonesRadios" min="0" placeholder="0" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+          </div>
+        </div>
+        <div class="px-5 py-3 border-t border-slate-200 bg-[#F8F9FA] flex justify-end gap-2">
+          <button type="button" onclick="fecharModalMaterial()" class="bg-[#E9ECEF] text-[#26292B] text-xs font-bold px-4 py-2 rounded-lg">Cancelar</button>
+          <button type="button" onclick="salvarEdicaoMaterial()" class="btn-navy text-xs font-bold px-4 py-2 rounded-lg">Salvar Alterações</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -876,6 +967,7 @@
 
     const TIPOS_CULTO_PRE_LISTA = [
       "Culto de Celebração",
+      "Conferência Profética",
       "Culto Fé",
       "Culto Shine",
       "Culto Hero",
@@ -893,7 +985,25 @@
       { nome: "Culto Hero - Quinta - 19:30h", horario: "19:30h" },
       { nome: "Culto Rocket - Sábado - 17h", horario: "17h" },
       { nome: "Culto Legacy - Sábado - 19:30h", horario: "19:30h" },
-      { nome: "Culto Milagres - Sábado - 06h", horario: "06h" }
+      { nome: "Culto Milagres - Sábado - 06h", horario: "06h" },
+      { nome: "Conferência Profética - Sexta - 19h30", horario: "19h30" }
+    ];
+
+    const CAMPOS_MATERIAL = [
+      { key: "canetas", inputId: "matCanetas", editId: "editMatCanetas", label: "Canetas" },
+      { key: "fichasVisitantes", inputId: "matFichasVisitantes", editId: "editMatFichasVisitantes", label: "Ficha de visitantes Diaconato" },
+      { key: "salvas", inputId: "matSalvas", editId: "editMatSalvas", label: "Salvas" },
+      { key: "placasOfertas", inputId: "matPlacasOfertas", editId: "editMatPlacasOfertas", label: "Placas Ofertas" },
+      { key: "maquininhas", inputId: "matMaquininhas", editId: "editMatMaquininhas", label: "Maquininhas" },
+      { key: "carregadorMaquininhas", inputId: "matCarregadorMaquininhas", editId: "editMatCarregadorMaquininhas", label: "Carregador Maquininhas" },
+      { key: "canecaBranca", inputId: "matCanecaBranca", editId: "editMatCanecaBranca", label: "Caneca Lagoinha Branca" },
+      { key: "canecaShine", inputId: "matCanecaShine", editId: "editMatCanecaShine", label: "Caneca Shine" },
+      { key: "canecaRocket", inputId: "matCanecaRocket", editId: "editMatCanecaRocket", label: "Caneca Rocket" },
+      { key: "tacaShine", inputId: "matTacaShine", editId: "editMatTacaShine", label: "Taça Shine" },
+      { key: "crachas", inputId: "matCrachas", editId: "editMatCrachas", label: "Crachás Diaconato" },
+      { key: "radios", inputId: "matRadios", editId: "editMatRadios", label: "Rádios" },
+      { key: "carregadorRadios", inputId: "matCarregadorRadios", editId: "editMatCarregadorRadios", label: "Carregador dos Rádios" },
+      { key: "fonesRadios", inputId: "matFonesRadios", editId: "editMatFonesRadios", label: "Fones de Ouvido dos Rádios" }
     ];
 
     let currentUser = null;
@@ -909,6 +1019,7 @@
     let escalaModalId = null;
     let cultoModalId = null;
     let voluntarioModalId = null;
+    let materialModalId = null;
     let rascunhoCultoEdicao = null;
     let rascunhoFaltasEscala = {};
     let voluntariosSelecionados = new Set();
@@ -921,7 +1032,7 @@
     let voluntarios = {};
     let escalas = {};
     let cultos = {};
-    let materiais = {};
+    let relatoriosMateriais = {};
     let coordenadores = {};
     let tiposCulto = {};
     let tiposCultoCustom = {};
@@ -933,7 +1044,7 @@
     db.ref("voluntarios").on("value", snap => { voluntarios = snap.val() || {}; renderAll(); });
     db.ref("escalas").on("value", snap => { escalas = snap.val() || {}; renderAll(); });
     db.ref("cultos").on("value", snap => { cultos = snap.val() || {}; renderAll(); });
-    db.ref("materiais").on("value", snap => { materiais = snap.val() || {}; renderAll(); });
+    db.ref("relatorios_materiais").on("value", snap => { relatoriosMateriais = snap.val() || {}; renderAll(); });
     db.ref("tipos_culto_catalogo").on("value", snap => {
       tiposCultoCustom = snap.val() || {};
       filtrarTiposCultoBuilder();
@@ -1007,6 +1118,7 @@
         fecharModalEscala();
         fecharModalCulto();
         fecharModalVoluntario();
+        fecharModalMaterial();
       }
 
       if (user) {
@@ -1087,21 +1199,9 @@
       if (tabName === "dashboard") renderDashboardCultos();
     }
 
-    function verMaisCultos() {
-      limiteCultosVisiveis += 10;
-      renderAll();
-    }
-
-    function mostrarTodosCultos() {
-      limiteCultosVisiveis = Infinity;
-      renderAll();
-    }
-
-    function recolherCultos() {
-      limiteCultosVisiveis = 10;
-      renderAll();
-      document.getElementById("listaCultos")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
+    function verMaisCultos() { limiteCultosVisiveis += 10; renderAll(); }
+    function mostrarTodosCultos() { limiteCultosVisiveis = Infinity; renderAll(); }
+    function recolherCultos() { limiteCultosVisiveis = 10; renderAll(); document.getElementById("listaCultos")?.scrollIntoView({ behavior: "smooth", block: "start" }); }
 
     function abrirModalGerenciar(tipo, origem = null) {
       if (!canEdit) return alert("Seu perfil não tem permissão para gerenciar itens.");
@@ -1154,6 +1254,8 @@
     function fecharModalCultoBackdrop(event) { if (event.target?.id === "modalCulto") fecharModalCulto(); }
     function fecharModalVoluntario() { voluntarioModalId = null; document.getElementById("modalVoluntario")?.classList.add("hidden"); }
     function fecharModalVoluntarioBackdrop(event) { if (event.target?.id === "modalVoluntario") fecharModalVoluntario(); }
+    function fecharModalMaterial() { materialModalId = null; document.getElementById("modalMaterial")?.classList.add("hidden"); }
+    function fecharModalMaterialBackdrop(event) { if (event.target?.id === "modalMaterial") fecharModalMaterial(); }
 
     document.addEventListener("keydown", e => {
       if (e.key === "Escape") {
@@ -1161,6 +1263,7 @@
         fecharModalEscala();
         fecharModalCulto();
         fecharModalVoluntario();
+        fecharModalMaterial();
       }
     });
 
@@ -1173,17 +1276,9 @@
 
     function montarAuditoria(existente = null) {
       const ator = currentUser
-        ? {
-            nome: currentUser.nome || "Usuário",
-            login: currentUser.login || "",
-            role: currentUser.role || roleAtual || "operador",
-            em: new Date().toISOString()
-          }
+        ? { nome: currentUser.nome || "Usuário", login: currentUser.login || "", role: currentUser.role || roleAtual || "operador", em: new Date().toISOString() }
         : { nome: "Sistema", login: "", role: "sistema", em: new Date().toISOString() };
-
-      if (!existente) {
-        return { criadoPor: ator, atualizadoPor: ator };
-      }
+      if (!existente) return { criadoPor: ator, atualizadoPor: ator };
       return { criadoPor: existente.criadoPor || ator, atualizadoPor: ator };
     }
 
@@ -1191,25 +1286,17 @@
       if (!isoStr) return "-";
       const dt = new Date(isoStr);
       if (Number.isNaN(dt.getTime())) return isoStr;
-      return dt.toLocaleString("pt-BR", {
-        day: "2-digit", month: "2-digit", year: "numeric",
-        hour: "2-digit", minute: "2-digit"
-      });
+      return dt.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
     }
 
     function renderAuditoriaAdmin(item) {
       if (!isAdmin) return "";
       const upd = item?.atualizadoPor;
       const cre = item?.criadoPor;
-      if (!upd && !cre) {
-        return `<p class="text-[11px] text-slate-400 mt-1">Auditoria: registro anterior sem histórico de autoria.</p>`;
-      }
+      if (!upd && !cre) return `<p class="text-[11px] text-slate-400 mt-1">Auditoria: registro anterior sem histórico de autoria.</p>`;
       const ref = upd || cre;
       const criadoTxt = cre && cre.em ? ` • Criado por ${cre.nome} em ${formatarDataHora(cre.em)}` : "";
-      return `
-        <p class="text-[11px] text-[#5C5D5F] bg-[#F8F9FA] border border-slate-200 rounded px-2.5 py-1 mt-2 inline-block">
-          <b>Última alteração:</b> ${ref.nome} (${labelPerfil(ref.role)}) em ${formatarDataHora(ref.em)}${criadoTxt}
-        </p>`;
+      return `<p class="text-[11px] text-[#5C5D5F] bg-[#F8F9FA] border border-slate-200 rounded px-2.5 py-1 mt-2 inline-block"><b>Última alteração:</b> ${ref.nome} (${labelPerfil(ref.role)}) em ${formatarDataHora(ref.em)}${criadoTxt}</p>`;
     }
 
     function calcularHistoricoServicos() {
@@ -1240,10 +1327,7 @@
 
     function dataHojeLocalISO() {
       const hoje = new Date();
-      const ano = hoje.getFullYear();
-      const mes = String(hoje.getMonth() + 1).padStart(2, "0");
-      const dia = String(hoje.getDate()).padStart(2, "0");
-      return `${ano}-${mes}-${dia}`;
+      return `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, "0")}-${String(hoje.getDate()).padStart(2, "0")}`;
     }
 
     function parseDataImportacao(valor) {
@@ -1267,17 +1351,17 @@
 
     function horarioParaMinutos(valor) {
       const txt = String(valor || "").trim().toLowerCase();
-      const match = txt.match(/(\d{1,2})(?::(\d{2}))?\s*h?/);
+      const match = txt.match(/(\d{1,2})(?::(\d{2})|h(\d{2}))?\s*h?/);
       if (!match) return -1;
       const horas = Number(match[1]);
-      const minutos = Number(match[2] || 0);
+      const minutos = Number(match[2] || match[3] || 0);
       if (horas > 23 || minutos > 59) return -1;
       return horas * 60 + minutos;
     }
 
     function chaveOrdenacaoCulto(c) {
       const data = String(c?.data || "");
-      const horarioRaw = c?.horario || extrairHorarioDoNome(c?.tipoCulto || c?.nome || "");
+      const horarioRaw = c?.horario || extrairHorarioDoNome(c?.tipoCulto || c?.culto || c?.nome || "");
       const minutos = horarioParaMinutos(horarioRaw);
       const horaPad = minutos >= 0 ? String(minutos).padStart(4, "0") : "9999";
       return `${data} ${horaPad}`;
@@ -1285,14 +1369,12 @@
 
     function ehCoordenadorVoluntario(v) {
       if (typeof v?.coordenador === "boolean") return v.coordenador;
-      const papel = String(v?.papel || v?.tipoPerfil || "").toLowerCase();
-      return papel === "coordenador";
+      return String(v?.papel || v?.tipoPerfil || "").toLowerCase() === "coordenador";
     }
 
     function abrirModalEditarVoluntario(id) {
       if (!canEdit) return alert("Seu perfil não tem permissão para editar voluntários.");
-      const v = voluntarios[id];
-      if (!v) return;
+      const v = voluntarios[id]; if (!v) return;
       voluntarioModalId = id;
       document.getElementById("editVolNome").value = v.nome || "";
       document.getElementById("editVolTel").value = v.tel || "";
@@ -1313,18 +1395,9 @@
       const funcao = (document.getElementById("editVolFuncao")?.value || "").trim() || "Diácono";
       const gcCampo = (document.getElementById("editVolGc")?.value || "").trim();
       const isCoord = Boolean(document.getElementById("editVolCoordenador")?.checked);
-
       db.ref(`voluntarios/${voluntarioModalId}`).update({
-        nome,
-        tel,
-        nasc,
-        funcao,
-        disponibilidade: funcao,
-        gc: gcCampo,
-        confirmaInteresse: "",
-        coordenador: isCoord,
-        papel: isCoord ? "coordenador" : "voluntario",
-        ...montarAuditoria(existente)
+        nome, tel, nasc, funcao, disponibilidade: funcao, gc: gcCampo, confirmaInteresse: "",
+        coordenador: isCoord, papel: isCoord ? "coordenador" : "voluntario", ...montarAuditoria(existente)
       }).then(() => fecharModalVoluntario());
     }
 
@@ -1332,12 +1405,10 @@
     // 3B. DASHBOARD: FILTROS E GRÁFICOS
     // ==========================================
     function limparFiltrosDashboard() {
-      const ini = document.getElementById("dashFiltroDataInicio");
-      const fim = document.getElementById("dashFiltroDataFim");
-      const sel = document.getElementById("dashFiltroCulto");
-      if (ini) ini.value = "";
-      if (fim) fim.value = "";
-      if (sel) sel.value = "";
+      ["dashFiltroDataInicio", "dashFiltroDataFim", "dashFiltroCulto"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
       renderDashboardCultos();
     }
 
@@ -1517,22 +1588,17 @@
       sincronizarSelectsEdicaoCulto(rascunhoCultoEdicao);
     }
 
-    function extrairHorarioDoNome(nome) { const match = String(nome || "").match(/(\d{1,2}(?::\d{2})?h)/i); return match ? match[1] : ""; }
+    function extrairHorarioDoNome(nome) { const match = String(nome || "").match(/(\d{1,2}(?::\d{2}|h\d{2})?h?)/i); return match ? match[1] : ""; }
 
     function obterCatalogoTiposCulto() {
-      const extras = Object.values(tiposCultoCustom || {})
-        .map(v => (typeof v === "string" ? v : v?.nome || ""))
-        .filter(Boolean);
-      return Array.from(new Set([...TIPOS_CULTO_PRE_LISTA, ...extras]))
-        .sort((a, b) => a.localeCompare(b, "pt-BR"));
+      const extras = Object.values(tiposCultoCustom || {}).map(v => (typeof v === "string" ? v : v?.nome || "")).filter(Boolean);
+      return Array.from(new Set([...TIPOS_CULTO_PRE_LISTA, ...extras])).sort((a, b) => a.localeCompare(b, "pt-BR"));
     }
 
     function normalizarHoraCulto(valor) {
       const raw = String(valor || "").trim().toLowerCase().replace(/\s+/g, "");
       if (!raw) return "10h";
-      if (/^\d{1,2}(:\d{2})?h$/.test(raw)) return raw;
-      if (/^\d{1,2}:\d{2}$/.test(raw)) return `${raw}h`;
-      if (/^\d{1,2}$/.test(raw)) return `${raw}h`;
+      if (/^\d{1,2}(:\d{2}|h\d{2})?$/.test(raw)) return raw.endsWith("h") || raw.includes("h") ? raw : `${raw}h`;
       return raw;
     }
 
@@ -1552,9 +1618,7 @@
       const box = document.getElementById("boxNovoTipoCulto");
       if (!box) return;
       box.classList.toggle("hidden");
-      if (!box.classList.contains("hidden")) {
-        document.getElementById("novoTipoCultoInput")?.focus();
-      }
+      if (!box.classList.contains("hidden")) document.getElementById("novoTipoCultoInput")?.focus();
     }
 
     function salvarNovoTipoCulto() {
@@ -1562,10 +1626,7 @@
       const input = document.getElementById("novoTipoCultoInput");
       const nome = (input?.value || "").trim();
       if (!nome) return;
-      const jaExiste = obterCatalogoTiposCulto().some(t => t.toLowerCase() === nome.toLowerCase());
-      if (!jaExiste) {
-        db.ref("tipos_culto_catalogo").push({ nome });
-      }
+      if (!obterCatalogoTiposCulto().some(t => t.toLowerCase() === nome.toLowerCase())) db.ref("tipos_culto_catalogo").push({ nome });
       input.value = "";
       document.getElementById("boxNovoTipoCulto")?.classList.add("hidden");
       const busca = document.getElementById("buscaTipoCulto");
@@ -1579,10 +1640,7 @@
       const termo = (document.getElementById("buscaTipoCulto")?.value || "").trim().toLowerCase();
       const atual = selecionarNome || sel.value;
       const catalogo = obterCatalogoTiposCulto();
-      const filtrados = termo
-        ? catalogo.filter(t => t.toLowerCase().includes(termo))
-        : catalogo;
-
+      const filtrados = termo ? catalogo.filter(t => t.toLowerCase().includes(termo)) : catalogo;
       const listaFinal = filtrados.length ? filtrados : catalogo;
       sel.innerHTML = listaFinal.map(t => `<option value="${escapeHtmlAttr(t)}">${t}</option>`).join("");
       if (atual && listaFinal.includes(atual)) sel.value = atual;
@@ -1606,7 +1664,14 @@
         db.ref("tipos_culto").set(updates).then(() => db.ref("tipos_culto").push(payload));
       } else db.ref("tipos_culto").push(payload);
       if (origemModalGerenciar === "culto" && rascunhoCultoEdicao) { rascunhoCultoEdicao.tipoAtual = nome; rascunhoCultoEdicao.horarioAtual = horario; }
-      setTimeout(() => { const sel = document.getElementById("culTipo"); if (sel) sel.value = nome; atualizarHorarioCulto(); sincronizarSelectsEdicaoCulto(rascunhoCultoEdicao); }, 150);
+      setTimeout(() => {
+        const sel = document.getElementById("culTipo");
+        if (sel) sel.value = nome;
+        const selMat = document.getElementById("matCulto");
+        if (selMat) selMat.value = nome;
+        atualizarHorarioCulto();
+        sincronizarSelectsEdicaoCulto(rascunhoCultoEdicao);
+      }, 150);
     }
 
     function excluirTipoCulto(id, nome) {
@@ -1625,13 +1690,19 @@
     function atualizarHorarioCulto() { const sel = document.getElementById("culTipo"); const hora = sel?.selectedOptions?.[0]?.dataset?.hora; if (typeof hora === "string") document.getElementById("culHorario").value = hora; }
 
     function renderTiposCulto() {
-      const select = document.getElementById("culTipo");
       const lista = obterListaTiposCulto();
+      const select = document.getElementById("culTipo");
       const valorAtual = select?.value;
       if (select) {
-        select.innerHTML = lista.map(c => `<option value="${c.nome}" data-hora="${c.horario || ""}">${c.nome}</option>`).join("");
+        select.innerHTML = lista.map(c => `<option value="${escapeHtmlAttr(c.nome)}" data-hora="${escapeHtmlAttr(c.horario || "")}">${c.nome}</option>`).join("");
         if (valorAtual && lista.some(c => c.nome === valorAtual)) select.value = valorAtual;
         atualizarHorarioCulto();
+      }
+      const selMat = document.getElementById("matCulto");
+      if (selMat) {
+        const atualMat = selMat.value;
+        selMat.innerHTML = lista.map(c => `<option value="${escapeHtmlAttr(c.nome)}">${c.nome}</option>`).join("");
+        if (atualMat && lista.some(c => c.nome === atualMat)) selMat.value = atualMat;
       }
       const chips = document.getElementById("listaCultosChips");
       if (chips) {
@@ -1651,9 +1722,9 @@
     // ==========================================
     function renderSelectsEscala() {
       const selCulto = document.getElementById("escCulto");
-      if (selCulto) { const atual = selCulto.value; const lista = obterListaTiposCulto(); selCulto.innerHTML = lista.map(c => `<option value="${c.nome}">${c.nome}</option>`).join(""); if (atual && lista.some(c => c.nome === atual)) selCulto.value = atual; }
+      if (selCulto) { const atual = selCulto.value; const lista = obterListaTiposCulto(); selCulto.innerHTML = lista.map(c => `<option value="${escapeHtmlAttr(c.nome)}">${c.nome}</option>`).join(""); if (atual && lista.some(c => c.nome === atual)) selCulto.value = atual; }
       const selCoord = document.getElementById("escCoordenacao");
-      if (selCoord) { const atual = selCoord.value || LIDERES_PADRAO; const lista = obterListaCoordenadores(); selCoord.innerHTML = lista.map(c => `<option value="${c.nome}">${c.nome}</option>`).join(""); if (lista.some(c => c.nome === atual)) selCoord.value = atual; }
+      if (selCoord) { const atual = selCoord.value || LIDERES_PADRAO; const lista = obterListaCoordenadores(); selCoord.innerHTML = lista.map(c => `<option value="${escapeHtmlAttr(c.nome)}">${c.nome}</option>`).join(""); if (lista.some(c => c.nome === atual)) selCoord.value = atual; }
     }
 
     function toggleVolEscala(nome, checked) { if (checked) voluntariosEscalaSelecionados.add(nome); else voluntariosEscalaSelecionados.delete(nome); const cont = document.getElementById("contadorVolEscala"); if (cont) cont.textContent = `${voluntariosEscalaSelecionados.size} selecionado(s)`; }
@@ -1713,14 +1784,9 @@
       novaEquipe.forEach(nome => { if (esc.faltas && esc.faltas[nome]) faltasAtualizadas[nome] = true; });
       const aud = montarAuditoria(esc);
       db.ref(`escalas/${escalaModalId}`).update({
-        data: document.getElementById("editEscData").value,
-        culto: document.getElementById("editEscCulto").value.trim(),
-        coordenacao: document.getElementById("editEscCoord").value,
-        obs: document.getElementById("editEscObs").value.trim(),
-        equipe: novaEquipe,
-        faltas: faltasAtualizadas,
-        criadoPor: aud.criadoPor,
-        atualizadoPor: aud.atualizadoPor
+        data: document.getElementById("editEscData").value, culto: document.getElementById("editEscCulto").value.trim(),
+        coordenacao: document.getElementById("editEscCoord").value, obs: document.getElementById("editEscObs").value.trim(),
+        equipe: novaEquipe, faltas: faltasAtualizadas, criadoPor: aud.criadoPor, atualizadoPor: aud.atualizadoPor
       }).then(() => fecharModalEscala());
     }
 
@@ -1752,11 +1818,7 @@
       const novasFaltas = {};
       (esc.equipe || []).forEach(nome => { if (rascunhoFaltasEscala[nome]) novasFaltas[nome] = true; });
       const aud = montarAuditoria(esc);
-      db.ref(`escalas/${escalaModalId}`).update({
-        faltas: novasFaltas,
-        criadoPor: aud.criadoPor,
-        atualizadoPor: aud.atualizadoPor
-      }).then(() => fecharModalEscala());
+      db.ref(`escalas/${escalaModalId}`).update({ faltas: novasFaltas, criadoPor: aud.criadoPor, atualizadoPor: aud.atualizadoPor }).then(() => fecharModalEscala());
     }
 
     // ==========================================
@@ -1831,9 +1893,7 @@
       const t = calcularTotaisEdicaoCulto();
       const tipoCulto = document.getElementById("editCulTipo").value;
       const horario = document.getElementById("editCulHorario").value.trim();
-      const lideresFinal = isAdmin
-        ? (document.getElementById("editCulLideres").value.trim() || LIDERES_PADRAO)
-        : (existente?.lideres || LIDERES_PADRAO);
+      const lideresFinal = isAdmin ? (document.getElementById("editCulLideres").value.trim() || LIDERES_PADRAO) : (existente?.lideres || LIDERES_PADRAO);
       const aud = montarAuditoria(existente);
       db.ref(`cultos/${cultoModalId}`).update({
         data: document.getElementById("editCulData").value, tipoCulto, nome: `${tipoCulto}${horario ? ` (${horario})` : ""}`, horario,
@@ -1844,13 +1904,12 @@
         pilarA: numVal("editPilarA"), pilarB: numVal("editPilarB"), pilarC: numVal("editPilarC"), totalPilares: t.totalPilares, hallFundo: t.hallFundo,
         kidsBercario: numVal("editKidsBercario"), kids2a3: numVal("editKids2a3"), kids4a6: numVal("editKids4a6"), kids7a9: numVal("editKids7a9"), kids10a13: numVal("editKids10a13"), totalKids: t.totalKids,
         carros: numVal("editCulCarros"), motos: numVal("editCulMotos"), publicoTotal: t.publicoTotal, resumo: document.getElementById("editCulResumo").value.trim(),
-        criadoPor: aud.criadoPor,
-        atualizadoPor: aud.atualizadoPor
+        criadoPor: aud.criadoPor, atualizadoPor: aud.atualizadoPor
       }).then(() => fecharModalCulto());
     }
 
     // ==========================================
-    // 5. SALVAR DADOS (FORMS + IMPORTAÇÃO + LOTE)
+    // 5. SALVAR DADOS (FORMS + IMPORTAÇÃO + MATERIAIS)
     // ==========================================
     document.getElementById("formUsuario").addEventListener("submit", e => {
       e.preventDefault();
@@ -1866,14 +1925,8 @@
       if (!canEdit) return alert("Seu perfil não tem permissão para cadastrar voluntários.");
       const funcao = document.getElementById("volFuncao").value.trim() || "Diácono";
       db.ref("voluntarios").push({
-        nome: document.getElementById("volNome").value.trim(),
-        tel: document.getElementById("volTel").value.trim().replace(/\D/g, ""),
-        nasc: document.getElementById("volNasc").value,
-        funcao,
-        disponibilidade: funcao,
-        coordenador: false,
-        papel: "voluntario",
-        ...montarAuditoria()
+        nome: document.getElementById("volNome").value.trim(), tel: document.getElementById("volTel").value.trim().replace(/\D/g, ""),
+        nasc: document.getElementById("volNasc").value, funcao, disponibilidade: funcao, coordenador: false, papel: "voluntario", ...montarAuditoria()
       });
       e.target.reset();
     });
@@ -1897,23 +1950,12 @@
         else if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(dataLimpa)) { const [d, m, a] = dataLimpa.split("/"); nasc = `${a}-${m.padStart(2, "0")}-${d.padStart(2, "0")}`; }
         const disponibilidade = cols[offset + 10] || "";
         db.ref("voluntarios").push({
-          dataCadastro: temDataCadastro ? cols[0] : "",
-          nome, nasc,
-          mes: cols[offset + 2] || "",
-          tel: (cols[offset + 3] || "").replace(/\D/g, ""),
-          email: cols[offset + 4] || "",
-          estadoCivil: cols[offset + 5] || "",
-          membroSede: cols[offset + 6] || "",
-          carismaStart: cols[offset + 7] || "",
-          seminario: cols[offset + 8] || "",
-          gc: cols[offset + 9] || "",
-          disponibilidade,
-          outroMinisterio: cols[offset + 11] || "",
-          obs: cols[offset + 12] || "",
-          confirmaInteresse: cols[offset + 13] || "",
-          funcao: disponibilidade ? disponibilidade.split(",")[0].trim() : "Diácono",
-          coordenador: false,
-          papel: "voluntario"
+          dataCadastro: temDataCadastro ? cols[0] : "", nome, nasc, mes: cols[offset + 2] || "",
+          tel: (cols[offset + 3] || "").replace(/\D/g, ""), email: cols[offset + 4] || "", estadoCivil: cols[offset + 5] || "",
+          membroSede: cols[offset + 6] || "", carismaStart: cols[offset + 7] || "", seminario: cols[offset + 8] || "",
+          gc: cols[offset + 9] || "", disponibilidade, outroMinisterio: cols[offset + 11] || "", obs: cols[offset + 12] || "",
+          confirmaInteresse: cols[offset + 13] || "", funcao: disponibilidade ? disponibilidade.split(",")[0].trim() : "Diácono",
+          coordenador: false, papel: "voluntario"
         });
         enviados++;
       });
@@ -1945,8 +1987,7 @@
         db.ref("cultos").push({
           data, tipoCulto, nome: `${tipoCulto}${horario ? ` (${horario})` : ""}`, horario, lideres, coordenacao,
           visitantes, fichaDecisao, fichaDiaconato, volReceptivo, volKids, volDiaconato, volLouvor, volMidia, volLink, volConsolidacao, totalVoluntarios,
-          pilarA, pilarB, pilarC, totalPilares, hallFundo, kidsBercario, kids2a3, kids4a6, kids7a9, kids10a13, totalKids, carros, motos, publicoTotal, resumo,
-          ...aud
+          pilarA, pilarB, pilarC, totalPilares, hallFundo, kidsBercario, kids2a3, kids4a6, kids7a9, kids10a13, totalKids, carros, motos, publicoTotal, resumo, ...aud
         });
         enviados++;
       });
@@ -1961,13 +2002,9 @@
       const equipe = Array.from(voluntariosEscalaSelecionados).sort((a, b) => a.localeCompare(b, "pt-BR"));
       if (equipe.length === 0) return alert("Selecione pelo menos um voluntário!");
       db.ref("escalas").push({
-        data: document.getElementById("escData").value,
-        culto: document.getElementById("escCulto").value,
-        coordenacao: document.getElementById("escCoordenacao").value || "",
-        obs: document.getElementById("escObs").value.trim(),
-        equipe,
-        faltas: {},
-        ...montarAuditoria()
+        data: document.getElementById("escData").value, culto: document.getElementById("escCulto").value,
+        coordenacao: document.getElementById("escCoordenacao").value || "", obs: document.getElementById("escObs").value.trim(),
+        equipe, faltas: {}, ...montarAuditoria()
       });
       document.getElementById("escObs").value = ""; document.getElementById("buscaVolEscala").value = ""; voluntariosEscalaSelecionados.clear(); renderSelecaoVoluntariosEscala();
     });
@@ -1986,8 +2023,10 @@
 
     (function definirDataHojeCulto() {
       const hoje = dataHojeLocalISO();
-      const elCul = document.getElementById("culData"); const elEsc = document.getElementById("escData");
-      if (elCul && !elCul.value) elCul.value = hoje; if (elEsc && !elEsc.value) elEsc.value = hoje;
+      ["culData", "escData", "matData"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && !el.value) el.value = hoje;
+      });
       aplicarPermissaoLideres();
       renderTiposCulto(); renderCoordenadores(); calcularTotaisCultoForm();
     })();
@@ -2005,18 +2044,109 @@
         volReceptivo: numVal("volReceptivo"), volKids: numVal("volKids"), volDiaconato: numVal("volDiaconato"), volLouvor: numVal("volLouvor"), volMidia: numVal("volMidia"), volLink: numVal("volLink"), volConsolidacao: numVal("volConsolidacao"), totalVoluntarios: t.totalVol,
         pilarA: numVal("pilarA"), pilarB: numVal("pilarB"), pilarC: numVal("pilarC"), totalPilares: t.totalPilares, hallFundo: t.hallFundo,
         kidsBercario: numVal("kidsBercario"), kids2a3: numVal("kids2a3"), kids4a6: numVal("kids4a6"), kids7a9: numVal("kids7a9"), kids10a13: numVal("kids10a13"), totalKids: t.totalKids,
-        carros: numVal("culCarros"), motos: numVal("culMotos"), publicoTotal: t.publicoTotal, resumo: document.getElementById("culResumo").value.trim(),
-        ...montarAuditoria()
+        carros: numVal("culCarros"), motos: numVal("culMotos"), publicoTotal: t.publicoTotal, resumo: document.getElementById("culResumo").value.trim(), ...montarAuditoria()
       });
       e.target.reset(); document.getElementById("culData").value = dataHojeLocalISO(); document.getElementById("culLideres").value = lideresFinal; aplicarPermissaoLideres(); renderTiposCulto(); renderCoordenadores(); calcularTotaisCultoForm();
     });
 
-    document.getElementById("formMaterial").addEventListener("submit", e => {
+    // ==========================================
+    // 5B. RELATÓRIO DE MATERIAIS
+    // ==========================================
+    function lerFormularioMaterial() {
+      const dados = {
+        data: document.getElementById("matData")?.value || dataHojeLocalISO(),
+        culto: document.getElementById("matCulto")?.value || "Conferência Profética - Sexta - 19h30"
+      };
+      CAMPOS_MATERIAL.forEach(c => { dados[c.key] = numVal(c.inputId); });
+      return dados;
+    }
+
+    function formatarMensagemMaterialWhatsApp(reg) {
+      const linhas = [
+        `*${formatarData(reg.data)}*`,
+        `*${reg.culto || "Culto"}*`,
+        "",
+        "RELATÓRIO MATERIAL DIACONATO",
+        ""
+      ];
+      CAMPOS_MATERIAL.forEach(c => {
+        linhas.push(`*${c.label}:* ${reg[c.key] || 0}`);
+      });
+      return linhas.join("\n");
+    }
+
+    function enviarFormularioMaterialWhatsApp() {
+      const texto = formatarMensagemMaterialWhatsApp(lerFormularioMaterial());
+      window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, "_blank");
+    }
+
+    function copiarFormularioMaterialWhatsApp() {
+      const texto = formatarMensagemMaterialWhatsApp(lerFormularioMaterial());
+      const status = document.getElementById("matFormStatus");
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(texto).then(() => {
+          if (status) status.textContent = "Texto copiado para a área de transferência.";
+        });
+      }
+    }
+
+    function limparFormularioMaterial() {
+      document.getElementById("formMaterialRelatorio")?.reset();
+      document.getElementById("matData").value = dataHojeLocalISO();
+      renderTiposCulto();
+      const status = document.getElementById("matFormStatus");
+      if (status) status.textContent = "";
+    }
+
+    document.getElementById("formMaterialRelatorio").addEventListener("submit", e => {
       e.preventDefault();
-      if (!canEdit) return alert("Seu perfil não tem permissão para salvar materiais.");
-      db.ref("materiais").push({ nome: document.getElementById("matNome").value.trim(), qtd: Number(document.getElementById("matQtd").value) || 0, status: document.getElementById("matStatus").value.trim() || "OK" });
-      e.target.reset();
+      if (!canEdit) return alert("Seu perfil não tem permissão para salvar relatórios de materiais.");
+      const dados = lerFormularioMaterial();
+      db.ref("relatorios_materiais").push({ ...dados, ...montarAuditoria() });
+      const status = document.getElementById("matFormStatus");
+      if (status) status.textContent = "Relatório salvo no Firebase.";
+      limparFormularioMaterial();
     });
+
+    function abrirModalEditarMaterial(id) {
+      if (!canEdit) return alert("Seu perfil não tem permissão para editar relatórios de materiais.");
+      const reg = relatoriosMateriais[id]; if (!reg) return;
+      materialModalId = id;
+      const tipos = obterListaTiposCulto();
+      const sel = document.getElementById("editMatCulto");
+      const atual = reg.culto || tipos[0]?.nome || "";
+      sel.innerHTML = [...(atual && !tipos.some(t => t.nome === atual) ? [{ nome: atual }] : []), ...tipos].map(t => `<option value="${escapeHtmlAttr(t.nome)}">${t.nome}</option>`).join("");
+      sel.value = atual;
+      document.getElementById("editMatData").value = reg.data || dataHojeLocalISO();
+      CAMPOS_MATERIAL.forEach(c => {
+        const el = document.getElementById(c.editId);
+        if (el) el.value = reg[c.key] || "";
+      });
+      document.getElementById("modalMaterial").classList.remove("hidden");
+    }
+
+    function salvarEdicaoMaterial() {
+      if (!canEdit || !materialModalId) return;
+      const existente = relatoriosMateriais[materialModalId];
+      const payload = {
+        data: document.getElementById("editMatData")?.value || dataHojeLocalISO(),
+        culto: document.getElementById("editMatCulto")?.value || "",
+        ...montarAuditoria(existente)
+      };
+      CAMPOS_MATERIAL.forEach(c => { payload[c.key] = numVal(c.editId); });
+      db.ref(`relatorios_materiais/${materialModalId}`).update(payload).then(() => fecharModalMaterial());
+    }
+
+    function enviarMaterialWhatsApp(id) {
+      const reg = relatoriosMateriais[id]; if (!reg) return;
+      window.open(`https://wa.me/?text=${encodeURIComponent(formatarMensagemMaterialWhatsApp(reg))}`, "_blank");
+    }
+
+    function enviarUltimoMaterialWhatsApp() {
+      const ordenados = Object.entries(relatoriosMateriais).sort((a, b) => chaveOrdenacaoCulto(b[1]).localeCompare(chaveOrdenacaoCulto(a[1])));
+      if (!ordenados.length) return alert("Nenhum relatório de material cadastrado.");
+      enviarMaterialWhatsApp(ordenados[0][0]);
+    }
 
     function excluirItem(path, label) {
       if (!canDelete) return alert("Apenas administradores podem excluir registros.");
@@ -2050,7 +2180,7 @@
     }
 
     // ==========================================
-    // 6. ENVIO PARA WHATSAPP
+    // 6. ENVIO PARA WHATSAPP (CULTOS E ESCALAS)
     // ==========================================
     function enviarResumoCultoWhatsApp(id) {
       const c = cultos[id]; if (!c) return;
@@ -2074,34 +2204,23 @@
       window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, "_blank");
     }
 
-    function enviarMateriaisWhatsApp() {
-      const lista = Object.values(materiais); if (lista.length === 0) return alert("Nenhum material cadastrado.");
-      const texto = `*RESUMO DE MATERIAIS - DIACONATO*\n\n` + lista.map(m => `• *${m.nome}:* ${m.qtd} (${m.status})`).join("\n");
-      window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, "_blank");
-    }
-
     // ==========================================
     // 7. RENDERIZAÇÃO DAS TELAS
     // ==========================================
     function renderAll() {
       const { contagem: servicos, ultimoServico } = calcularHistoricoServicos();
       const listaVol = Object.entries(voluntarios);
-      const listaEsc = Object.entries(escalas).sort((a, b) => {
-        const ca = { data: a[1].data, horario: extrairHorarioDoNome(a[1].culto) };
-        const cb = { data: b[1].data, horario: extrairHorarioDoNome(b[1].culto) };
-        return chaveOrdenacaoCulto(cb).localeCompare(chaveOrdenacaoCulto(ca));
-      });
+      const listaEsc = Object.entries(escalas).sort((a, b) => chaveOrdenacaoCulto({ data: b[1].data, horario: extrairHorarioDoNome(b[1].culto) }).localeCompare(chaveOrdenacaoCulto({ data: a[1].data, horario: extrairHorarioDoNome(a[1].culto) })));
       const listaCul = Object.entries(cultos).sort((a, b) => {
         const cmp = chaveOrdenacaoCulto(b[1]).localeCompare(chaveOrdenacaoCulto(a[1]));
-        if (cmp !== 0) return cmp;
-        return (a[1].tipoCulto || a[1].nome || "").localeCompare(b[1].tipoCulto || b[1].nome || "", "pt-BR");
+        return cmp !== 0 ? cmp : (a[1].tipoCulto || a[1].nome || "").localeCompare(b[1].tipoCulto || b[1].nome || "", "pt-BR");
       });
-      const listaMat = Object.entries(materiais);
+      const listaMatRel = Object.entries(relatoriosMateriais).sort((a, b) => chaveOrdenacaoCulto(b[1]).localeCompare(chaveOrdenacaoCulto(a[1])));
       const listaUsr = Object.entries(usuarios);
 
       document.getElementById("kpiVoluntarios").textContent = listaVol.length;
       document.getElementById("kpiCultos").textContent = listaCul.length;
-      document.getElementById("kpiMateriais").textContent = listaMat.length;
+      document.getElementById("kpiMateriais").textContent = listaMatRel.length;
 
       const mesAtual = String(new Date().getMonth() + 1).padStart(2, "0");
       const anivs = listaVol.map(([, v]) => v).filter(v => v.nasc && v.nasc.split("-")[1] === mesAtual).sort((a, b) => a.nasc.split("-")[2].localeCompare(b.nasc.split("-")[2]));
@@ -2139,11 +2258,8 @@
 
       const totalCultos = listaCul.length;
       const cultosVisiveis = listaCul.slice(0, limiteCultosVisiveis);
-
       const contadorCultosEl = document.getElementById("contadorCultosVisiveis");
-      if (contadorCultosEl) {
-        contadorCultosEl.textContent = totalCultos ? `Exibindo ${cultosVisiveis.length} de ${totalCultos}` : "";
-      }
+      if (contadorCultosEl) contadorCultosEl.textContent = totalCultos ? `Exibindo ${cultosVisiveis.length} de ${totalCultos}` : "";
 
       document.getElementById("listaCultos").innerHTML = cultosVisiveis.map(([id, c]) => {
         const { totalVol, totalPilares, hallFundo, totalKids, publicoTotal } = calcularTotaisCultoRegistro(c);
@@ -2184,8 +2300,7 @@
         .filter(([, v]) => {
           if (!termoVol) return true;
           const papelTxt = ehCoordenadorVoluntario(v) ? "coordenador" : "voluntario";
-          const alvo = [v.nome, v.funcao, v.disponibilidade, v.tel, v.gc, v.confirmaInteresse, papelTxt]
-            .filter(Boolean).join(" ").toLowerCase();
+          const alvo = [v.nome, v.funcao, v.disponibilidade, v.tel, v.gc, v.confirmaInteresse, papelTxt].filter(Boolean).join(" ").toLowerCase();
           return alvo.includes(termoVol);
         });
 
@@ -2198,29 +2313,34 @@
         return `
           <tr class="border-b border-slate-200 hover:bg-[#F8F9FA] ${marcado ? "bg-red-50/50" : ""}">
             ${canDelete ? `<td class="p-3 text-center"><input type="checkbox" class="check-voluntario" ${marcado} onchange="toggleSelecaoVoluntario('${id}', this.checked)" /></td>` : ""}
-            <td class="p-3 font-medium">
-              <div class="flex flex-wrap items-center gap-2">
-                <span>${v.nome}</span>
-                ${badgePapel}
-              </div>
-            </td>
+            <td class="p-3 font-medium"><div class="flex flex-wrap items-center gap-2"><span>${v.nome}</span>${badgePapel}</div></td>
             <td class="p-3">${v.disponibilidade || v.funcao || "-"}</td>
             <td class="p-3">${v.nasc ? formatarData(v.nasc) : (v.mes || "-")}</td>
             <td class="p-3">${v.tel ? `<a href="https://wa.me/55${v.tel.replace(/\D/g, '')}" target="_blank" class="text-[#163C73] font-semibold hover:underline">${v.tel}</a>` : "-"}</td>
             <td class="p-3 text-xs text-[#5C5D5F]">${[v.gc, v.confirmaInteresse].filter(Boolean).join(" • ") || "-"}</td>
             <td class="p-3 text-center font-bold text-[#163C73]">${servicos[v.nome] || 0}</td>
-            ${canEdit ? `<td class="p-3 text-right whitespace-nowrap">
-              <button onclick="abrirModalEditarVoluntario('${id}')" class="bg-[#EEF2F7] hover:bg-[#DCE4F0] text-[#163C73] text-xs font-bold px-2.5 py-1 rounded mr-1.5">Editar</button>
-              ${canDelete ? `<button onclick="excluirItem('voluntarios/${id}', '${escapeAttr(v.nome)}')" class="text-red-600 text-xs font-bold hover:underline">Excluir</button>` : ""}
-            </td>` : ""}
+            ${canEdit ? `<td class="p-3 text-right whitespace-nowrap"><button onclick="abrirModalEditarVoluntario('${id}')" class="bg-[#EEF2F7] hover:bg-[#DCE4F0] text-[#163C73] text-xs font-bold px-2.5 py-1 rounded mr-1.5">Editar</button>${canDelete ? `<button onclick="excluirItem('voluntarios/${id}', '${escapeAttr(v.nome)}')" class="text-red-600 text-xs font-bold hover:underline">Excluir</button>` : ""}</td>` : ""}
           </tr>`;
       }).join("") || `<tr><td colspan="${canDelete ? 8 : (canEdit ? 7 : 6)}" class="p-4 text-center text-slate-400">Nenhum voluntário encontrado.</td></tr>`;
 
-      document.getElementById("listaMateriais").innerHTML = listaMat.map(([id, m]) => `
-        <div class="border border-slate-200 rounded-lg p-3.5 flex justify-between items-center">
-          <div><p class="font-bold text-[#26292B] text-sm">${m.nome}</p><p class="text-xs text-[#5C5D5F]">Qtd: <b>${m.qtd}</b> • Status: <span class="font-semibold">${m.status}</span></p></div>
-          ${canDelete ? `<button onclick="excluirItem('materiais/${id}', '${escapeAttr(m.nome)}')" class="text-red-600 text-xs font-bold">Excluir</button>` : ""}
-        </div>`).join("") || `<p class="text-sm text-slate-400">Nenhum material cadastrado.</p>`;
+      document.getElementById("listaMateriais").innerHTML = listaMatRel.map(([id, m]) => `
+        <div class="border border-slate-200 rounded-lg p-4 space-y-3">
+          <div class="flex flex-wrap justify-between items-start gap-2">
+            <div>
+              <p class="font-bold text-[#163C73]">${m.culto || "Culto"} <span class="text-[#5C5D5F] font-normal text-sm">• ${formatarData(m.data)}</span></p>
+              <p class="text-xs text-[#5C5D5F] mt-0.5">RELATÓRIO MATERIAL DIACONATO</p>
+              ${renderAuditoriaAdmin(m)}
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="enviarMaterialWhatsApp('${id}')" class="bg-[#163C73] hover:bg-[#0F2A52] text-white text-xs font-bold px-3 py-1.5 rounded-lg">WhatsApp</button>
+              ${canEdit ? `<button onclick="abrirModalEditarMaterial('${id}')" class="bg-[#EEF2F7] hover:bg-[#DCE4F0] text-[#163C73] text-xs font-bold px-3 py-1.5 rounded-lg">Editar</button>` : ""}
+              ${canDelete ? `<button onclick="excluirItem('relatorios_materiais/${id}', 'relatório de ${escapeAttr(m.culto || id)}')" class="bg-red-100 text-red-700 text-xs font-bold px-3 py-1.5 rounded-lg">Excluir</button>` : ""}
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 text-xs">
+            ${CAMPOS_MATERIAL.map(c => `<div class="bg-[#F8F9FA] border border-slate-200 rounded px-2.5 py-1.5 flex justify-between gap-2"><span class="text-[#5C5D5F] truncate">${c.label}:</span><strong class="text-[#26292B]">${m[c.key] || 0}</strong></div>`).join("")}
+          </div>
+        </div>`).join("") || `<p class="text-sm text-slate-400">Nenhum relatório de material cadastrado.</p>`;
 
       document.getElementById("tabelaUsuarios").innerHTML = listaUsr.map(([id, u]) => {
         const r = u.role || "operador";
