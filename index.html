@@ -994,16 +994,16 @@
       { key: "fichasVisitantes", inputId: "matFichasVisitantes", editId: "editMatFichasVisitantes", label: "Ficha de visitantes Diaconato" },
       { key: "salvas", inputId: "matSalvas", editId: "editMatSalvas", label: "Salvas" },
       { key: "placasOfertas", inputId: "matPlacasOfertas", editId: "editMatPlacasOfertas", label: "Placas Ofertas" },
-      { key: "maquininhas", inputId: "matMaquininhas", editId: "editMatMaquininhas", label: "Maquininhas" },
-      { key: "carregadorMaquininhas", inputId: "matCarregadorMaquininhas", editId: "editMatCarregadorMaquininhas", label: "Carregador Maquininhas" },
-      { key: "canecaBranca", inputId: "matCanecaBranca", editId: "editMatCanecaBranca", label: "Caneca Lagoinha Branca" },
-      { key: "canecaShine", inputId: "matCanecaShine", editId: "editMatCanecaShine", label: "Caneca Shine" },
+      { key: "maquininhas", inputId: "matMaquininhas", editId: "editMatMaquininhas", label: "Maquininhas", padrao: 3 },
+      { key: "carregadorMaquininhas", inputId: "matCarregadorMaquininhas", editId: "editMatCarregadorMaquininhas", label: "Carregador Maquininhas", padrao: 4 },
+      { key: "canecaBranca", inputId: "matCanecaBranca", editId: "editMatCanecaBranca", label: "Caneca Lagoinha Branca", padrao: 2 },
+      { key: "canecaShine", inputId: "matCanecaShine", editId: "editMatCanecaShine", label: "Caneca Shine", padrao: 1 },
       { key: "canecaRocket", inputId: "matCanecaRocket", editId: "editMatCanecaRocket", label: "Caneca Rocket" },
-      { key: "tacaShine", inputId: "matTacaShine", editId: "editMatTacaShine", label: "Taça Shine" },
-      { key: "crachas", inputId: "matCrachas", editId: "editMatCrachas", label: "Crachás Diaconato" },
-      { key: "radios", inputId: "matRadios", editId: "editMatRadios", label: "Rádios" },
-      { key: "carregadorRadios", inputId: "matCarregadorRadios", editId: "editMatCarregadorRadios", label: "Carregador dos Rádios" },
-      { key: "fonesRadios", inputId: "matFonesRadios", editId: "editMatFonesRadios", label: "Fones de Ouvido dos Rádios" }
+      { key: "tacaShine", inputId: "matTacaShine", editId: "editMatTacaShine", label: "Taça Shine", padrao: 1 },
+      { key: "crachas", inputId: "matCrachas", editId: "editMatCrachas", label: "Crachás Diaconato", padrao: 20 },
+      { key: "radios", inputId: "matRadios", editId: "editMatRadios", label: "Rádios", padrao: 4 },
+      { key: "carregadorRadios", inputId: "matCarregadorRadios", editId: "editMatCarregadorRadios", label: "Carregador dos Rádios", padrao: 2 },
+      { key: "fonesRadios", inputId: "matFonesRadios", editId: "editMatFonesRadios", label: "Fones de Ouvido dos Rádios", padrao: 5 }
     ];
 
     let currentUser = null;
@@ -2021,6 +2021,13 @@
 
     document.querySelectorAll(".cul-calc").forEach(inp => inp.addEventListener("input", calcularTotaisCultoForm));
 
+    function aplicarPadraoMateriais() {
+      CAMPOS_MATERIAL.forEach(c => {
+        const el = document.getElementById(c.inputId);
+        if (el) el.value = c.padrao !== undefined ? c.padrao : "";
+      });
+    }
+
     (function definirDataHojeCulto() {
       const hoje = dataHojeLocalISO();
       ["culData", "escData", "matData"].forEach(id => {
@@ -2029,6 +2036,7 @@
       });
       aplicarPermissaoLideres();
       renderTiposCulto(); renderCoordenadores(); calcularTotaisCultoForm();
+      aplicarPadraoMateriais();
     })();
 
     document.getElementById("formCulto").addEventListener("submit", e => {
@@ -2094,6 +2102,7 @@
       document.getElementById("formMaterialRelatorio")?.reset();
       document.getElementById("matData").value = dataHojeLocalISO();
       renderTiposCulto();
+      aplicarPadraoMateriais();
       const status = document.getElementById("matFormStatus");
       if (status) status.textContent = "";
     }
@@ -2360,3 +2369,4 @@
   </script>
 </body>
 </html>
+```[cite: 8]
