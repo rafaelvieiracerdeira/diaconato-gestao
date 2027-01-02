@@ -3,905 +3,602 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Diaconato Lagoinha - Gestão</title>
+  <title>Diaconato • Gestão de Cultos, Escalas e Materiais</title>
+  <link rel="icon" type="image/png" href="https://i.postimg.cc/fTdbrwrN/Logotipo-Minimalista-D-com-Emblema-Azul.png" />
+  <link rel="apple-touch-icon" href="https://i.postimg.cc/fTdbrwrN/Logotipo-Minimalista-D-com-Emblema-Azul.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <!-- Firebase SDK (Compat) -->
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
-    :root {
-      --brand-navy: #163C73;
-      --brand-navy-dark: #0F2A52;
-      --brand-slate: #5C5D5F;
-      --brand-ink: #26292B;
-      --brand-bg: #F4F5F7;
-    }
-    body {
-      background-color: var(--brand-bg);
-      color: var(--brand-ink);
-    }
-    .btn-navy {
-      background-color: var(--brand-navy);
-      color: #FFFFFF;
-    }
-    .btn-navy:hover {
-      background-color: var(--brand-navy-dark);
-    }
-    .border-brand-active {
-      border-color: var(--brand-navy);
-      color: var(--brand-navy);
-      background-color: #FFFFFF;
-    }
+    body { background-color: #F4F5F7; color: #26292B; font-family: system-ui, -apple-system, sans-serif; }
+    .btn-navy { background-color: #163C73; color: #FFFFFF; transition: background-color 0.15s ease; }
+    .btn-navy:hover { background-color: #0F2A52; }
+    .border-brand-active { border-color: #163C73 !important; color: #163C73 !important; }
   </style>
 </head>
-<body class="min-h-screen font-sans antialiased">
+<body class="min-h-screen">
 
   <!-- TELA DE LOGIN -->
-  <div id="loginScreen" class="fixed inset-0 bg-[#E9ECEF] flex items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl shadow-lg border border-slate-200 w-full max-w-sm p-6 space-y-5">
-      <div class="flex flex-col items-center text-center">
-        <button type="button" onclick="window.location.reload()" title="Atualizar página" class="group focus:outline-none">
-          <img
-            src="https://ibb.co/DDKKXVhh"
-            alt="Diaconato Lagoinha"
-            onerror="this.replaceWith(document.getElementById('logoFallbackLogin').content.cloneNode(true))"
-            class="h-24 w-24 mx-auto object-contain transition-transform group-hover:scale-105"
-          />
-        </button>
-        <template id="logoFallbackLogin">
-          <svg class="h-24 w-24 mx-auto" viewBox="0 0 140 120" fill="none" aria-label="Diaconato Lagoinha">
-            <path d="M36 16H64C98 16 120 38 120 62C120 88 99 106 72 106H46C39.9 106 36 102.1 36 96V16Z" stroke="#454647" stroke-width="11" stroke-linejoin="round"/>
-            <path d="M77 45C75.5 49.5 75.5 55.5 75.5 62.5C67 62.5 59.5 60.5 53 57.5C56 66 64 71.5 73.5 72.5C74 76.5 75.5 80 77.5 83.5C79.5 80 81 76.5 81.5 72.5C91 71.5 99 66 102 57.5C95.5 60.5 88 62.5 79.5 62.5C79.5 55.5 79.5 49.5 78 45L77 45Z" fill="#0D3680"/>
-          </svg>
-        </template>
-        <p class="text-xs text-[#5C5D5F] mt-2 font-medium">Acesso restrito • Faça login para continuar</p>
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-[#F4F5F7]">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-lg border border-slate-200 p-8 space-y-6">
+      <div class="text-center space-y-3">
+        <img src="https://i.postimg.cc/fTdbrwrN/Logotipo-Minimalista-D-com-Emblema-Azul.png" alt="Logo Diaconato" class="h-16 w-16 mx-auto object-contain rounded-xl" />
+        <div>
+          <h1 class="text-2xl font-extrabold text-[#163C73] tracking-tight">Diaconato</h1>
+          <p class="text-xs text-[#5C5D5F] mt-1">Gestão de Cultos, Escalas, Voluntários e Materiais</p>
+        </div>
       </div>
+
       <form id="formLogin" class="space-y-4">
         <div>
-          <label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Usuário (Login)</label>
-          <input type="text" id="loginUser" required placeholder="Ex: admin" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#163C73]" />
+          <label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Usuário (login)</label>
+          <input type="text" id="loginUser" required autocomplete="username" placeholder="Ex: admin" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#163C73]" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Senha</label>
-          <input type="password" id="loginPass" required placeholder="Digite sua senha" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#163C73]" />
+          <input type="password" id="loginPass" required autocomplete="current-password" placeholder="••••••" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#163C73]" />
         </div>
-        <p id="loginErro" class="text-xs text-red-600 font-semibold hidden text-center">Usuário ou senha inválidos.</p>
-        <button type="submit" class="w-full btn-navy font-bold py-2.5 rounded-lg text-sm transition">
-          Entrar
-        </button>
+        <p id="loginErro" class="text-xs text-red-600 font-semibold hidden">Usuário ou senha inválidos.</p>
+        <button type="submit" class="w-full btn-navy font-bold py-2.5 rounded-lg text-sm">Entrar</button>
       </form>
     </div>
   </div>
 
-  <!-- SISTEMA PRINCIPAL (Só aparece após login) -->
-  <div id="appContainer" class="hidden">
-    <!-- Cabeçalho -->
-    <header class="bg-white border-b border-slate-200 shadow-sm">
-      <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col sm:flex-row justify-between items-center gap-3">
-        <button
-          type="button"
-          onclick="window.location.reload()"
-          title="Clique para atualizar a página"
-          class="flex items-center gap-3 text-left group focus:outline-none"
-        >
-          <div class="h-14 w-14 rounded-xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0 group-hover:border-[#163C73] transition">
-            <img
-              src="https://ibb.co/DDKKXVhh"
-              alt="Diaconato Lagoinha"
-              onerror="this.replaceWith(document.getElementById('logoFallbackHeader').content.cloneNode(true))"
-              class="h-11 w-11 object-contain"
-            />
-            <template id="logoFallbackHeader">
-              <svg class="h-11 w-11" viewBox="0 0 140 120" fill="none" aria-label="Diaconato Lagoinha">
-                <path d="M36 16H64C98 16 120 38 120 62C120 88 99 106 72 106H46C39.9 106 36 102.1 36 96V16Z" stroke="#454647" stroke-width="11" stroke-linejoin="round"/>
-                <path d="M77 45C75.5 49.5 75.5 55.5 75.5 62.5C67 62.5 59.5 60.5 53 57.5C56 66 64 71.5 73.5 72.5C74 76.5 75.5 80 77.5 83.5C79.5 80 81 76.5 81.5 72.5C91 71.5 99 66 102 57.5C95.5 60.5 88 62.5 79.5 62.5C79.5 55.5 79.5 49.5 78 45L77 45Z" fill="#0D3680"/>
-              </svg>
-            </template>
+  <!-- APLICAÇÃO PRINCIPAL -->
+  <div id="appContainer" class="hidden min-h-screen flex flex-col">
+    <!-- TOPO -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <img src="https://i.postimg.cc/fTdbrwrN/Logotipo-Minimalista-D-com-Emblema-Azul.png" alt="Logo Diaconato" class="h-10 w-10 object-contain rounded-lg" />
+          <div>
+            <h1 class="text-base sm:text-lg font-extrabold text-[#163C73] leading-tight">Diaconato</h1>
+            <p class="text-[11px] text-[#5C5D5F]">Painel Operacional • Tempo Real</p>
           </div>
-          <div class="leading-tight">
-            <span class="block text-lg font-bold text-[#163C73] tracking-tight group-hover:text-[#0F2A52]">Diaconato</span>
-            <span class="block text-sm font-light text-[#26292B] -mt-0.5">Lagoinha</span>
-            <span class="block text-[11px] text-[#5C5D5F]">Gestão • Clique para atualizar</span>
-          </div>
-        </button>
-
+        </div>
         <div class="flex items-center gap-2">
-          <span id="userBadge" class="text-xs bg-[#EEF2F7] text-[#163C73] border border-[#CBD5E1] px-3 py-1.5 rounded-full font-semibold"></span>
-          <button onclick="fazerLogout()" class="text-xs bg-[#5C5D5F] hover:bg-[#26292B] text-white font-bold px-3 py-1.5 rounded-lg transition">
-            Sair
-          </button>
+          <span id="userBadge" class="text-xs font-semibold bg-[#EEF2F7] text-[#163C73] px-3 py-1.5 rounded-full"></span>
+          <button onclick="fazerLogout()" class="bg-[#E9ECEF] hover:bg-slate-300 text-[#26292B] text-xs font-bold px-3 py-1.5 rounded-lg">Sair</button>
         </div>
       </div>
 
-      <!-- Menu de Abas -->
-      <nav class="bg-[#F8F9FA] border-t border-slate-200 overflow-x-auto">
-        <div class="max-w-6xl mx-auto px-4 flex space-x-1 text-sm font-medium whitespace-nowrap">
-          <button onclick="openTab('dashboard')" class="tab-btn px-4 py-3 border-b-2 border-brand-active" data-tab="dashboard">Dashboard</button>
-          <button onclick="openTab('escalas')" class="tab-btn px-4 py-3 border-b-2 border-transparent text-[#5C5D5F] hover:text-[#163C73]" data-tab="escalas">Escalas</button>
-          <button onclick="openTab('cultos')" class="tab-btn hide-voluntario px-4 py-3 border-b-2 border-transparent text-[#5C5D5F] hover:text-[#163C73]" data-tab="cultos">Resumo do Culto</button>
-          <button onclick="openTab('voluntarios')" class="tab-btn hide-voluntario px-4 py-3 border-b-2 border-transparent text-[#5C5D5F] hover:text-[#163C73]" data-tab="voluntarios">Voluntários</button>
-          <button onclick="openTab('materiais')" class="tab-btn hide-voluntario px-4 py-3 border-b-2 border-transparent text-[#5C5D5F] hover:text-[#163C73]" data-tab="materiais">Materiais</button>
-          <button onclick="openTab('usuarios')" class="tab-btn admin-only hidden px-4 py-3 border-b-2 border-transparent text-[#5C5D5F] hover:text-[#163C73]" data-tab="usuarios">Usuários (Acessos)</button>
-        </div>
+      <!-- ABAS -->
+      <nav class="max-w-7xl mx-auto px-4 flex gap-1 overflow-x-auto border-t border-slate-100">
+        <button type="button" data-tab="dashboard" onclick="openTab('dashboard')" class="tab-btn border-b-2 border-brand-active px-4 py-2.5 text-xs sm:text-sm font-bold whitespace-nowrap">Dashboard</button>
+        <button type="button" data-tab="escalas" onclick="openTab('escalas')" class="tab-btn border-b-2 border-transparent text-[#5C5D5F] px-4 py-2.5 text-xs sm:text-sm font-bold whitespace-nowrap">Escalas</button>
+        <button type="button" data-tab="cultos" onclick="openTab('cultos')" class="tab-btn hide-voluntario border-b-2 border-transparent text-[#5C5D5F] px-4 py-2.5 text-xs sm:text-sm font-bold whitespace-nowrap">Cultos (Resumo)</button>
+        <button type="button" data-tab="voluntarios" onclick="openTab('voluntarios')" class="tab-btn hide-voluntario border-b-2 border-transparent text-[#5C5D5F] px-4 py-2.5 text-xs sm:text-sm font-bold whitespace-nowrap">Voluntários</button>
+        <button type="button" data-tab="materiais" onclick="openTab('materiais')" class="tab-btn hide-voluntario border-b-2 border-transparent text-[#5C5D5F] px-4 py-2.5 text-xs sm:text-sm font-bold whitespace-nowrap">Materiais</button>
+        <button type="button" data-tab="usuarios" onclick="openTab('usuarios')" class="tab-btn admin-only hidden border-b-2 border-transparent text-[#5C5D5F] px-4 py-2.5 text-xs sm:text-sm font-bold whitespace-nowrap">Usuários</button>
       </nav>
     </header>
 
-    <main class="max-w-6xl mx-auto px-4 py-6">
+    <main class="max-w-7xl w-full mx-auto p-4 sm:p-6 space-y-6 flex-1">
 
       <!-- ABA 1: DASHBOARD -->
       <section id="tab-dashboard" class="tab-content space-y-6">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 border-t-4 border-t-[#163C73]">
-            <p class="text-xs font-semibold text-[#5C5D5F] uppercase">Total de Voluntários (Cadastro)</p>
-            <p id="kpiVoluntarios" class="text-3xl font-bold text-[#163C73] mt-1">0</p>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-xl border border-slate-200 p-4">
+            <p class="text-xs font-semibold text-[#5C5D5F]">Voluntários</p>
+            <p id="kpiVoluntarios" class="text-2xl font-extrabold text-[#163C73] mt-1">0</p>
           </div>
-          <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 border-t-4 border-t-[#5C5D5F]">
-            <p class="text-xs font-semibold text-[#5C5D5F] uppercase">Cultos Registrados</p>
-            <p id="kpiCultos" class="text-3xl font-bold text-[#26292B] mt-1">0</p>
+          <div class="bg-white rounded-xl border border-slate-200 p-4">
+            <p class="text-xs font-semibold text-[#5C5D5F]">Cultos Registrados</p>
+            <p id="kpiCultos" class="text-2xl font-extrabold text-[#163C73] mt-1">0</p>
           </div>
-          <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 border-t-4 border-t-[#2B5B9E]">
-            <p class="text-xs font-semibold text-[#5C5D5F] uppercase">Aniversariantes do Mês</p>
-            <p id="kpiAniv" class="text-3xl font-bold text-[#2B5B9E] mt-1">0</p>
+          <div class="bg-white rounded-xl border border-slate-200 p-4">
+            <p class="text-xs font-semibold text-[#5C5D5F]">Relatórios de Materiais</p>
+            <p id="kpiMateriais" class="text-2xl font-extrabold text-[#163C73] mt-1">0</p>
           </div>
-          <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 border-t-4 border-t-[#26292B]">
-            <p class="text-xs font-semibold text-[#5C5D5F] uppercase">Relatórios de Material</p>
-            <p id="kpiMateriais" class="text-3xl font-bold text-[#26292B] mt-1">0</p>
+          <div class="bg-white rounded-xl border border-slate-200 p-4">
+            <p class="text-xs font-semibold text-[#5C5D5F]">Aniversariantes (Mês)</p>
+            <p id="kpiAniv" class="text-2xl font-extrabold text-[#163C73] mt-1">0</p>
           </div>
         </div>
 
-        <!-- DESTAQUES OPERACIONAIS NO TOPO -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-            <h2 class="text-base font-bold text-[#163C73] mb-3 border-b border-slate-200 pb-2">Última Escala Realizada</h2>
+        <!-- FILTROS DO DASHBOARD -->
+        <div class="bg-white rounded-xl border border-slate-200 p-4 flex flex-wrap items-end gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Data inicial</label>
+            <input type="date" id="dashFiltroDataInicio" onchange="renderDashboardCultos()" class="border border-slate-300 rounded-lg p-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Data final</label>
+            <input type="date" id="dashFiltroDataFim" onchange="renderDashboardCultos()" class="border border-slate-300 rounded-lg p-2 text-xs" />
+          </div>
+          <div class="min-w-[200px] flex-1">
+            <label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Culto</label>
+            <select id="dashFiltroCulto" onchange="renderDashboardCultos()" class="w-full border border-slate-300 rounded-lg p-2 text-xs bg-white">
+              <option value="">Todos os cultos</option>
+            </select>
+          </div>
+          <button type="button" onclick="limparFiltrosDashboard()" class="bg-[#E9ECEF] hover:bg-slate-300 text-[#26292B] text-xs font-bold px-3.5 py-2 rounded-lg">Limpar Filtros</button>
+        </div>
+
+        <!-- KPIs DE CULTOS -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-xl border border-slate-200 p-4">
+            <p class="text-xs font-semibold text-[#5C5D5F]">Público Total</p>
+            <p id="kpiCulPublico" class="text-2xl font-extrabold text-[#163C73] mt-1">0</p>
+            <p id="kpiCulMediaPublico" class="text-[11px] text-[#5C5D5F] mt-1">Média: 0 por culto</p>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-4">
+            <p class="text-xs font-semibold text-[#5C5D5F]">Visitantes</p>
+            <p id="kpiCulVisitantes" class="text-2xl font-extrabold text-[#163C73] mt-1">0</p>
+            <p id="kpiCulDecisoes" class="text-[11px] text-[#5C5D5F] mt-1">Decisões: 0</p>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-4">
+            <p class="text-xs font-semibold text-[#5C5D5F]">Voluntários Servindo</p>
+            <p id="kpiCulVoluntarios" class="text-2xl font-extrabold text-[#163C73] mt-1">0</p>
+            <p id="kpiCulMediaVol" class="text-[11px] text-[#5C5D5F] mt-1">Média: 0 por culto</p>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-4">
+            <p class="text-xs font-semibold text-[#5C5D5F]">Cultos no Filtro</p>
+            <p id="kpiCulQtd" class="text-2xl font-extrabold text-[#163C73] mt-1">0</p>
+            <p id="kpiCulKids" class="text-[11px] text-[#5C5D5F] mt-1">Total Kids: 0</p>
+          </div>
+        </div>
+
+        <!-- GRÁFICOS -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-white rounded-xl border border-slate-200 p-4">
+            <h2 class="text-sm font-bold text-[#163C73] mb-3">Evolução por Culto</h2>
+            <div class="h-64"><canvas id="chartEvolucaoCultos"></canvas></div>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-4">
+            <h2 class="text-sm font-bold text-[#163C73] mb-3">Comparativo por Tipo de Culto</h2>
+            <div class="h-64"><canvas id="chartPorTipoCulto"></canvas></div>
+          </div>
+        </div>
+
+        <!-- RESUMOS -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="bg-white rounded-xl border border-slate-200 p-4">
+            <h2 class="text-sm font-bold text-[#163C73] mb-3">Última Escala</h2>
             <div id="dashUltimaEscala" class="text-sm text-[#5C5D5F]">Nenhuma escala registrada ainda.</div>
           </div>
-          <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-            <h2 class="text-base font-bold text-[#163C73] mb-3 border-b border-slate-200 pb-2">Ranking: Quem Mais Serviu</h2>
-            <ul id="dashRanking" class="space-y-2 text-sm"></ul>
+          <div class="bg-white rounded-xl border border-slate-200 p-4">
+            <h2 class="text-sm font-bold text-[#163C73] mb-3">Ranking de Serviços (Top 10)</h2>
+            <ul id="dashRanking" class="text-sm space-y-1.5"></ul>
           </div>
-          <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-            <h2 class="text-base font-bold text-[#163C73] mb-3 border-b border-slate-200 pb-2">Aniversariantes do Mês</h2>
-            <ul id="dashAniversariantes" class="space-y-2 text-sm"></ul>
-          </div>
-        </div>
-
-        <!-- PAINEL DE GRÁFICOS E FILTROS DOS CULTOS (EMBAIXO) -->
-        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-5">
-          <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-slate-200 pb-4">
-            <div>
-              <h2 class="text-base font-bold text-[#163C73]">Indicadores dos Resumos de Culto</h2>
-              <p class="text-xs text-[#5C5D5F]">Filtre por período e tipo de culto para atualizar KPIs e gráficos</p>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 w-full lg:w-auto">
-              <div>
-                <label class="block text-[11px] font-semibold text-[#5C5D5F] mb-1">Data inicial</label>
-                <input type="date" id="dashFiltroDataInicio" onchange="renderDashboardCultos()" class="w-full border border-slate-300 rounded-lg p-2 text-xs bg-white" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-[#5C5D5F] mb-1">Data final</label>
-                <input type="date" id="dashFiltroDataFim" onchange="renderDashboardCultos()" class="w-full border border-slate-300 rounded-lg p-2 text-xs bg-white" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-[#5C5D5F] mb-1">Culto</label>
-                <select id="dashFiltroCulto" onchange="renderDashboardCultos()" class="w-full border border-slate-300 rounded-lg p-2 text-xs bg-white">
-                  <option value="">Todos os cultos</option>
-                </select>
-              </div>
-              <div class="flex items-end">
-                <button type="button" onclick="limparFiltrosDashboard()" class="w-full bg-[#E9ECEF] hover:bg-[#DEE2E6] text-[#26292B] text-xs font-bold px-3 py-2 rounded-lg transition">
-                  Limpar Filtros
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div class="bg-[#F4F5F7] rounded-lg p-3.5 border border-slate-200">
-              <p class="text-[11px] font-semibold text-[#5C5D5F] uppercase">Público Total (Período)</p>
-              <p id="kpiCulPublico" class="text-2xl font-bold text-[#163C73] mt-0.5">0</p>
-              <p id="kpiCulMediaPublico" class="text-[11px] text-[#5C5D5F]">Média: 0 por culto</p>
-            </div>
-            <div class="bg-[#F4F5F7] rounded-lg p-3.5 border border-slate-200">
-              <p class="text-[11px] font-semibold text-[#5C5D5F] uppercase">Visitantes</p>
-              <p id="kpiCulVisitantes" class="text-2xl font-bold text-[#2B5B9E] mt-0.5">0</p>
-              <p id="kpiCulDecisoes" class="text-[11px] text-[#5C5D5F]">Decisões: 0</p>
-            </div>
-            <div class="bg-[#F4F5F7] rounded-lg p-3.5 border border-slate-200">
-              <p class="text-[11px] font-semibold text-[#5C5D5F] uppercase">Total de Voluntários</p>
-              <p id="kpiCulVoluntarios" class="text-2xl font-bold text-[#0F2A52] mt-0.5">0</p>
-              <p id="kpiCulMediaVol" class="text-[11px] text-[#5C5D5F]">Média: 0 por culto</p>
-            </div>
-            <div class="bg-[#F4F5F7] rounded-lg p-3.5 border border-slate-200">
-              <p class="text-[11px] font-semibold text-[#5C5D5F] uppercase">Cultos no Filtro</p>
-              <p id="kpiCulQtd" class="text-2xl font-bold text-[#26292B] mt-0.5">0</p>
-              <p id="kpiCulKids" class="text-[11px] text-[#5C5D5F]">Total Kids: 0</p>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2">
-            <div class="border border-slate-200 rounded-xl p-4 bg-white">
-              <h3 class="text-xs font-bold uppercase text-[#163C73] mb-3">Evolução por Culto (Público, Voluntários e Visitantes)</h3>
-              <div class="relative h-64">
-                <canvas id="chartEvolucaoCultos"></canvas>
-              </div>
-            </div>
-            <div class="border border-slate-200 rounded-xl p-4 bg-white">
-              <h3 class="text-xs font-bold uppercase text-[#163C73] mb-3">Totais por Tipo de Culto</h3>
-              <div class="relative h-64">
-                <canvas id="chartPorTipoCulto"></canvas>
-              </div>
-            </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-4">
+            <h2 class="text-sm font-bold text-[#163C73] mb-3">Aniversariantes do Mês</h2>
+            <ul id="dashAniversariantes" class="text-sm space-y-1.5"></ul>
           </div>
         </div>
       </section>
 
       <!-- ABA 2: ESCALAS -->
       <section id="tab-escalas" class="tab-content hidden space-y-6">
-        <div class="editor-only hidden bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-          <h2 class="text-lg font-bold text-[#163C73] mb-4">Nova Escala</h2>
-          <form id="formEscala" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="editor-only bg-white rounded-xl border border-slate-200 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Data *</label>
-              <input type="date" id="escData" required class="w-full border border-slate-300 rounded-lg p-2.5 text-sm" />
+              <h2 class="text-base font-bold text-[#163C73]">Nova Escala</h2>
+              <p class="text-xs text-[#5C5D5F]">Monte a equipe e envie direto para o WhatsApp</p>
             </div>
-            <div>
-              <div class="flex justify-between items-center mb-1">
-                <label class="block text-xs font-semibold text-[#5C5D5F]">Culto *</label>
-                <button type="button" onclick="abrirModalGerenciar('cultos')" class="text-[11px] font-bold text-[#163C73] hover:underline">
-                  Gerenciar
-                </button>
+            <div class="flex gap-2">
+              <button type="button" onclick="abrirModalGerenciar('cultos')" class="bg-[#EEF2F7] text-[#163C73] text-xs font-bold px-3 py-1.5 rounded-lg">Gerenciar Cultos</button>
+              <button type="button" onclick="abrirModalGerenciar('coordenadores')" class="bg-[#EEF2F7] text-[#163C73] text-xs font-bold px-3 py-1.5 rounded-lg">Gerenciar Coordenação</button>
+            </div>
+          </div>
+          <form id="formEscala" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Data *</label>
+                <input type="date" id="escData" required class="w-full border border-slate-300 rounded-lg p-2 text-sm" />
               </div>
-              <select id="escCulto" required class="w-full border border-slate-300 rounded-lg p-2.5 text-sm bg-white"></select>
-            </div>
-            <div>
-              <div class="flex justify-between items-center mb-1">
-                <label class="block text-xs font-semibold text-[#5C5D5F]">Coordenação</label>
-                <button type="button" onclick="abrirModalGerenciar('coordenadores')" class="text-[11px] font-bold text-[#163C73] hover:underline">
-                  Gerenciar
-                </button>
+              <div>
+                <label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Culto *</label>
+                <select id="escCulto" required class="w-full border border-slate-300 rounded-lg p-2 text-sm bg-white"></select>
               </div>
-              <select id="escCoordenacao" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm bg-white"></select>
+              <div>
+                <label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Coordenação</label>
+                <select id="escCoordenacao" class="w-full border border-slate-300 rounded-lg p-2 text-sm bg-white"></select>
+              </div>
             </div>
             <div>
-              <label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Observação (opcional)</label>
-              <input type="text" id="escObs" placeholder="Observação (opcional)" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm" />
+              <label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Observação</label>
+              <input type="text" id="escObs" placeholder="Ex: Chegar 30 min antes" class="w-full border border-slate-300 rounded-lg p-2 text-sm" />
             </div>
-
-            <div class="md:col-span-4 space-y-2 pt-2 border-t border-slate-200">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <label class="text-xs font-semibold text-[#5C5D5F]">
-                  Selecione os Voluntários Escalados (ordem alfabética):
-                  <span id="contadorVolEscala" class="ml-1 text-[#163C73] font-bold">0 selecionado(s)</span>
-                </label>
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="text-xs font-bold text-[#163C73]">Selecionar Voluntários <span id="contadorVolEscala" class="font-normal text-[#5C5D5F]">(0 selecionado(s))</span></label>
                 <div class="flex items-center gap-2">
-                  <input
-                    type="text"
-                    id="buscaVolEscala"
-                    oninput="renderSelecaoVoluntariosEscala()"
-                    placeholder="Buscar voluntário..."
-                    class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm w-full sm:w-64"
-                  />
-                  <button type="button" onclick="limparSelecaoVoluntariosEscala()" class="text-xs text-[#5C5D5F] hover:text-[#163C73] underline shrink-0">
-                    Limpar
-                  </button>
+                  <input type="text" id="buscaVolEscala" oninput="renderSelecaoVoluntariosEscala()" placeholder="Buscar nome..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs" />
+                  <button type="button" onclick="limparSelecaoVoluntariosEscala()" class="bg-[#E9ECEF] text-[#26292B] text-xs font-bold px-2.5 py-1 rounded-lg">Limpar</button>
                 </div>
               </div>
-              <div id="escVoluntariosCheckboxes" class="max-h-72 overflow-y-auto p-2 rounded-lg border border-slate-200 bg-[#F8F9FA] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+              <div id="escVoluntariosCheckboxes" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-60 overflow-y-auto p-2 bg-[#F8F9FA] rounded-lg border border-slate-200"></div>
             </div>
-
-            <div class="md:col-span-4 flex justify-end">
-              <button type="submit" class="btn-navy font-semibold px-5 py-2.5 rounded-lg text-sm">Salvar Escala</button>
-            </div>
+            <button type="submit" class="btn-navy text-xs font-bold px-5 py-2.5 rounded-lg">Salvar Escala</button>
           </form>
         </div>
 
-        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-          <h2 class="text-lg font-bold text-[#163C73] mb-4">Histórico de Escalas</h2>
+        <div class="bg-white rounded-xl border border-slate-200 p-5 space-y-3">
+          <h2 class="text-base font-bold text-[#163C73]">Escalas Registradas</h2>
           <div id="listaEscalas" class="space-y-3"></div>
         </div>
       </section>
 
-      <!-- ABA 3: RESUMO DO CULTO (PADRÃO APPSHEET) -->
+      <!-- ABA 3: CULTOS (RESUMO) -->
       <section id="tab-cultos" class="tab-content hidden space-y-6">
-        <div class="editor-only hidden bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-          <h2 class="text-lg font-bold text-[#163C73] mb-4">Resumo do Culto</h2>
-          <form id="formCulto" class="space-y-5">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-              <div>
-                <label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Data *</label>
-                <input type="date" id="culData" required class="w-full border border-slate-300 rounded-lg p-2 text-sm" />
-              </div>
-              <div>
-                <div class="flex justify-between items-center mb-1">
-                  <label class="block text-xs font-semibold text-[#5C5D5F]">Tipo de Culto *</label>
-                  <button type="button" onclick="abrirModalGerenciar('cultos')" class="text-[11px] font-bold text-[#163C73] hover:underline">
-                    Gerenciar
-                  </button>
-                </div>
-                <select id="culTipo" onchange="atualizarHorarioCulto()" class="w-full border border-slate-300 rounded-lg p-2 text-sm bg-white"></select>
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Horário</label>
-                <input type="text" id="culHorario" value="10h" class="w-full border border-slate-300 rounded-lg p-2 text-sm" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Líderes</label>
-                <input type="text" id="culLideres" value="Rafael e Kelly Cerdeira" class="w-full border border-slate-300 rounded-lg p-2 text-sm" />
-              </div>
-              <div>
-                <div class="flex justify-between items-center mb-1">
-                  <label class="block text-xs font-semibold text-[#5C5D5F]">Coordenação</label>
-                  <button type="button" onclick="abrirModalGerenciar('coordenadores')" class="text-[11px] font-bold text-[#163C73] hover:underline">
-                    Gerenciar
-                  </button>
-                </div>
-                <select id="culCoordenacao" class="w-full border border-slate-300 rounded-lg p-2 text-sm bg-white"></select>
-              </div>
+        <div class="editor-only bg-white rounded-xl border border-slate-200 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-[#163C73]">Registrar Resumo do Culto</h2>
+              <p class="text-xs text-[#5C5D5F]">Contagem completa com cálculo automático de totais</p>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="abrirModalGerenciar('cultos')" class="bg-[#EEF2F7] text-[#163C73] text-xs font-bold px-3 py-1.5 rounded-lg">Gerenciar Cultos</button>
+              <button type="button" onclick="abrirModalGerenciar('coordenadores')" class="bg-[#EEF2F7] text-[#163C73] text-xs font-bold px-3 py-1.5 rounded-lg">Gerenciar Coordenação</button>
+            </div>
+          </div>
+
+          <form id="formCulto" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Data *</label><input type="date" id="culData" required class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Tipo de Culto *</label><select id="culTipo" onchange="atualizarHorarioCulto()" required class="w-full border border-slate-300 rounded-lg p-2 text-sm bg-white"></select></div>
+              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Horário</label><input type="text" id="culHorario" placeholder="Ex: 10h" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Coordenação</label><select id="culCoordenacao" class="w-full border border-slate-300 rounded-lg p-2 text-sm bg-white"></select></div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-slate-200">
-              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Visitantes</label><input type="number" id="culVisitantes" min="0" placeholder="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Ficha Decisão</label><input type="number" id="culFichaDecisao" min="0" placeholder="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Ficha Diaconato</label><input type="number" id="culFichaDiaconato" min="0" placeholder="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div class="sm:col-span-2 lg:col-span-1"><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Líderes</label><input type="text" id="culLideres" value="Rafael e Kelly Cerdeira" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Visitantes</label><input type="number" id="culVisitantes" min="0" placeholder="0" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Ficha de Decisão</label><input type="number" id="culFichaDecisao" min="0" placeholder="0" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Ficha Diaconato</label><input type="number" id="culFichaDiaconato" min="0" placeholder="0" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
             </div>
 
             <div class="pt-3 border-t border-slate-200">
-              <div class="flex justify-between items-center mb-2">
-                <h3 class="text-xs font-bold uppercase text-[#163C73]">Voluntários por Área</h3>
-                <span class="text-xs font-bold bg-[#EEF2F7] text-[#163C73] px-2.5 py-1 rounded">Total Voluntários: <span id="calcTotalVol">0</span></span>
-              </div>
+              <p class="text-xs font-bold text-[#163C73] mb-2">Voluntários Servindo (Total: <span id="calcTotalVol">0</span>)</p>
               <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
-                <div><label class="block text-[11px] text-[#5C5D5F]">Vol. Receptivo</label><input type="number" id="volReceptivo" min="0" placeholder="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-                <div><label class="block text-[11px] text-[#5C5D5F]">Vol. Kids</label><input type="number" id="volKids" min="0" placeholder="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-                <div><label class="block text-[11px] text-[#5C5D5F]">Vol. Diaconato</label><input type="number" id="volDiaconato" min="0" placeholder="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-                <div><label class="block text-[11px] text-[#5C5D5F]">Vol. Louvor</label><input type="number" id="volLouvor" min="0" placeholder="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-                <div><label class="block text-[11px] text-[#5C5D5F]">Vol. Mídia</label><input type="number" id="volMidia" min="0" placeholder="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-                <div><label class="block text-[11px] text-[#5C5D5F]">Vol. Link</label><input type="number" id="volLink" min="0" placeholder="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-                <div><label class="block text-[11px] text-[#5C5D5F]">Vol. Consolidação</label><input type="number" id="volConsolidacao" min="0" placeholder="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+                <div><label class="block text-[11px] font-semibold text-[#5C5D5F] mb-1">Receptivo</label><input type="number" id="volReceptivo" min="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+                <div><label class="block text-[11px] font-semibold text-[#5C5D5F] mb-1">Kids</label><input type="number" id="volKids" min="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+                <div><label class="block text-[11px] font-semibold text-[#5C5D5F] mb-1">Diaconato</label><input type="number" id="volDiaconato" min="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+                <div><label class="block text-[11px] font-semibold text-[#5C5D5F] mb-1">Louvor</label><input type="number" id="volLouvor" min="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+                <div><label class="block text-[11px] font-semibold text-[#5C5D5F] mb-1">Mídia</label><input type="number" id="volMidia" min="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+                <div><label class="block text-[11px] font-semibold text-[#5C5D5F] mb-1">Link</label><input type="number" id="volLink" min="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+                <div><label class="block text-[11px] font-semibold text-[#5C5D5F] mb-1">Consolidação</label><input type="number" id="volConsolidacao" min="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
               </div>
             </div>
 
-            <div class="pt-3 border-t border-slate-200">
-              <div class="flex justify-between items-center mb-2">
-                <h3 class="text-xs font-bold uppercase text-[#163C73]">Pilares e Salão</h3>
-                <span class="text-xs font-bold bg-[#EEF2F7] text-[#163C73] px-2.5 py-1 rounded">Total Pilares: <span id="calcTotalPilares">0</span></span>
-              </div>
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div><label class="block text-[11px] text-[#5C5D5F]">Pilar A</label><input type="number" id="pilarA" min="0" placeholder="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-                <div><label class="block text-[11px] text-[#5C5D5F]">Pilar B</label><input type="number" id="pilarB" min="0" placeholder="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-                <div><label class="block text-[11px] text-[#5C5D5F]">Pilar C</label><input type="number" id="pilarC" min="0" placeholder="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-                <div><label class="block text-[11px] text-[#5C5D5F]">Hall / Fundo</label><input type="number" id="hallFundo" min="0" placeholder="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-              </div>
-            </div>
-
-            <div class="pt-3 border-t border-slate-200">
-              <div class="flex justify-between items-center mb-2">
-                <h3 class="text-xs font-bold uppercase text-[#163C73]">Kids</h3>
-                <span class="text-xs font-bold bg-[#EEF2F7] text-[#163C73] px-2.5 py-1 rounded">Total Kids: <span id="calcTotalKids">0</span></span>
-              </div>
-              <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                <div><label class="block text-[11px] text-[#5C5D5F]">Berçário</label><input type="number" id="kidsBercario" min="0" placeholder="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-                <div><label class="block text-[11px] text-[#5C5D5F]">Kids 2-3</label><input type="number" id="kids2a3" min="0" placeholder="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-                <div><label class="block text-[11px] text-[#5C5D5F]">Kids 4-6</label><input type="number" id="kids4a6" min="0" placeholder="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-                <div><label class="block text-[11px] text-[#5C5D5F]">Kids 7-9</label><input type="number" id="kids7a9" min="0" placeholder="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-                <div><label class="block text-[11px] text-[#5C5D5F]">Kids 10-13</label><input type="number" id="kids10a13" min="0" placeholder="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-slate-200 items-end">
-              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Carros</label><input type="number" id="culCarros" min="0" placeholder="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Motos</label><input type="number" id="culMotos" min="0" placeholder="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-              <div class="bg-[#163C73] text-white rounded-lg p-3 flex flex-col justify-center">
-                <div class="flex justify-between items-center">
-                  <span class="text-xs uppercase font-semibold">Público Total</span>
-                  <span id="calcPublicoTotal" class="text-2xl font-bold">0</span>
+            <div class="pt-3 border-t border-slate-200 grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div>
+                <p class="text-xs font-bold text-[#163C73] mb-2">Público Nave (Total Pilares: <span id="calcTotalPilares">0</span>)</p>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  <div><label class="block text-[11px] font-semibold text-[#5C5D5F] mb-1">Pilar A</label><input type="number" id="pilarA" min="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+                  <div><label class="block text-[11px] font-semibold text-[#5C5D5F] mb-1">Pilar B</label><input type="number" id="pilarB" min="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+                  <div><label class="block text-[11px] font-semibold text-[#5C5D5F] mb-1">Pilar C</label><input type="number" id="pilarC" min="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+                  <div><label class="block text-[11px] font-semibold text-[#5C5D5F] mb-1">Hall / Fundo</label><input type="number" id="hallFundo" min="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
                 </div>
-                <span class="text-[10px] text-slate-200 mt-0.5">Voluntários + Pilares + Hall/Fundo + Kids</span>
+              </div>
+              <div>
+                <p class="text-xs font-bold text-[#163C73] mb-2">Público Kids (Total Kids: <span id="calcTotalKids">0</span>)</p>
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                  <div><label class="block text-[11px] font-semibold text-[#5C5D5F] mb-1">Berçário</label><input type="number" id="kidsBercario" min="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+                  <div><label class="block text-[11px] font-semibold text-[#5C5D5F] mb-1">2-3 anos</label><input type="number" id="kids2a3" min="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+                  <div><label class="block text-[11px] font-semibold text-[#5C5D5F] mb-1">4-6 anos</label><input type="number" id="kids4a6" min="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+                  <div><label class="block text-[11px] font-semibold text-[#5C5D5F] mb-1">7-9 anos</label><input type="number" id="kids7a9" min="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+                  <div><label class="block text-[11px] font-semibold text-[#5C5D5F] mb-1">10-13 (Link)</label><input type="number" id="kids10a13" min="0" class="cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+                </div>
               </div>
             </div>
 
-            <textarea id="culResumo" placeholder="Observações / ocorrências do culto (opcional)..." rows="2" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm"></textarea>
-
-            <div class="flex justify-end">
-              <button type="submit" class="btn-navy font-semibold px-5 py-2.5 rounded-lg text-sm">Salvar Resumo do Culto</button>
+            <div class="pt-3 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Carros</label><input type="number" id="culCarros" min="0" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Motos</label><input type="number" id="culMotos" min="0" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+              <div class="sm:col-span-2 bg-[#EEF2F7] rounded-lg px-4 py-2 flex items-center justify-between">
+                <span class="text-xs font-bold text-[#163C73]">PÚBLICO TOTAL:</span>
+                <span id="calcPublicoTotal" class="text-xl font-extrabold text-[#163C73]">0</span>
+              </div>
             </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Observações / Resumo</label>
+              <textarea id="culResumo" rows="2" class="w-full border border-slate-300 rounded-lg p-2 text-sm" placeholder="Anotações gerais do culto..."></textarea>
+            </div>
+
+            <button type="submit" class="btn-navy text-xs font-bold px-5 py-2.5 rounded-lg">Salvar Resumo do Culto</button>
           </form>
+
+          <details class="pt-3 border-t border-slate-200">
+            <summary class="text-xs font-bold text-[#163C73] cursor-pointer">Importar resumos em massa (CSV / Excel)</summary>
+            <div class="mt-2 space-y-2">
+              <textarea id="importCulCsv" rows="4" class="w-full border border-slate-300 rounded-lg p-2 text-xs font-mono" placeholder="Cole as linhas copiadas da planilha..."></textarea>
+              <div class="flex items-center gap-3">
+                <button type="button" onclick="importarCultosMassa()" class="bg-[#5C5D5F] hover:bg-[#26292B] text-white text-xs font-bold px-3 py-1.5 rounded-lg">Importar Linhas</button>
+                <span id="importCulStatus" class="text-xs text-[#163C73] font-semibold"></span>
+              </div>
+            </div>
+          </details>
         </div>
 
-        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <h2 class="text-lg font-bold text-[#163C73]">Resumos de Culto Registrados</h2>
+        <div class="bg-white rounded-xl border border-slate-200 p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold text-[#163C73]">Histórico de Cultos</h2>
             <span id="contadorCultosVisiveis" class="text-xs text-[#5C5D5F]"></span>
           </div>
-          <div id="listaCultos" class="space-y-4"></div>
-          <div id="paginacaoCultos" class="mt-4 pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 hidden">
+          <div id="listaCultos" class="space-y-3"></div>
+          <div id="paginacaoCultos" class="hidden pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
             <span id="infoPaginacaoCultos" class="text-xs text-[#5C5D5F]"></span>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" id="btnVerMaisCultos" onclick="verMaisCultos()" class="bg-[#EEF2F7] hover:bg-[#DCE4F0] text-[#163C73] text-xs font-bold px-3.5 py-1.5 rounded-lg">
-                Ver mais (+10)
-              </button>
-              <button type="button" id="btnTodosCultos" onclick="mostrarTodosCultos()" class="bg-[#F4F5F7] hover:bg-[#E9ECEF] text-[#26292B] text-xs font-bold px-3.5 py-1.5 rounded-lg">
-                Mostrar todos
-              </button>
-              <button type="button" id="btnRecolherCultos" onclick="recolherCultos()" class="hidden bg-[#F4F5F7] hover:bg-[#E9ECEF] text-[#5C5D5F] text-xs font-bold px-3.5 py-1.5 rounded-lg">
-                Mostrar só os 10 últimos
-              </button>
+            <div class="flex gap-2">
+              <button type="button" id="btnVerMaisCultos" onclick="verMaisCultos()" class="bg-[#EEF2F7] text-[#163C73] text-xs font-bold px-3 py-1.5 rounded-lg">Ver mais 10</button>
+              <button type="button" id="btnTodosCultos" onclick="mostrarTodosCultos()" class="bg-[#163C73] text-white text-xs font-bold px-3 py-1.5 rounded-lg">Mostrar todos</button>
+              <button type="button" id="btnRecolherCultos" onclick="recolherCultos()" class="bg-[#E9ECEF] text-[#26292B] text-xs font-bold px-3 py-1.5 rounded-lg">Recolher</button>
             </div>
-          </div>
-        </div>
-
-        <div class="editor-only hidden bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-          <h3 class="text-sm font-bold text-[#163C73] mb-1">Importar Base de Resumos (Excel / Sheets / CSV)</h3>
-          <p class="text-xs text-[#5C5D5F] mb-2">
-            Sequência: Data, Tipo de Culto, Horário, Líderes, Coordenação, Visitantes, Ficha Decisão, Ficha Diaconato, Vol. Receptivo, Vol. Kids, Vol. Diaconato, Vol. Louvor, Vol. Mídia, Vol. Link, Vol. Consolidação, Total Voluntários, Pilar A, Pilar B, Pilar C, Total Pilares, Hall / Fundo, Berçário, Kids 2-3, Kids 4-6, Kids 7-9, Kids 10-13, Total Kids, Carros, Motos, Público Total.
-          </p>
-          <textarea id="importCulCsv" rows="5" placeholder="2026-12-20	Culto de Celebração - Domingo - 10h	10h	Rafael e Kelly Cerdeira	Gino e Suzy Veras	12	2	1	4	3	5	2	2	1	1	24	80	70	60	210	15	5	8	12	10	4	39	35	12	288" class="w-full border border-slate-300 rounded-lg p-2.5 text-xs font-mono"></textarea>
-          <div class="flex flex-wrap justify-between items-center gap-2 mt-2">
-            <span id="importCulStatus" class="text-xs text-[#5C5D5F]"></span>
-            <button type="button" onclick="importarCultosMassa()" class="bg-[#5C5D5F] hover:bg-[#26292B] text-white font-bold px-4 py-2 rounded-lg text-xs">
-              Importar Resumos
-            </button>
           </div>
         </div>
       </section>
 
       <!-- ABA 4: VOLUNTÁRIOS -->
       <section id="tab-voluntarios" class="tab-content hidden space-y-6">
-        <div class="editor-only hidden bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-          <h2 class="text-lg font-bold text-[#163C73] mb-4">Cadastrar Voluntário</h2>
-          <form id="formVoluntario" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-            <input type="text" id="volNome" placeholder="Nome completo" required class="border border-slate-300 rounded-lg p-2.5 text-sm" />
-            <input type="text" id="volTel" placeholder="WhatsApp (Ex: 92999999999)" class="border border-slate-300 rounded-lg p-2.5 text-sm" />
-            <input type="date" id="volNasc" title="Data de Nascimento" class="border border-slate-300 rounded-lg p-2.5 text-sm" />
-            <input type="text" id="volFuncao" placeholder="Função / Disponibilidade" class="border border-slate-300 rounded-lg p-2.5 text-sm" />
-            <div class="sm:col-span-2 md:col-span-4 flex justify-end">
-              <button type="submit" class="btn-navy font-semibold px-5 py-2.5 rounded-lg text-sm">Adicionar Voluntário</button>
-            </div>
+        <div class="editor-only bg-white rounded-xl border border-slate-200 p-5 space-y-4">
+          <h2 class="text-base font-bold text-[#163C73]">Cadastrar Voluntário</h2>
+          <form id="formVoluntario" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+            <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Nome completo *</label><input type="text" id="volNome" required class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">WhatsApp / Telefone</label><input type="text" id="volTel" placeholder="92999999999" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Data de Nascimento</label><input type="date" id="volNasc" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Função / Disponibilidade</label><input type="text" id="volFuncao" placeholder="Ex: Diácono, Domingo 10h" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+            <div class="sm:col-span-2 lg:col-span-4"><button type="submit" class="btn-navy text-xs font-bold px-5 py-2 rounded-lg">Cadastrar Voluntário</button></div>
           </form>
 
-          <div class="mt-6 pt-5 border-t border-slate-200">
-            <h3 class="text-sm font-bold text-[#163C73] mb-2">Importação em Massa (Cole direto do Excel/Sheets ou CSV com Data do Cadastro)</h3>
-            <textarea id="importVolCsv" rows="5" placeholder="Cole as linhas do recadastramento..." class="w-full border border-slate-300 rounded-lg p-2.5 text-xs font-mono"></textarea>
-            <div class="flex flex-wrap justify-between items-center gap-2 mt-2">
-              <span id="importVolStatus" class="text-xs text-[#5C5D5F]"></span>
-              <button type="button" onclick="importarVoluntariosMassa()" class="bg-[#5C5D5F] hover:bg-[#26292B] text-white font-bold px-4 py-2 rounded-lg text-xs">
-                Importar Lista
-              </button>
+          <details class="pt-3 border-t border-slate-200">
+            <summary class="text-xs font-bold text-[#163C73] cursor-pointer">Importar voluntários em massa (CSV / Excel)</summary>
+            <div class="mt-2 space-y-2">
+              <textarea id="importVolCsv" rows="4" class="w-full border border-slate-300 rounded-lg p-2 text-xs font-mono" placeholder="Cole as linhas copiadas da planilha..."></textarea>
+              <div class="flex items-center gap-3">
+                <button type="button" onclick="importarVoluntariosMassa()" class="bg-[#5C5D5F] hover:bg-[#26292B] text-white text-xs font-bold px-3 py-1.5 rounded-lg">Importar Voluntários</button>
+                <span id="importVolStatus" class="text-xs text-[#163C73] font-semibold"></span>
+              </div>
             </div>
-          </div>
+          </details>
         </div>
 
-        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
-          <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
-            <div class="flex flex-wrap items-center gap-3 flex-1 min-w-[240px]">
-              <h2 class="text-lg font-bold text-[#163C73]">Lista de Voluntários</h2>
-              <input
-                type="text"
-                id="buscaVoluntarioLista"
-                oninput="renderAll()"
-                placeholder="Pesquisar nome, função, GC, WhatsApp..."
-                class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm w-full sm:w-72 bg-white"
-              />
-            </div>
-            <div id="barraAcoesVoluntarios" class="admin-only hidden flex flex-wrap items-center gap-2">
-              <span id="contadorSelecionadosVol" class="text-xs font-semibold text-[#5C5D5F] bg-[#F4F5F7] border border-slate-200 px-3 py-1.5 rounded-lg">
-                0 selecionado(s)
-              </span>
-              <button type="button" onclick="alternarSelecionarTodosVoluntarios()" class="bg-[#E9ECEF] hover:bg-[#DEE2E6] text-[#26292B] text-xs font-bold px-3 py-1.5 rounded-lg">
-                Selecionar todos
-              </button>
-              <button type="button" id="btnExcluirSelecionadosVol" onclick="excluirVoluntariosSelecionados()" disabled class="bg-red-700 hover:bg-red-800 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold px-3 py-1.5 rounded-lg">
-                Excluir selecionados
-              </button>
+        <div class="bg-white rounded-xl border border-slate-200 p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-base font-bold text-[#163C73]">Lista de Voluntários</h2>
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="text" id="buscaVoluntarioLista" oninput="renderAll()" placeholder="Buscar voluntário..." class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs" />
+              <div class="admin-only hidden flex items-center gap-2">
+                <span id="contadorSelecionadosVol" class="text-xs text-[#5C5D5F]">0 selecionado(s)</span>
+                <button type="button" id="btnExcluirSelecionadosVol" onclick="excluirVoluntariosSelecionados()" disabled class="bg-red-600 disabled:opacity-40 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Excluir selecionados</button>
+              </div>
             </div>
           </div>
-          <table class="w-full text-sm text-left border-collapse">
-            <thead>
-              <tr class="bg-[#F4F5F7] text-[#5C5D5F] uppercase text-xs">
-                <th class="p-3 border-b admin-only hidden w-10 text-center">
-                  <input type="checkbox" id="checkTodosVoluntarios" onclick="alternarSelecionarTodosVoluntarios(this.checked)" title="Selecionar todos" />
-                </th>
-                <th class="p-3 border-b">Nome</th>
-                <th class="p-3 border-b">Função / Disponibilidade</th>
-                <th class="p-3 border-b">Aniversário</th>
-                <th class="p-3 border-b">WhatsApp</th>
-                <th class="p-3 border-b">GC / Confirma</th>
-                <th class="p-3 border-b text-center">Vezes que Serviu</th>
-                <th class="p-3 border-b text-right editor-only hidden">Ações</th>
-              </tr>
-            </thead>
-            <tbody id="tabelaVoluntarios"></tbody>
-          </table>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-[#F8F9FA] text-[#5C5D5F] text-xs uppercase border-b border-slate-200">
+                <tr>
+                  <th class="p-3 w-10 text-center admin-only hidden"><input type="checkbox" id="checkTodosVoluntarios" onchange="alternarSelecionarTodosVoluntarios(this.checked)" /></th>
+                  <th class="p-3">Nome</th>
+                  <th class="p-3">Função / Disp.</th>
+                  <th class="p-3">Nascimento</th>
+                  <th class="p-3">WhatsApp</th>
+                  <th class="p-3">GC / Info</th>
+                  <th class="p-3 text-center">Serviços</th>
+                  <th class="p-3 text-right editor-only">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="tabelaVoluntarios"></tbody>
+            </table>
+          </div>
         </div>
       </section>
 
-      <!-- ABA 5: MATERIAIS (RELATÓRIO MATERIAL DIACONATO) -->
+      <!-- ABA 5: MATERIAIS -->
       <section id="tab-materiais" class="tab-content hidden space-y-6">
-        <div class="editor-only hidden bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div class="editor-only bg-white rounded-xl border border-slate-200 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 class="text-lg font-bold text-[#163C73]">Relatório Material Diaconato</h2>
-              <p class="text-xs text-[#5C5D5F]">Preencha os itens e envie no WhatsApp no formato padrão</p>
+              <h2 class="text-base font-bold text-[#163C73]">Relatório Material Diaconato</h2>
+              <p class="text-xs text-[#5C5D5F]">Preencha, salve no histórico e envie pronto para o WhatsApp</p>
             </div>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="enviarFormularioMaterialWhatsApp()" class="bg-[#163C73] hover:bg-[#0F2A52] text-white text-xs font-bold px-4 py-2 rounded-lg">
-                Enviar no WhatsApp
-              </button>
-              <button type="button" onclick="copiarFormularioMaterialWhatsApp()" class="bg-[#EEF2F7] hover:bg-[#DCE4F0] text-[#163C73] text-xs font-bold px-3.5 py-2 rounded-lg">
-                Copiar Texto
-              </button>
-            </div>
+            <button type="button" onclick="enviarUltimoMaterialWhatsApp()" class="bg-[#EEF2F7] text-[#163C73] text-xs font-bold px-3 py-1.5 rounded-lg">Reenviar Último (WhatsApp)</button>
           </div>
-
-          <form id="formMaterialRelatorio" class="space-y-5">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Data *</label>
-                <input type="date" id="matData" required class="mat-calc w-full border border-slate-300 rounded-lg p-2.5 text-sm" />
-              </div>
-              <div>
-                <div class="flex justify-between items-center mb-1">
-                  <label class="block text-xs font-semibold text-[#5C5D5F]">Culto *</label>
-                  <button type="button" onclick="abrirModalGerenciar('cultos')" class="text-[11px] font-bold text-[#163C73] hover:underline">
-                    Gerenciar
-                  </button>
-                </div>
-                <select id="matCulto" required class="mat-calc w-full border border-slate-300 rounded-lg p-2.5 text-sm bg-white"></select>
-              </div>
+          <form id="formMaterialRelatorio" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Data *</label><input type="date" id="matData" required class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Culto *</label><select id="matCulto" required class="w-full border border-slate-300 rounded-lg p-2 text-sm bg-white"></select></div>
             </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-3 border-t border-slate-200">
-              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Canetas</label><input type="number" id="matCanetas" min="0" placeholder="0" class="mat-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Ficha de visitantes Diaconato</label><input type="number" id="matFichasVisitantes" min="0" placeholder="0" class="mat-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Salvas</label><input type="number" id="matSalvas" min="0" placeholder="0" class="mat-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Placas Ofertas</label><input type="number" id="matPlacasOfertas" min="0" placeholder="0" class="mat-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Maquininhas</label><input type="number" id="matMaquininhas" min="0" placeholder="0" class="mat-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Carregador Maquininhas</label><input type="number" id="matCarregadorMaquininhas" min="0" placeholder="0" class="mat-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Caneca Lagoinha Branca</label><input type="number" id="matCanecaBranca" min="0" placeholder="0" class="mat-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Caneca Shine</label><input type="number" id="matCanecaShine" min="0" placeholder="0" class="mat-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Caneca Rocket</label><input type="number" id="matCanecaRocket" min="0" placeholder="0" class="mat-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Taça Shine</label><input type="number" id="matTacaShine" min="0" placeholder="0" class="mat-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Crachás Diaconato</label><input type="number" id="matCrachas" min="0" placeholder="0" class="mat-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Rádios</label><input type="number" id="matRadios" min="0" placeholder="0" class="mat-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Carregador dos Rádios</label><input type="number" id="matCarregadorRadios" min="0" placeholder="0" class="mat-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Fones de Ouvido dos Rádios</label><input type="number" id="matFonesRadios" min="0" placeholder="0" class="mat-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 pt-2 border-t border-slate-200">
+              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Canetas</label><input type="number" id="matCanetas" min="0" placeholder="0" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Ficha de visitantes Diaconato</label><input type="number" id="matFichasVisitantes" min="0" placeholder="0" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Salvas</label><input type="number" id="matSalvas" min="0" placeholder="0" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Placas Ofertas</label><input type="number" id="matPlacasOfertas" min="0" placeholder="0" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Maquininhas</label><input type="number" id="matMaquininhas" min="0" placeholder="0" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Carregador Maquininhas</label><input type="number" id="matCarregadorMaquininhas" min="0" placeholder="0" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Caneca Lagoinha Branca</label><input type="number" id="matCanecaBranca" min="0" placeholder="0" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Caneca Shine</label><input type="number" id="matCanecaShine" min="0" placeholder="0" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Caneca Rocket</label><input type="number" id="matCanecaRocket" min="0" placeholder="0" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Taça Shine</label><input type="number" id="matTacaShine" min="0" placeholder="0" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Crachás Diaconato</label><input type="number" id="matCrachas" min="0" placeholder="0" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Rádios</label><input type="number" id="matRadios" min="0" placeholder="0" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Carregador dos Rádios</label><input type="number" id="matCarregadorRadios" min="0" placeholder="0" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+              <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Fones de Ouvido dos Rádios</label><input type="number" id="matFonesRadios" min="0" placeholder="0" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
             </div>
-
-            <div class="flex flex-wrap justify-between items-center gap-3 pt-3 border-t border-slate-200">
-              <span id="matFormStatus" class="text-xs text-[#5C5D5F]"></span>
-              <div class="flex gap-2">
-                <button type="button" onclick="limparFormularioMaterial()" class="bg-[#E9ECEF] hover:bg-[#DEE2E6] text-[#26292B] font-semibold px-4 py-2.5 rounded-lg text-sm">
-                  Limpar
-                </button>
-                <button type="submit" class="btn-navy font-semibold px-5 py-2.5 rounded-lg text-sm">
-                  Salvar Relatório
-                </button>
-              </div>
+            <div class="flex flex-wrap items-center gap-2 pt-2">
+              <button type="submit" class="btn-navy text-xs font-bold px-4 py-2 rounded-lg">Salvar Relatório</button>
+              <button type="button" onclick="enviarFormularioMaterialWhatsApp()" class="bg-[#2B5B9E] hover:bg-[#163C73] text-white text-xs font-bold px-4 py-2 rounded-lg">Enviar WhatsApp</button>
+              <button type="button" onclick="copiarFormularioMaterialWhatsApp()" class="bg-[#EEF2F7] text-[#163C73] text-xs font-bold px-4 py-2 rounded-lg">Copiar Texto</button>
+              <button type="button" onclick="limparFormularioMaterial()" class="bg-[#E9ECEF] text-[#26292B] text-xs font-bold px-4 py-2 rounded-lg">Limpar / Padrão</button>
+              <span id="matFormStatus" class="text-xs text-[#163C73] font-semibold"></span>
             </div>
           </form>
         </div>
 
-        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-          <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
-            <h2 class="text-lg font-bold text-[#163C73]">Relatórios de Materiais Registrados</h2>
-            <button type="button" onclick="enviarUltimoMaterialWhatsApp()" class="bg-[#163C73] hover:bg-[#0F2A52] text-white text-xs font-bold px-4 py-2 rounded-lg">
-              Enviar Último no WhatsApp
-            </button>
-          </div>
-          <div id="listaMateriais" class="space-y-4"></div>
+        <div class="bg-white rounded-xl border border-slate-200 p-5 space-y-3">
+          <h2 class="text-base font-bold text-[#163C73]">Histórico de Relatórios de Materiais</h2>
+          <div id="listaMateriais" class="space-y-3"></div>
         </div>
       </section>
 
-      <!-- ABA 6: USUÁRIOS (SOMENTE ADMIN) -->
+      <!-- ABA 6: USUÁRIOS (ADMIN) -->
       <section id="tab-usuarios" class="tab-content hidden space-y-6">
-        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-          <h2 class="text-lg font-bold text-[#163C73] mb-4">Liberar Acesso para Pessoa</h2>
-          <form id="formUsuario" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-            <input type="text" id="usrNome" placeholder="Nome da pessoa" required class="border border-slate-300 rounded-lg p-2.5 text-sm" />
-            <input type="text" id="usrLogin" placeholder="Usuário (sem espaços)" required class="border border-slate-300 rounded-lg p-2.5 text-sm" />
-            <input type="text" id="usrSenha" placeholder="Senha inicial" required class="border border-slate-300 rounded-lg p-2.5 text-sm" />
-            <select id="usrRole" class="border border-slate-300 rounded-lg p-2.5 text-sm bg-white">
-              <option value="voluntario">Voluntário (Somente leitura • Dashboard e Escalas)</option>
-              <option value="operador">Operador (Visualização)</option>
-              <option value="coordenador">Coordenador (Edita sem excluir • Sem Usuários)</option>
-              <option value="admin">Admin (Acesso total • Pode excluir)</option>
-            </select>
-            <div class="sm:col-span-2 md:col-span-4 flex justify-end">
-              <button type="submit" class="btn-navy font-semibold px-5 py-2.5 rounded-lg text-sm">Cadastrar Usuário</button>
+        <div class="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
+          <h2 class="text-base font-bold text-[#163C73]">Cadastrar Usuário</h2>
+          <form id="formUsuario" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+            <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Nome completo *</label><input type="text" id="usrNome" required class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Login *</label><input type="text" id="usrLogin" required class="w-full border border-slate-300 rounded-lg p-2 text-sm font-mono" /></div>
+            <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Senha inicial *</label><input type="text" id="usrSenha" required class="w-full border border-slate-300 rounded-lg p-2 text-sm font-mono" /></div>
+            <div>
+              <label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Perfil</label>
+              <select id="usrRole" class="w-full border border-slate-300 rounded-lg p-2 text-sm bg-white">
+                <option value="voluntario">Voluntário (Somente leitura)</option>
+                <option value="operador">Operador (Visualização)</option>
+                <option value="coordenador">Coordenador (Edita sem excluir)</option>
+                <option value="admin">Admin (Acesso total)</option>
+              </select>
             </div>
+            <div class="sm:col-span-2 lg:col-span-4"><button type="submit" class="btn-navy text-xs font-bold px-5 py-2 rounded-lg">Cadastrar Usuário</button></div>
           </form>
         </div>
 
-        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
-          <h2 class="text-lg font-bold text-[#163C73] mb-4">Usuários com Acesso ao Site</h2>
-          <table class="w-full text-sm text-left border-collapse">
-            <thead>
-              <tr class="bg-[#F4F5F7] text-[#5C5D5F] uppercase text-xs">
-                <th class="p-3 border-b">Nome</th>
-                <th class="p-3 border-b">Login</th>
-                <th class="p-3 border-b">Senha</th>
-                <th class="p-3 border-b">Perfil</th>
-                <th class="p-3 border-b text-right">Ações</th>
-              </tr>
-            </thead>
-            <tbody id="tabelaUsuarios"></tbody>
-          </table>
+        <div class="bg-white rounded-xl border border-slate-200 p-5 space-y-3">
+          <h2 class="text-base font-bold text-[#163C73]">Usuários Cadastrados</h2>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-[#F8F9FA] text-[#5C5D5F] text-xs uppercase border-b border-slate-200">
+                <tr>
+                  <th class="p-3">Nome</th>
+                  <th class="p-3">Login</th>
+                  <th class="p-3">Senha</th>
+                  <th class="p-3">Perfil</th>
+                  <th class="p-3 text-right">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="tabelaUsuarios"></tbody>
+            </table>
+          </div>
         </div>
       </section>
-
     </main>
 
-    <!-- MODAIS -->
+    <!-- MODAL GERENCIAR CULTOS / COORDENADORES -->
     <div id="modalGerenciar" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4 z-50" onclick="fecharModalGerenciarBackdrop(event)">
-      <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-xl max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-2xl overflow-hidden max-h-[90vh] flex flex-col">
         <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-[#F8F9FA]">
           <div>
             <h3 id="modalGerenciarTitulo" class="text-base font-bold text-[#163C73]">Gerenciar</h3>
-            <p id="modalGerenciarSub" class="text-xs text-[#5C5D5F]">Incluir, excluir ou restaurar lista padrão</p>
+            <p id="modalGerenciarSub" class="text-xs text-[#5C5D5F]"></p>
           </div>
-          <button type="button" onclick="fecharModalGerenciar()" class="text-[#5C5D5F] hover:text-[#26292B] text-xl font-bold leading-none px-2" aria-label="Fechar">×</button>
+          <button type="button" onclick="fecharModalGerenciar()" class="text-[#5C5D5F] hover:text-[#26292B] text-xl font-bold px-2">×</button>
         </div>
         <div class="p-5 overflow-y-auto space-y-4">
-          <div id="modalConteudoCultos" class="hidden space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-semibold text-[#5C5D5F]">Montar culto no padrão com traços</span>
-              <button type="button" onclick="restaurarCultosPadrao()" class="text-xs text-[#5C5D5F] hover:text-[#163C73] underline">Restaurar lista padrão</button>
-            </div>
-
+          <div id="modalConteudoCultos" class="hidden space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <div class="sm:col-span-2">
-                <label class="block text-[11px] font-semibold text-[#5C5D5F] mb-1">Buscar ou filtrar Tipo de Culto</label>
-                <input
-                  type="text"
-                  id="buscaTipoCulto"
-                  oninput="filtrarTiposCultoBuilder()"
-                  placeholder="Digite para buscar (ex: Celebração, Shine, Fé)..."
-                  class="w-full border border-slate-300 rounded-lg p-2 text-sm"
-                />
-              </div>
-              <div class="flex items-end">
-                <button
-                  type="button"
-                  onclick="alternarNovoTipoCulto()"
-                  class="w-full bg-[#EEF2F7] hover:bg-[#DCE4F0] text-[#163C73] border border-[#CBD5E1] font-bold px-3 py-2 rounded-lg text-xs"
-                >
-                  + Novo tipo de culto
-                </button>
-              </div>
+              <input type="text" id="buscaTipoCulto" oninput="filtrarTiposCultoBuilder()" placeholder="Buscar tipo..." class="border border-slate-300 rounded-lg p-2 text-xs" />
+              <select id="selectTipoCulto" onchange="atualizarPreviaCulto()" class="border border-slate-300 rounded-lg p-2 text-xs bg-white sm:col-span-2"></select>
             </div>
-
-            <div id="boxNovoTipoCulto" class="hidden bg-[#F8F9FA] border border-slate-200 rounded-xl p-3 space-y-2">
-              <label class="block text-[11px] font-semibold text-[#163C73]">Adicionar novo Tipo de Culto à pré-lista</label>
-              <div class="flex gap-2">
-                <input
-                  type="text"
-                  id="novoTipoCultoInput"
-                  placeholder="Ex: Conferência Profética"
-                  class="flex-1 border border-slate-300 rounded-lg p-2 text-sm bg-white"
-                />
-                <button type="button" onclick="salvarNovoTipoCulto()" class="btn-navy font-bold px-3 py-2 rounded-lg text-xs shrink-0">
-                  Salvar tipo
-                </button>
-              </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="alternarNovoTipoCulto()" class="text-xs font-bold text-[#163C73] hover:underline">+ Novo tipo de culto</button>
             </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-              <div class="sm:col-span-5">
-                <label class="block text-[11px] font-semibold text-[#5C5D5F] mb-1">Tipo de Culto</label>
-                <select id="selectTipoCulto" onchange="atualizarPreviaCulto()" class="w-full border border-slate-300 rounded-lg p-2 text-sm bg-white"></select>
-              </div>
-              <div class="sm:col-span-4">
-                <label class="block text-[11px] font-semibold text-[#5C5D5F] mb-1">Dia</label>
-                <select id="selectDiaCulto" onchange="atualizarPreviaCulto()" class="w-full border border-slate-300 rounded-lg p-2 text-sm bg-white">
-                  <option value="Domingo">Domingo</option>
-                  <option value="Segunda">Segunda</option>
-                  <option value="Terça">Terça</option>
-                  <option value="Quarta">Quarta</option>
-                  <option value="Quinta">Quinta</option>
-                  <option value="Sexta">Sexta</option>
-                  <option value="Sábado">Sábado</option>
-                </select>
-              </div>
-              <div class="sm:col-span-3">
-                <label class="block text-[11px] font-semibold text-[#5C5D5F] mb-1">Hora</label>
-                <input
-                  type="text"
-                  id="selectHoraCulto"
-                  list="listaHorasCulto"
-                  value="10h"
-                  oninput="atualizarPreviaCulto()"
-                  placeholder="Ex: 10h ou 19h30"
-                  class="w-full border border-slate-300 rounded-lg p-2 text-sm bg-white"
-                />
-                <datalist id="listaHorasCulto">
-                  <option value="06h"></option>
-                  <option value="08h"></option>
-                  <option value="09h"></option>
-                  <option value="10h"></option>
-                  <option value="15h"></option>
-                  <option value="17h"></option>
-                  <option value="18h"></option>
-                  <option value="19h"></option>
-                  <option value="19h30"></option>
-                  <option value="19:30h"></option>
-                  <option value="20h"></option>
-                </datalist>
-              </div>
+            <div id="boxNovoTipoCulto" class="hidden flex gap-2">
+              <input type="text" id="novoTipoCultoInput" placeholder="Ex: Culto de Mulheres" class="flex-1 border border-slate-300 rounded-lg p-2 text-xs" />
+              <button type="button" onclick="salvarNovoTipoCulto()" class="btn-navy text-xs font-bold px-3 rounded-lg">Salvar Tipo</button>
             </div>
-
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-[#F4F5F7] border border-slate-200 rounded-xl px-3.5 py-2.5">
-              <div class="text-xs text-[#5C5D5F]">
-                Prévia: <strong id="previaCultoFormatado" class="text-[#163C73]">Culto de Celebração - Domingo - 10h</strong>
-              </div>
-              <button type="button" onclick="adicionarTipoCulto()" class="btn-navy font-bold px-4 py-2 rounded-lg text-sm shrink-0">
-                Incluir
-              </button>
+            <div class="grid grid-cols-2 gap-2">
+              <select id="selectDiaCulto" onchange="atualizarPreviaCulto()" class="border border-slate-300 rounded-lg p-2 text-xs bg-white">
+                <option>Domingo</option><option>Segunda</option><option>Terça</option><option>Quarta</option><option>Quinta</option><option>Sexta</option><option>Sábado</option>
+              </select>
+              <input type="text" id="selectHoraCulto" oninput="atualizarPreviaCulto()" value="10h" placeholder="Ex: 19h30" class="border border-slate-300 rounded-lg p-2 text-xs" />
             </div>
-
-            <div id="listaCultosChips" class="flex flex-wrap gap-2 pt-1"></div>
+            <div class="bg-[#EEF2F7] rounded-lg p-2.5 flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-[#163C73]" id="previaCultoFormatado"></span>
+              <button type="button" onclick="adicionarTipoCulto()" class="btn-navy text-xs font-bold px-3 py-1.5 rounded-lg">Adicionar Culto</button>
+            </div>
+            <div id="listaCultosChips" class="flex flex-wrap gap-1.5"></div>
+            <button type="button" onclick="restaurarCultosPadrao()" class="text-xs text-[#5C5D5F] underline">Restaurar lista padrão</button>
           </div>
-          <div id="modalConteudoCoordenadores" class="hidden space-y-3">
-            <div class="flex justify-end">
-              <button type="button" onclick="restaurarCoordenadoresPadrao()" class="text-xs text-[#5C5D5F] hover:text-[#163C73] underline">Restaurar lista padrão</button>
+          <div id="modalConteudoCoordenadores" class="hidden space-y-4">
+            <div class="flex gap-2">
+              <input type="text" id="novoCoordenadorNome" placeholder="Nome ou dupla..." class="flex-1 border border-slate-300 rounded-lg p-2 text-xs" />
+              <button type="button" onclick="adicionarCoordenador()" class="btn-navy text-xs font-bold px-3 rounded-lg">Adicionar</button>
             </div>
-            <div class="flex flex-col sm:flex-row gap-2">
-              <input type="text" id="novoCoordenadorNome" placeholder="Ex: Lucas e Ana" class="flex-1 border border-slate-300 rounded-lg p-2 text-sm" />
-              <button type="button" onclick="adicionarCoordenador()" class="btn-navy font-bold px-4 py-2 rounded-lg text-sm">Incluir</button>
-            </div>
-            <div id="listaCoordenadoresChips" class="flex flex-wrap gap-2 pt-1"></div>
+            <div id="listaCoordenadoresChips" class="flex flex-wrap gap-1.5"></div>
+            <button type="button" onclick="restaurarCoordenadoresPadrao()" class="text-xs text-[#5C5D5F] underline">Restaurar lista padrão</button>
           </div>
-        </div>
-        <div class="px-5 py-3 border-t border-slate-200 bg-[#F8F9FA] flex justify-end">
-          <button type="button" onclick="fecharModalGerenciar()" class="bg-[#163C73] hover:bg-[#0F2A52] text-white text-xs font-bold px-4 py-2 rounded-lg">Concluir</button>
         </div>
       </div>
     </div>
 
+    <!-- MODAL ESCALA (EDITAR / FREQUÊNCIA) -->
     <div id="modalEscala" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4 z-50" onclick="fecharModalEscalaBackdrop(event)">
-      <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-2xl overflow-hidden max-h-[90vh] flex flex-col">
         <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-[#F8F9FA]">
           <div>
             <h3 id="modalEscalaTitulo" class="text-base font-bold text-[#163C73]">Escala</h3>
             <p id="modalEscalaSub" class="text-xs text-[#5C5D5F]"></p>
           </div>
-          <button type="button" onclick="fecharModalEscala()" class="text-[#5C5D5F] hover:text-[#26292B] text-xl font-bold leading-none px-2" aria-label="Fechar">×</button>
+          <button type="button" onclick="fecharModalEscala()" class="text-[#5C5D5F] hover:text-[#26292B] text-xl font-bold px-2">×</button>
         </div>
         <div id="modalEscalaCorpo" class="p-5 overflow-y-auto space-y-4"></div>
         <div id="modalEscalaRodape" class="px-5 py-3 border-t border-slate-200 bg-[#F8F9FA] flex justify-end gap-2"></div>
       </div>
     </div>
 
-    <div id="modalVoluntario" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4 z-50" onclick="fecharModalVoluntarioBackdrop(event)">
-      <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-xl max-h-[88vh] flex flex-col overflow-hidden">
-        <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-[#F8F9FA]">
-          <div>
-            <h3 class="text-base font-bold text-[#163C73]">Editar Voluntário</h3>
-            <p class="text-xs text-[#5C5D5F]">Atualize os dados e defina se é Voluntário ou Coordenador</p>
-          </div>
-          <button type="button" onclick="fecharModalVoluntario()" class="text-[#5C5D5F] hover:text-[#26292B] text-xl font-bold leading-none px-2" aria-label="Fechar">×</button>
-        </div>
-        <div class="p-5 overflow-y-auto space-y-3">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div class="sm:col-span-2">
-              <label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Nome completo *</label>
-              <input type="text" id="editVolNome" class="w-full border border-slate-300 rounded-lg p-2 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-[#5C5D5F] mb-1">WhatsApp</label>
-              <input type="text" id="editVolTel" class="w-full border border-slate-300 rounded-lg p-2 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Data de Nascimento</label>
-              <input type="date" id="editVolNasc" class="w-full border border-slate-300 rounded-lg p-2 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Função / Disponibilidade</label>
-              <input type="text" id="editVolFuncao" class="w-full border border-slate-300 rounded-lg p-2 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-[#5C5D5F] mb-1">GC / Confirmação</label>
-              <input type="text" id="editVolGc" class="w-full border border-slate-300 rounded-lg p-2 text-sm" />
-            </div>
-          </div>
-          <label class="flex items-center gap-2.5 bg-[#F8F9FA] border border-slate-200 rounded-xl p-3 cursor-pointer">
-            <input type="checkbox" id="editVolCoordenador" class="h-4 w-4 accent-[#163C73]" />
-            <span class="text-sm font-semibold text-[#163C73]">Marcar como Coordenador</span>
-          </label>
-        </div>
-        <div class="px-5 py-3 border-t border-slate-200 bg-[#F8F9FA] flex justify-end gap-2">
-          <button type="button" onclick="fecharModalVoluntario()" class="bg-[#E9ECEF] text-[#26292B] text-xs font-bold px-4 py-2 rounded-lg">Cancelar</button>
-          <button type="button" onclick="salvarEdicaoVoluntario()" class="btn-navy text-xs font-bold px-4 py-2 rounded-lg">Salvar Alterações</button>
-        </div>
-      </div>
-    </div>
-
+    <!-- MODAL EDITAR CULTO -->
     <div id="modalCulto" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4 z-50" onclick="fecharModalCultoBackdrop(event)">
-      <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-3xl overflow-hidden max-h-[90vh] flex flex-col">
         <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-[#F8F9FA]">
           <div>
             <h3 class="text-base font-bold text-[#163C73]">Editar Resumo do Culto</h3>
-            <p class="text-xs text-[#5C5D5F]">Os totais e o público total são recalculados automaticamente</p>
+            <p class="text-xs text-[#5C5D5F]">Atualize os dados e totais do culto</p>
           </div>
-          <button type="button" onclick="fecharModalCulto()" class="text-[#5C5D5F] hover:text-[#26292B] text-xl font-bold leading-none px-2" aria-label="Fechar">×</button>
+          <button type="button" onclick="fecharModalCulto()" class="text-[#5C5D5F] hover:text-[#26292B] text-xl font-bold px-2">×</button>
         </div>
         <div class="p-5 overflow-y-auto space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Data</label><input type="date" id="editCulData" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-            <div>
-              <div class="flex justify-between items-center mb-1">
-                <label class="block text-xs font-semibold text-[#5C5D5F]">Tipo de Culto</label>
-                <button type="button" onclick="abrirModalGerenciar('cultos', 'culto')" class="text-[11px] font-bold text-[#163C73] hover:underline">Gerenciar</button>
-              </div>
-              <select id="editCulTipo" onchange="atualizarHorarioEdicaoCulto()" class="w-full border border-slate-300 rounded-lg p-2 text-sm bg-white"></select>
-            </div>
+            <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Tipo</label><select id="editCulTipo" onchange="atualizarHorarioEdicaoCulto()" class="w-full border border-slate-300 rounded-lg p-2 text-sm bg-white"></select></div>
             <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Horário</label><input type="text" id="editCulHorario" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-            <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Líderes</label><input type="text" id="editCulLideres" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-            <div class="sm:col-span-2">
-              <div class="flex justify-between items-center mb-1">
-                <label class="block text-xs font-semibold text-[#5C5D5F]">Coordenação</label>
-                <button type="button" onclick="abrirModalGerenciar('coordenadores', 'culto')" class="text-[11px] font-bold text-[#163C73] hover:underline">Gerenciar</button>
-              </div>
-              <select id="editCulCoordenacao" class="w-full border border-slate-300 rounded-lg p-2 text-sm bg-white"></select>
-            </div>
+            <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Coordenação</label><select id="editCulCoordenacao" class="w-full border border-slate-300 rounded-lg p-2 text-sm bg-white"></select></div>
           </div>
-          <div class="grid grid-cols-3 gap-3 pt-3 border-t border-slate-200">
-            <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Visitantes</label><input type="number" id="editCulVisitantes" min="0" placeholder="0" class="edit-cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-            <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Ficha Decisão</label><input type="number" id="editCulFichaDecisao" min="0" placeholder="0" class="edit-cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-            <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Ficha Diaconato</label><input type="number" id="editCulFichaDiaconato" min="0" placeholder="0" class="edit-cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-          </div>
-          <div class="pt-3 border-t border-slate-200">
-            <div class="flex justify-between items-center mb-2">
-              <span class="text-xs font-bold uppercase text-[#163C73]">Voluntários</span>
-              <span class="text-xs font-bold text-[#163C73]">Total: <span id="editCalcTotalVol">0</span></span>
-            </div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              <div><label class="block text-[11px] text-[#5C5D5F]">Receptivo</label><input type="number" id="editVolReceptivo" min="0" placeholder="0" class="edit-cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-              <div><label class="block text-[11px] text-[#5C5D5F]">Kids</label><input type="number" id="editVolKids" min="0" placeholder="0" class="edit-cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-              <div><label class="block text-[11px] text-[#5C5D5F]">Diaconato</label><input type="number" id="editVolDiaconato" min="0" placeholder="0" class="edit-cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-              <div><label class="block text-[11px] text-[#5C5D5F]">Louvor</label><input type="number" id="editVolLouvor" min="0" placeholder="0" class="edit-cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-              <div><label class="block text-[11px] text-[#5C5D5F]">Mídia</label><input type="number" id="editVolMidia" min="0" placeholder="0" class="edit-cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-              <div><label class="block text-[11px] text-[#5C5D5F]">Link</label><input type="number" id="editVolLink" min="0" placeholder="0" class="edit-cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-              <div><label class="block text-[11px] text-[#5C5D5F]">Consolidação</label><input type="number" id="editVolConsolidacao" min="0" placeholder="0" class="edit-cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-            </div>
-          </div>
-          <div class="pt-3 border-t border-slate-200">
-            <div class="flex justify-between items-center mb-2">
-              <span class="text-xs font-bold uppercase text-[#163C73]">Pilares e Salão</span>
-              <span class="text-xs font-bold text-[#163C73]">Total Pilares: <span id="editCalcTotalPilares">0</span></span>
-            </div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              <div><label class="block text-[11px] text-[#5C5D5F]">Pilar A</label><input type="number" id="editPilarA" min="0" placeholder="0" class="edit-cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-              <div><label class="block text-[11px] text-[#5C5D5F]">Pilar B</label><input type="number" id="editPilarB" min="0" placeholder="0" class="edit-cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-              <div><label class="block text-[11px] text-[#5C5D5F]">Pilar C</label><input type="number" id="editPilarC" min="0" placeholder="0" class="edit-cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-              <div><label class="block text-[11px] text-[#5C5D5F]">Hall / Fundo</label><input type="number" id="editHallFundo" min="0" placeholder="0" class="edit-cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-            </div>
-          </div>
-          <div class="pt-3 border-t border-slate-200">
-            <div class="flex justify-between items-center mb-2">
-              <span class="text-xs font-bold uppercase text-[#163C73]">Kids</span>
-              <span class="text-xs font-bold text-[#163C73]">Total Kids: <span id="editCalcTotalKids">0</span></span>
-            </div>
-            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
-              <div><label class="block text-[11px] text-[#5C5D5F]">Berçário</label><input type="number" id="editKidsBercario" min="0" placeholder="0" class="edit-cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-              <div><label class="block text-[11px] text-[#5C5D5F]">Kids 2-3</label><input type="number" id="editKids2a3" min="0" placeholder="0" class="edit-cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-              <div><label class="block text-[11px] text-[#5C5D5F]">Kids 4-6</label><input type="number" id="editKids4a6" min="0" placeholder="0" class="edit-cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-              <div><label class="block text-[11px] text-[#5C5D5F]">Kids 7-9</label><input type="number" id="editKids7a9" min="0" placeholder="0" class="edit-cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-              <div><label class="block text-[11px] text-[#5C5D5F]">Kids 10-13</label><input type="number" id="editKids10a13" min="0" placeholder="0" class="edit-cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-            </div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-slate-200 items-end">
-            <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Carros</label><input type="number" id="editCulCarros" min="0" placeholder="0" class="edit-cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-            <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Motos</label><input type="number" id="editCulMotos" min="0" placeholder="0" class="edit-cul-calc w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
-            <div class="bg-[#163C73] text-white rounded-lg p-3 flex justify-between items-center">
-              <span class="text-xs uppercase font-semibold">Público Total</span>
-              <span id="editCalcPublicoTotal" class="text-2xl font-bold">0</span>
-            </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="col-span-2 sm:col-span-1"><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Líderes</label><input type="text" id="editCulLideres" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Visitantes</label><input type="number" id="editCulVisitantes" min="0" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Ficha Decisão</label><input type="number" id="editCulFichaDecisao" min="0" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Ficha Diaconato</label><input type="number" id="editCulFichaDiaconato" min="0" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Observações</label>
-            <textarea id="editCulResumo" rows="2" class="w-full border border-slate-300 rounded-lg p-2 text-sm"></textarea>
+            <p class="text-xs font-bold text-[#163C73] mb-1">Voluntários (Total: <span id="editCalcTotalVol">0</span>)</p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+              <input type="number" id="editVolReceptivo" placeholder="Recep." class="edit-cul-calc border border-slate-300 rounded-lg p-2 text-xs" />
+              <input type="number" id="editVolKids" placeholder="Kids" class="edit-cul-calc border border-slate-300 rounded-lg p-2 text-xs" />
+              <input type="number" id="editVolDiaconato" placeholder="Diac." class="edit-cul-calc border border-slate-300 rounded-lg p-2 text-xs" />
+              <input type="number" id="editVolLouvor" placeholder="Louvor" class="edit-cul-calc border border-slate-300 rounded-lg p-2 text-xs" />
+              <input type="number" id="editVolMidia" placeholder="Mídia" class="edit-cul-calc border border-slate-300 rounded-lg p-2 text-xs" />
+              <input type="number" id="editVolLink" placeholder="Link" class="edit-cul-calc border border-slate-300 rounded-lg p-2 text-xs" />
+              <input type="number" id="editVolConsolidacao" placeholder="Consol." class="edit-cul-calc border border-slate-300 rounded-lg p-2 text-xs" />
+            </div>
           </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <p class="text-xs font-bold text-[#163C73] mb-1">Nave (Pilares: <span id="editCalcTotalPilares">0</span>)</p>
+              <div class="grid grid-cols-4 gap-2">
+                <input type="number" id="editPilarA" placeholder="A" class="edit-cul-calc border border-slate-300 rounded-lg p-2 text-xs" />
+                <input type="number" id="editPilarB" placeholder="B" class="edit-cul-calc border border-slate-300 rounded-lg p-2 text-xs" />
+                <input type="number" id="editPilarC" placeholder="C" class="edit-cul-calc border border-slate-300 rounded-lg p-2 text-xs" />
+                <input type="number" id="editHallFundo" placeholder="Hall" class="edit-cul-calc border border-slate-300 rounded-lg p-2 text-xs" />
+              </div>
+            </div>
+            <div>
+              <p class="text-xs font-bold text-[#163C73] mb-1">Kids (Total: <span id="editCalcTotalKids">0</span>)</p>
+              <div class="grid grid-cols-5 gap-2">
+                <input type="number" id="editKidsBercario" placeholder="Berç." class="edit-cul-calc border border-slate-300 rounded-lg p-2 text-xs" />
+                <input type="number" id="editKids2a3" placeholder="2-3" class="edit-cul-calc border border-slate-300 rounded-lg p-2 text-xs" />
+                <input type="number" id="editKids4a6" placeholder="4-6" class="edit-cul-calc border border-slate-300 rounded-lg p-2 text-xs" />
+                <input type="number" id="editKids7a9" placeholder="7-9" class="edit-cul-calc border border-slate-300 rounded-lg p-2 text-xs" />
+                <input type="number" id="editKids10a13" placeholder="10-13" class="edit-cul-calc border border-slate-300 rounded-lg p-2 text-xs" />
+              </div>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-3 items-center">
+            <input type="number" id="editCulCarros" placeholder="Carros" class="border border-slate-300 rounded-lg p-2 text-sm" />
+            <input type="number" id="editCulMotos" placeholder="Motos" class="border border-slate-300 rounded-lg p-2 text-sm" />
+            <div class="bg-[#EEF2F7] rounded-lg px-3 py-2 text-xs font-bold text-[#163C73] flex justify-between"><span>TOTAL:</span><span id="editCalcPublicoTotal">0</span></div>
+          </div>
+          <textarea id="editCulResumo" rows="2" class="w-full border border-slate-300 rounded-lg p-2 text-sm" placeholder="Resumo..."></textarea>
         </div>
         <div class="px-5 py-3 border-t border-slate-200 bg-[#F8F9FA] flex justify-end gap-2">
           <button type="button" onclick="fecharModalCulto()" class="bg-[#E9ECEF] text-[#26292B] text-xs font-bold px-4 py-2 rounded-lg">Cancelar</button>
@@ -910,14 +607,36 @@
       </div>
     </div>
 
-    <div id="modalMaterial" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4 z-50" onclick="fecharModalMaterialBackdrop(event)">
-      <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden">
+    <!-- MODAL EDITAR VOLUNTÁRIO -->
+    <div id="modalVoluntario" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4 z-50" onclick="fecharModalVoluntarioBackdrop(event)">
+      <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden">
         <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-[#F8F9FA]">
-          <div>
-            <h3 class="text-base font-bold text-[#163C73]">Editar Relatório de Material</h3>
-            <p class="text-xs text-[#5C5D5F]">Atualize as quantidades e salve no Firebase</p>
+          <h3 class="text-base font-bold text-[#163C73]">Editar Voluntário</h3>
+          <button type="button" onclick="fecharModalVoluntario()" class="text-[#5C5D5F] hover:text-[#26292B] text-xl font-bold px-2">×</button>
+        </div>
+        <div class="p-5 space-y-3">
+          <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Nome completo *</label><input type="text" id="editVolNome" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Telefone</label><input type="text" id="editVolTel" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Nascimento</label><input type="date" id="editVolNasc" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
           </div>
-          <button type="button" onclick="fecharModalMaterial()" class="text-[#5C5D5F] hover:text-[#26292B] text-xl font-bold leading-none px-2" aria-label="Fechar">×</button>
+          <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Função / Disponibilidade</label><input type="text" id="editVolFuncao" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+          <div><label class="block text-xs font-semibold text-[#5C5D5F] mb-1">GC / Observações</label><input type="text" id="editVolGc" class="w-full border border-slate-300 rounded-lg p-2 text-sm" /></div>
+          <label class="flex items-center gap-2 text-xs font-semibold text-[#163C73] cursor-pointer"><input type="checkbox" id="editVolCoordenador" class="h-4 w-4 accent-[#163C73]" />Marcar como Coordenador</label>
+        </div>
+        <div class="px-5 py-3 border-t border-slate-200 bg-[#F8F9FA] flex justify-end gap-2">
+          <button type="button" onclick="fecharModalVoluntario()" class="bg-[#E9ECEF] text-[#26292B] text-xs font-bold px-4 py-2 rounded-lg">Cancelar</button>
+          <button type="button" onclick="salvarEdicaoVoluntario()" class="btn-navy text-xs font-bold px-4 py-2 rounded-lg">Salvar Alterações</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL EDITAR MATERIAL -->
+    <div id="modalMaterial" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4 z-50" onclick="fecharModalMaterialBackdrop(event)">
+      <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-2xl overflow-hidden max-h-[90vh] flex flex-col">
+        <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-[#F8F9FA]">
+          <h3 class="text-base font-bold text-[#163C73]">Editar Relatório de Material</h3>
+          <button type="button" onclick="fecharModalMaterial()" class="text-[#5C5D5F] hover:text-[#26292B] text-xl font-bold px-2">×</button>
         </div>
         <div class="p-5 overflow-y-auto space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1889,7 +1608,7 @@
       if (selCoord) { const atual = selCoord.value || LIDERES_PADRAO; const lista = obterListaCoordenadores(); selCoord.innerHTML = lista.map(c => `<option value="${escapeHtmlAttr(c.nome)}">${c.nome}</option>`).join(""); if (lista.some(c => c.nome === atual)) selCoord.value = atual; }
     }
 
-    function toggleVolEscala(nome, checked) { if (checked) voluntariosEscalaSelecionados.add(nome); else voluntariosEscalaSelecionados.delete(nome); const cont = document.getElementById("contadorVolEscala"); if (cont) cont.textContent = `${voluntariosEscalaSelecionados.size} selecionado(s)`; }
+    function toggleVolEscala(nome, checked) { if (checked) voluntariosEscalaSelecionados.add(nome); else voluntariosEscalaSelecionados.delete(nome); const cont = document.getElementById("contadorVolEscala"); if (cont) cont.textContent = `(${voluntariosEscalaSelecionados.size} selecionado(s))`; }
     function limparSelecaoVoluntariosEscala() { voluntariosEscalaSelecionados.clear(); renderSelecaoVoluntariosEscala(); }
 
     function renderSelecaoVoluntariosEscala(ultimoServicoMap) {
@@ -1902,7 +1621,7 @@
       Array.from(voluntariosEscalaSelecionados).forEach(n => { if (!setExistentes.has(n)) voluntariosEscalaSelecionados.delete(n); });
       const filtrados = termo ? nomesOrdenados.filter(n => n.toLowerCase().includes(termo)) : nomesOrdenados;
       const cont = document.getElementById("contadorVolEscala");
-      if (cont) cont.textContent = `${voluntariosEscalaSelecionados.size} selecionado(s)`;
+      if (cont) cont.textContent = `(${voluntariosEscalaSelecionados.size} selecionado(s))`;
       container.innerHTML = filtrados.map(nome => {
         const checked = voluntariosEscalaSelecionados.has(nome) ? "checked" : "";
         const ult = ultimoServico[nome];
