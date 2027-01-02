@@ -933,6 +933,77 @@
         </div>
       </div>
     </div>
+
+    <!-- MODAL EDITAR USUÁRIO (ADMIN) -->
+    <div id="modalUsuario" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4 z-50" onclick="fecharModalUsuarioBackdrop(event)">
+      <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-[#F8F9FA]">
+          <div>
+            <h3 class="text-base font-bold text-[#163C73]">Editar Usuário</h3>
+            <p class="text-xs text-[#5C5D5F]">Altere nome, login, senha, perfil ou obrigue troca no próximo login</p>
+          </div>
+          <button type="button" onclick="fecharModalUsuario()" class="text-[#5C5D5F] hover:text-[#26292B] text-xl font-bold leading-none px-2" aria-label="Fechar">×</button>
+        </div>
+        <div class="p-5 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Nome completo *</label>
+              <input type="text" id="editUsrNome" class="w-full border border-slate-300 rounded-lg p-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Usuário (login) *</label>
+              <input type="text" id="editUsrLogin" class="w-full border border-slate-300 rounded-lg p-2 text-sm font-mono" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Senha *</label>
+              <input type="text" id="editUsrSenha" class="w-full border border-slate-300 rounded-lg p-2 text-sm font-mono" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Perfil de acesso</label>
+              <select id="editUsrRole" class="w-full border border-slate-300 rounded-lg p-2 text-sm bg-white">
+                <option value="voluntario">Voluntário (Somente leitura • Dashboard e Escalas)</option>
+                <option value="operador">Operador (Visualização)</option>
+                <option value="coordenador">Coordenador (Edita sem excluir • Sem Usuários)</option>
+                <option value="admin">Admin (Acesso total • Pode excluir)</option>
+              </select>
+            </div>
+          </div>
+          <label class="flex items-center gap-2.5 bg-[#F8F9FA] border border-slate-200 rounded-xl p-3 cursor-pointer">
+            <input type="checkbox" id="editUsrMustChange" class="h-4 w-4 accent-[#163C73]" />
+            <span class="text-xs font-semibold text-[#163C73]">Exigir troca de senha no próximo login</span>
+          </label>
+        </div>
+        <div class="px-5 py-3 border-t border-slate-200 bg-[#F8F9FA] flex justify-end gap-2">
+          <button type="button" onclick="fecharModalUsuario()" class="bg-[#E9ECEF] text-[#26292B] text-xs font-bold px-4 py-2 rounded-lg">Cancelar</button>
+          <button type="button" onclick="salvarEdicaoUsuario()" class="btn-navy text-xs font-bold px-4 py-2 rounded-lg">Salvar Alterações</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL TROCA OBRIGATÓRIA DE SENHA (1º ACESSO) -->
+    <div id="modalTrocarSenhaObrigatoria" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-[2px] flex items-center justify-center p-4 z-[60]">
+      <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 bg-[#F8F9FA]">
+          <h3 class="text-base font-bold text-[#163C73]">Defina sua nova senha</h3>
+          <p class="text-xs text-[#5C5D5F]">Primeiro acesso detectado. Por segurança, troque a senha inicial para continuar.</p>
+        </div>
+        <form id="formTrocarSenhaObrigatoria" class="p-5 space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Nova senha (mín. 6 caracteres)</label>
+            <input type="password" id="novaSenhaObrigatoria" required minlength="6" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#163C73]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#5C5D5F] mb-1">Confirmar nova senha</label>
+            <input type="password" id="confirmaSenhaObrigatoria" required minlength="6" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#163C73]" />
+          </div>
+          <p id="erroTrocaSenha" class="text-xs text-red-600 font-semibold hidden"></p>
+          <div class="pt-2 flex justify-between items-center gap-2">
+            <button type="button" onclick="fazerLogout()" class="bg-[#E9ECEF] text-[#26292B] text-xs font-bold px-3.5 py-2 rounded-lg">Sair</button>
+            <button type="submit" class="btn-navy text-xs font-bold px-4 py-2 rounded-lg">Salvar nova senha</button>
+          </div>
+        </form>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -1020,6 +1091,7 @@
     let cultoModalId = null;
     let voluntarioModalId = null;
     let materialModalId = null;
+    let usuarioModalId = null;
     let rascunhoCultoEdicao = null;
     let rascunhoFaltasEscala = {};
     let voluntariosSelecionados = new Set();
@@ -1075,7 +1147,7 @@
     });
 
     // ==========================================
-    // 2. LOGIN E PERFIS DE ACESSO
+    // 2. LOGIN, TROCA DE SENHA E PERFIS
     // ==========================================
     function labelPerfil(role) {
       if (role === "admin") return "Admin";
@@ -1112,7 +1184,10 @@
       canEdit = isAdmin || isCoordenador;
       canDelete = isAdmin;
 
-      if (!canDelete) voluntariosSelecionados.clear();
+      if (!canDelete) {
+        voluntariosSelecionados.clear();
+        fecharModalUsuario();
+      }
       if (!canEdit) {
         fecharModalGerenciar();
         fecharModalEscala();
@@ -1125,7 +1200,10 @@
         document.getElementById("loginScreen").classList.add("hidden");
         document.getElementById("appContainer").classList.remove("hidden");
         document.getElementById("userBadge").textContent = `${user.nome} (${labelPerfil(roleAtual)})`;
+        const precisaTrocar = Boolean(user.mustChangePassword && user.uid);
+        document.getElementById("modalTrocarSenhaObrigatoria")?.classList.toggle("hidden", !precisaTrocar);
       } else {
+        document.getElementById("modalTrocarSenhaObrigatoria")?.classList.add("hidden");
         document.getElementById("loginScreen").classList.remove("hidden");
         document.getElementById("appContainer").classList.add("hidden");
       }
@@ -1155,26 +1233,63 @@
       erroEl.classList.add("hidden");
 
       if (loginDigitado === MASTER_ADMIN.login && senhaDigitada === MASTER_ADMIN.senha) {
-        localStorage.setItem(SESSION_KEY, JSON.stringify(MASTER_ADMIN));
-        aplicarSessao(MASTER_ADMIN);
+        const sessaoAdmin = { ...MASTER_ADMIN, mustChangePassword: false };
+        localStorage.setItem(SESSION_KEY, JSON.stringify(sessaoAdmin));
+        aplicarSessao(sessaoAdmin);
         e.target.reset();
         return;
       }
 
       const snap = await db.ref("usuarios").once("value");
       const lista = snap.val() || {};
-      const encontrado = Object.values(lista).find(
-        u => (u.login || "").toLowerCase() === loginDigitado && u.senha === senhaDigitada
+      const entry = Object.entries(lista).find(
+        ([, u]) => (u.login || "").toLowerCase() === loginDigitado && u.senha === senhaDigitada
       );
 
-      if (encontrado) {
-        const sessao = { nome: encontrado.nome, login: encontrado.login, role: encontrado.role || "operador" };
+      if (entry) {
+        const [uid, encontrado] = entry;
+        const sessao = {
+          uid,
+          nome: encontrado.nome,
+          login: encontrado.login,
+          role: encontrado.role || "operador",
+          mustChangePassword: Boolean(encontrado.mustChangePassword)
+        };
         localStorage.setItem(SESSION_KEY, JSON.stringify(sessao));
         aplicarSessao(sessao);
         e.target.reset();
       } else {
         erroEl.classList.remove("hidden");
       }
+    });
+
+    document.getElementById("formTrocarSenhaObrigatoria").addEventListener("submit", async e => {
+      e.preventDefault();
+      const erroEl = document.getElementById("erroTrocaSenha");
+      const nova = document.getElementById("novaSenhaObrigatoria").value;
+      const conf = document.getElementById("confirmaSenhaObrigatoria").value;
+      erroEl.classList.add("hidden");
+
+      if (nova !== conf) {
+        erroEl.textContent = "As senhas não conferem.";
+        erroEl.classList.remove("hidden");
+        return;
+      }
+      if (!currentUser?.uid) return;
+
+      const existente = usuarios[currentUser.uid] || {};
+      await db.ref(`usuarios/${currentUser.uid}`).update({
+        senha: nova,
+        mustChangePassword: false,
+        senhaAlteradaEm: new Date().toISOString(),
+        ...montarAuditoria(existente)
+      });
+
+      const atualizada = { ...currentUser, mustChangePassword: false };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(atualizada));
+      document.getElementById("modalTrocarSenhaObrigatoria").classList.add("hidden");
+      e.target.reset();
+      aplicarSessao(atualizada);
     });
 
     function fazerLogout() {
@@ -1256,6 +1371,8 @@
     function fecharModalVoluntarioBackdrop(event) { if (event.target?.id === "modalVoluntario") fecharModalVoluntario(); }
     function fecharModalMaterial() { materialModalId = null; document.getElementById("modalMaterial")?.classList.add("hidden"); }
     function fecharModalMaterialBackdrop(event) { if (event.target?.id === "modalMaterial") fecharModalMaterial(); }
+    function fecharModalUsuario() { usuarioModalId = null; document.getElementById("modalUsuario")?.classList.add("hidden"); }
+    function fecharModalUsuarioBackdrop(event) { if (event.target?.id === "modalUsuario") fecharModalUsuario(); }
 
     document.addEventListener("keydown", e => {
       if (e.key === "Escape") {
@@ -1264,6 +1381,7 @@
         fecharModalCulto();
         fecharModalVoluntario();
         fecharModalMaterial();
+        fecharModalUsuario();
       }
     });
 
@@ -1399,6 +1517,36 @@
         nome, tel, nasc, funcao, disponibilidade: funcao, gc: gcCampo, confirmaInteresse: "",
         coordenador: isCoord, papel: isCoord ? "coordenador" : "voluntario", ...montarAuditoria(existente)
       }).then(() => fecharModalVoluntario());
+    }
+
+    function abrirModalEditarUsuario(id) {
+      if (!isAdmin) return alert("Apenas administradores podem editar usuários.");
+      const u = usuarios[id]; if (!u) return;
+      usuarioModalId = id;
+      document.getElementById("editUsrNome").value = u.nome || "";
+      document.getElementById("editUsrLogin").value = u.login || "";
+      document.getElementById("editUsrSenha").value = u.senha || "";
+      document.getElementById("editUsrRole").value = u.role || "operador";
+      document.getElementById("editUsrMustChange").checked = Boolean(u.mustChangePassword);
+      document.getElementById("modalUsuario").classList.remove("hidden");
+    }
+
+    async function salvarEdicaoUsuario() {
+      if (!isAdmin || !usuarioModalId) return;
+      const existente = usuarios[usuarioModalId] || {};
+      const nome = (document.getElementById("editUsrNome")?.value || "").trim();
+      const login = (document.getElementById("editUsrLogin")?.value || "").trim().toLowerCase().replace(/\s+/g, "");
+      const senha = document.getElementById("editUsrSenha")?.value || "";
+      const role = document.getElementById("editUsrRole")?.value || "operador";
+      const mustChangePassword = Boolean(document.getElementById("editUsrMustChange")?.checked);
+
+      if (!nome || !login || !senha) return alert("Preencha nome, login e senha.");
+      if (login === MASTER_ADMIN.login) return alert("Esse login já pertence ao Admin Mestre.");
+
+      await db.ref(`usuarios/${usuarioModalId}`).update({
+        nome, login, senha, role, mustChangePassword, ...montarAuditoria(existente)
+      });
+      fecharModalUsuario();
     }
 
     // ==========================================
@@ -1916,7 +2064,16 @@
       if (!isAdmin) return alert("Apenas administradores podem cadastrar usuários.");
       const login = document.getElementById("usrLogin").value.trim().toLowerCase().replace(/\s+/g, "");
       if (login === MASTER_ADMIN.login) return alert("Esse login já pertence ao Admin Mestre.");
-      db.ref("usuarios").push({ nome: document.getElementById("usrNome").value.trim(), login, senha: document.getElementById("usrSenha").value, role: document.getElementById("usrRole").value });
+      const senhaInicial = document.getElementById("usrSenha").value;
+      db.ref("usuarios").push({
+        nome: document.getElementById("usrNome").value.trim(),
+        login,
+        senha: senhaInicial,
+        senhaInicial,
+        role: document.getElementById("usrRole").value,
+        mustChangePassword: true,
+        ...montarAuditoria()
+      });
       e.target.reset();
     });
 
@@ -2225,7 +2382,7 @@
         return cmp !== 0 ? cmp : (a[1].tipoCulto || a[1].nome || "").localeCompare(b[1].tipoCulto || b[1].nome || "", "pt-BR");
       });
       const listaMatRel = Object.entries(relatoriosMateriais).sort((a, b) => chaveOrdenacaoCulto(b[1]).localeCompare(chaveOrdenacaoCulto(a[1])));
-      const listaUsr = Object.entries(usuarios);
+      const listaUsr = Object.entries(usuarios).sort((a, b) => (a[1].nome || "").localeCompare(b[1].nome || "", "pt-BR"));
 
       document.getElementById("kpiVoluntarios").textContent = listaVol.length;
       document.getElementById("kpiCultos").textContent = listaCul.length;
@@ -2354,13 +2511,19 @@
       document.getElementById("tabelaUsuarios").innerHTML = listaUsr.map(([id, u]) => {
         const r = u.role || "operador";
         const badgeClass = r === "admin" ? "bg-[#EEF2F7] text-[#163C73]" : r === "coordenador" ? "bg-blue-50 text-blue-800 border border-blue-200" : r === "voluntario" ? "bg-amber-50 text-amber-800 border border-amber-200" : "bg-[#F4F5F7] text-[#5C5D5F]";
+        const pendenteBadge = u.mustChangePassword
+          ? `<span class="ml-2 px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">1º acesso pendente</span>`
+          : "";
         return `
           <tr class="border-b border-slate-200 hover:bg-[#F8F9FA]">
             <td class="p-3 font-medium">${u.nome}</td>
             <td class="p-3 font-mono text-xs">${u.login}</td>
-            <td class="p-3 font-mono text-xs">${u.senha}</td>
+            <td class="p-3 font-mono text-xs">${u.senha}${pendenteBadge}</td>
             <td class="p-3"><span class="px-2 py-0.5 rounded text-xs font-bold ${badgeClass}">${labelPerfil(r)}</span></td>
-            <td class="p-3 text-right"><button onclick="excluirItem('usuarios/${id}', 'usuário ${escapeAttr(u.login)}')" class="text-red-600 text-xs font-bold hover:underline">Excluir</button></td>
+            <td class="p-3 text-right whitespace-nowrap">
+              <button onclick="abrirModalEditarUsuario('${id}')" class="bg-[#EEF2F7] hover:bg-[#DCE4F0] text-[#163C73] text-xs font-bold px-2.5 py-1 rounded mr-1.5">Editar</button>
+              <button onclick="excluirItem('usuarios/${id}', 'usuário ${escapeAttr(u.login)}')" class="text-red-600 text-xs font-bold hover:underline">Excluir</button>
+            </td>
           </tr>`;
       }).join("") || `<tr><td colspan="5" class="p-4 text-center text-slate-400">Apenas o Admin Mestre está ativo. Cadastre outros usuários acima.</td></tr>`;
 
@@ -2369,4 +2532,4 @@
   </script>
 </body>
 </html>
-```[cite: 8]
+```[cite: 6, 7]
